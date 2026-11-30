@@ -5,6 +5,7 @@ import co.edu.uco.asistenciasuco.application.features.realtime.resolveraudiencia
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeEvent;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.response.RealtimeEventResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.realtime.localsse.ReactorRealtimeAdapter;
+import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -129,6 +130,41 @@ class CanalUsuarioRealtimeTest {
         assertEquals(List.of("SESION_SOLICITUD_CREADA:" + GRUPO_PROPIO, "SESION_SOLICITUD_RECHAZADA:" + GRUPO_PROPIO), llegaron);
         verify(resolver, times(1)).execute(new ResolverAudienciaRealtimeInputPort.Comando(USUARIO, GRUPO_PROPIO));
         verify(resolver, times(1)).execute(new ResolverAudienciaRealtimeInputPort.Comando(USUARIO, GRUPO_AJENO));
+    }
+
+    /**
+     * Regresion (verificada en vivo con el coordinador): la consulta de ambito corre en un hilo de boundedElastic, sin el
+     * correlationId del request. {@code RealtimeAudienciaJpaRepository} lo exige ({@code CorrelationIdContext.require()}), asi que
+     * sin un correlationId propio de la resolucion el evento no se entregaba y el contador del menu no subia.
+     */
+    @Test
+    void la_resolucion_del_ambito_tiene_correlation_id_propio_en_el_hilo_de_entrega() {
+        when(resolver.execute(any())).thenAnswer(invocacion -> {
+            CorrelationIdContext.require();
+            return new AudienciaRealtimeGrupo(false, false, true);
+        });
+
+        final List<String> llegaron = recibidos(gateway.subscribeUsuario(USUARIO, true),
+                grupal("SESION_SOLICITUD_CREADA", GRUPO_PROPIO));
+
+        assertEquals(List.of("SESION_SOLICITUD_CREADA:" + GRUPO_PROPIO), llegaron);
+    }
+
+    @Test
+    void el_correlation_id_de_la_resolucion_no_queda_en_el_hilo_de_entrega() throws InterruptedException {
+        final List<UUID> trasResolver = new CopyOnWriteArrayList<>();
+        when(resolver.execute(any())).thenReturn(new AudienciaRealtimeGrupo(false, false, true));
+        final Flux<RealtimeEventResponse> canal = gateway.subscribeUsuario(USUARIO, true)
+                .doOnNext(r -> {
+                    final UUID residuo = CorrelationIdContext.get();
+                    if (residuo != null) {
+                        trasResolver.add(residuo);
+                    }
+                });
+
+        recibidos(canal, grupal("SESION_SOLICITUD_CREADA", GRUPO_PROPIO));
+
+        assertTrue(trasResolver.isEmpty(), "el correlationId de la resolucion no debe filtrarse al resto de la cadena");
     }
 
     @Test

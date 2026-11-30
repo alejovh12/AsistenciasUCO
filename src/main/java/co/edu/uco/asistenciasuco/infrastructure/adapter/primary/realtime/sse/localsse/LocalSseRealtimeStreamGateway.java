@@ -11,6 +11,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.Rea
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.contract.RealtimeStreamGateway;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.response.RealtimeEventResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.realtime.localsse.ReactorRealtimeAdapter;
+import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -184,12 +185,22 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
         if (recordado != null && ahora - recordado.venceNanos() < 0) {
             delSuscriptor = recordado.audiencias();
         } else {
+            // Este hilo (boundedElastic) no es el del request: la consulta de ambito exige un correlationId, asi que la
+            // resolucion lleva uno propio y lo retira al terminar para no dejarlo en un hilo reutilizado.
+            final boolean correlacionPropia = CorrelationIdContext.get() == null;
+            if (correlacionPropia) {
+                CorrelationIdContext.set(UUID.randomUUID());
+            }
             try {
                 delSuscriptor = audienciasCanalUsuario(resolverAudiencia.execute(new ResolverAudienciaRealtimeInputPort.Comando(usuarioId, grupo)));
             } catch (final RuntimeException exception) {
                 LOGGER.warn("No se pudo resolver el ambito realtime del usuario sobre el grupo; evento {} no entregado. causa={}",
                         event.type(), exception.getClass().getSimpleName());
                 return false;
+            } finally {
+                if (correlacionPropia) {
+                    CorrelationIdContext.clear();
+                }
             }
             if (ambitos.size() >= MAXIMO_AMBITOS_POR_CONEXION) {
                 ambitos.clear();
