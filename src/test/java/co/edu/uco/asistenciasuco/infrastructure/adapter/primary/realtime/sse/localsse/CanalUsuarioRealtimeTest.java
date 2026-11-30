@@ -15,6 +15,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
 
 import java.time.Duration;
@@ -151,7 +152,7 @@ class CanalUsuarioRealtimeTest {
     }
 
     @Test
-    void el_correlation_id_de_la_resolucion_no_queda_en_el_hilo_de_entrega() throws InterruptedException {
+    void el_correlation_id_de_la_resolucion_no_queda_en_el_hilo_de_entrega() {
         final List<UUID> trasResolver = new CopyOnWriteArrayList<>();
         when(resolver.execute(any())).thenReturn(new AudienciaRealtimeGrupo(false, false, true));
         final Flux<RealtimeEventResponse> canal = gateway.subscribeUsuario(USUARIO, true)
@@ -165,6 +166,37 @@ class CanalUsuarioRealtimeTest {
         recibidos(canal, grupal("SESION_SOLICITUD_CREADA", GRUPO_PROPIO));
 
         assertTrue(trasResolver.isEmpty(), "el correlationId de la resolucion no debe filtrarse al resto de la cadena");
+    }
+
+    /** Si el hilo de entrega ya trae un correlationId, la resolucion lo respeta y no lo borra al terminar. */
+    @Test
+    void un_correlation_id_previo_del_hilo_se_respeta_y_no_se_limpia() {
+        final UUID previo = UUID.randomUUID();
+        final List<UUID> vistoPorResolver = new CopyOnWriteArrayList<>();
+        final List<UUID> trasEntregar = new CopyOnWriteArrayList<>();
+        when(resolver.execute(any())).thenAnswer(invocacion -> {
+            vistoPorResolver.add(CorrelationIdContext.get());
+            return new AudienciaRealtimeGrupo(false, false, true);
+        });
+        final Flux<RealtimeEventResponse> canal = gateway.subscribeUsuario(USUARIO, true)
+                .doOnNext(r -> trasEntregar.add(CorrelationIdContext.get()));
+
+        Schedulers.onScheduleHook("correlacion-previa", tarea -> () -> {
+            CorrelationIdContext.set(previo);
+            try {
+                tarea.run();
+            } finally {
+                CorrelationIdContext.clear();
+            }
+        });
+        try {
+            recibidos(canal, grupal("SESION_SOLICITUD_CREADA", GRUPO_PROPIO));
+        } finally {
+            Schedulers.resetOnScheduleHook("correlacion-previa");
+        }
+
+        assertEquals(List.of(previo), vistoPorResolver);
+        assertTrue(trasEntregar.contains(previo), "el correlationId previo no debe limpiarse tras resolver el ambito");
     }
 
     @Test
