@@ -124,7 +124,7 @@ class FlujoCompletoTest extends BaseIntegracion {
     @Test
     void administrarPlantillasConVistaPreviaYVersionActiva() throws Exception {
         final JsonNode tipos = llamar(api(get("/api/v1/plantillas")).param("idioma", "es"), 200);
-        assertEquals(22, tipos.size());
+        assertEquals(24, tipos.size());
         JsonNode retiro = null;
         for (final JsonNode t : tipos) {
             assertFalse(t.get("descripcion").asString().isBlank());

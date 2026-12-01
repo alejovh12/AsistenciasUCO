@@ -63,7 +63,7 @@ class PersistenciaTest extends BaseIntegracion {
 
     @Test
     void laSiembraDeFabricaTraeLosTiposMarcadoresYLaVersionUno() {
-        assertEquals(22, plantillas.listarTipos().size());
+        assertEquals(24, plantillas.listarTipos().size());
         assertTrue(plantillas.buscarTipo("PRUEBA_CANAL_NOTIFICACION").orElseThrow().interno());
         assertTrue(plantillas.buscarTipo("SOLICITUD_INGRESO_REGISTRADA").isEmpty());
         assertTrue(plantillas.buscarTipo(null).isEmpty());
@@ -72,7 +72,7 @@ class PersistenciaTest extends BaseIntegracion {
         assertTrue(marcadores.stream().allMatch(m -> m.obligatorio() && !m.ejemplo().isBlank()));
         assertEquals(1, plantillas.activa("RECESO_CLASES_CANCELADAS_DOCENTE", "es").orElseThrow().version());
         assertTrue(plantillas.marcadoresPorTipo().containsKey("FALTA_ASISTENCIA_SESION_ESTUDIANTE"));
-        assertEquals(22, plantillas.versionesPorTipo("es").size());
+        assertEquals(24, plantillas.versionesPorTipo("es").size());
         assertTrue(plantillas.version("SESION_CANCELADA", "es", 1).isPresent());
         assertTrue(plantillas.version("SESION_CANCELADA", "es", 7).isEmpty());
     }

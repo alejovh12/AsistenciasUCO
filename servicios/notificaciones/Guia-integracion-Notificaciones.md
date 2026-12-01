@@ -133,11 +133,13 @@ respaldo si la versión activa no puede renderizarse con los datos recibidos (po
 | `RECESO_CLASES_CANCELADAS_ESTUDIANTE` | Receso académico: resumen al estudiante de las clases canceladas ese día. | `estudiante*`, `fecha*`, `motivo*`, `clases*` |
 | `RECLAMO_ASISTENCIA_RADICADO` | Solicitud de revisión de asistencia radicada por el estudiante: aviso al docente titular. | `grupo*`, `estudiante*`, `fecha*`, `motivo` |
 | `RECLAMO_ASISTENCIA_RESUELTO` | Solicitud de revisión de asistencia resuelta por el docente: aviso al estudiante. | `grupo*`, `fecha*`, `estado*`, `observacion` |
+| `REGISTRO_CUENTA_EXISTENTE` | Registro por QR con una cuenta que ya existe: aviso al titular de la cuenta, con cómo ingresar o recuperar su contraseña. | `enlace*` |
 | `RETIRO_ESTUDIANTE_GRUPO` | Retiro de un estudiante del grupo por el docente titular. | `grupo*`, `estudiante*`, `motivo` |
 | `REVISION_CANCELACION_PENDIENTE` | Revisión de cancelación por inasistencia pendiente: aviso al docente titular. | `docente*`, `estudiante*`, `grupo*`, `porcentaje*`, `limite` |
 | `SESION_CANCELADA` | Clase cancelada por el docente titular: aviso a cada estudiante activo del grupo. | `estudiante*`, `asignatura*`, `grupo*`, `fecha*`, `horaInicio*`, `horaFin*`, `motivo*`, `docente*` |
 | `SESION_MANUAL_CREADA_COORDINADOR` | Sesión creada manualmente por el docente: aviso al coordinador del programa. | `coordinador*`, `asignatura*`, `grupo*`, `fecha*`, `horaInicio*`, `horaFin*`, `docente*` |
 | `SESION_MANUAL_CREADA_ESTUDIANTE` | Sesión creada manualmente por el docente: aviso a cada estudiante activo del grupo. | `estudiante*`, `asignatura*`, `grupo*`, `fecha*`, `horaInicio*`, `horaFin*`, `docente*` |
+| `SESION_REPROGRAMADA` | Clase reprogramada por el docente titular: aviso a cada estudiante activo del grupo con el horario anterior y el nuevo. | `estudiante*`, `asignatura*`, `grupo*`, `fechaAnterior*`, `horaInicioAnterior*`, `horaFinAnterior*`, `fecha*`, `horaInicio*`, `horaFin*`, `docente*` |
 | `SESION_SIN_TOMA_COORDINADOR` | Sesión terminada sin toma de asistencia: aviso informativo al coordinador. | `coordinador*`, `docente*`, `asignatura*`, `grupo*`, `fecha*`, `horaInicio*`, `horaFin*`, `enlaceSesiones*` |
 | `SESION_SOLICITUD_APROBADA_DOCENTE` | Solicitud de sesión extraordinaria aprobada por el coordinador: aviso al docente titular. | `docente*`, `asignatura*`, `grupo*`, `fecha*`, `horaInicio*`, `horaFin*`, `coordinador*` |
 | `SESION_SOLICITUD_CREADA_COORDINADOR` | Solicitud de sesión extraordinaria del docente: aviso a los coordinadores del programa. | `coordinador*`, `asignatura*`, `grupo*`, `fecha*`, `horaInicio*`, `horaFin*`, `docente*` |
