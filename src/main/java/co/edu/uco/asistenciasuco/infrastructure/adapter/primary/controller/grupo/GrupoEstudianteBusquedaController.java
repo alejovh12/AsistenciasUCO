@@ -64,7 +64,8 @@ public final class GrupoEstudianteBusquedaController {
             builder.add("documento", ValidationErrorType.OUT_OF_RANGE, HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER);
         }
         RequestValidationGuard.validate(builder.build());
-        final String sinCeros = digitos.replaceFirst("^0+", "");
+        // validate() ya rechazo un documento ausente o vacio; requireNonNull lo deja explicito para el analisis estatico.
+        final String sinCeros = Objects.requireNonNull(digitos, "documento validado").replaceFirst("^0+", "");
         if (sinCeros.length() > MAX_DIGITOS_INT || Long.parseLong(sinCeros) > Integer.MAX_VALUE) {
             // La columna del documento es INT; un numero mayor no puede existir, asi que se responde como "no encontrado" (datos null,
             // el modal ofrece el alta) sin consultar la BD. Cualquier otra regla del documento la aplica el alta.

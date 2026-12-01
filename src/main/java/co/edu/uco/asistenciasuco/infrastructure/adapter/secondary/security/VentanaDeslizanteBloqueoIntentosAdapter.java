@@ -43,7 +43,7 @@ public final class VentanaDeslizanteBloqueoIntentosAdapter implements BloqueoInt
             return 0L;
         }
         // El bloqueo termina cuando el fallo que deja la cuenta en "maximo" sale de la ventana.
-        final Instant liberador = registrados.stream().skip(registrados.size() - maximo).findFirst().orElseThrow();
+        final Instant liberador = registrados.stream().skip((long) registrados.size() - maximo).findFirst().orElseThrow();
         final long milisegundos = Duration.between(ahora, liberador.plus(ventana)).toMillis();
         return Math.max(1L, (milisegundos + 999L) / 1000L);
     }
