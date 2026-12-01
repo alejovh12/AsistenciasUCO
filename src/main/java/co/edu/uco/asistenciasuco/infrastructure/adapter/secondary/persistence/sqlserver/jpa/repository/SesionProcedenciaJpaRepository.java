@@ -109,7 +109,8 @@ public class SesionProcedenciaJpaRepository implements SesionProcedenciaQueryPor
                 row.id(), row.idGrupo(), row.nombre(), row.numero(), row.codigo(), row.numeroSemana(),
                 row.codigoGrupo() == null ? null : String.valueOf(row.codigoGrupo()), row.nombreGrupo(),
                 row.fechaHoraInicio(), row.fechaHoraFin(), row.procedenciaTemporal(), cancelacion(estado),
-                estado == null ? null : estado.estadoSolicitud(), estado != null && estado.pendienteAprobacion()
+                estado == null ? null : estado.estadoSolicitud(), estado != null && estado.pendienteAprobacion(),
+                estado != null && estado.tieneAsistencia()
         );
     }
 

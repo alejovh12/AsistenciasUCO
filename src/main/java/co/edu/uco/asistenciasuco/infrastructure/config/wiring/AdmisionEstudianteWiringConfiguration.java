@@ -12,6 +12,7 @@ import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.A
 import co.edu.uco.asistenciasuco.application.features.usuario.correoinstitucional.CorreoInstitucionalPolicy;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AdmisionEstudianteCommandPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.ProgramaInstitucionQueryPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.UsuarioRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
 import co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService;
@@ -36,8 +37,8 @@ public class AdmisionEstudianteWiringConfiguration {
     }
 
     @Bean
-    AdmitirEstudianteInputPort admitirEstudianteInputPort(final AdmitirEstudianteUseCase useCase) {
-        return new AdmitirEstudianteInteractor(useCase);
+    AdmitirEstudianteInputPort admitirEstudianteInputPort(final AdmitirEstudianteUseCase useCase, final MessageCatalogPort mensajes) {
+        return new AdmitirEstudianteInteractor(useCase, mensajes);
     }
 
     @Bean

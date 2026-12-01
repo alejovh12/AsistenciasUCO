@@ -105,7 +105,7 @@ class Culm001WiringConfigurationsTest {
         final AdmitirEstudianteUseCase admitir = config.admitirEstudianteUseCase(mock(AdmisionEstudianteCommandPort.class), mock(UsuarioRepositoryPort.class),
                 mock(CorreoInstitucionalPolicy.class), mock(AsegurarCuentaIdentidadService.class),
                 mock(InstitutionalScopePort.class), mock(co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService.class));
-        final AdmitirEstudianteInputPort admitirPort = config.admitirEstudianteInputPort(admitir);
+        final AdmitirEstudianteInputPort admitirPort = config.admitirEstudianteInputPort(admitir, mock(MessageCatalogPort.class));
         final ConsultarProgramasInstitucionUseCase programas = config.consultarProgramasInstitucionUseCase(mock(ProgramaInstitucionQueryPort.class));
         final ConsultarProgramasInstitucionInputPort programasPort = config.consultarProgramasInstitucionInputPort(programas);
 

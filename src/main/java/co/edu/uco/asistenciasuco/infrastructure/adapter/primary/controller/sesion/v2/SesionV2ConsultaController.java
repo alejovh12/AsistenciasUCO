@@ -72,7 +72,7 @@ public final class SesionV2ConsultaController {
                 instante(dto.fechaHoraInicioUtc()), instante(dto.fechaHoraFinUtc()),
                 dto.estadoTemporal(), dto.procedenciaTemporal(),
                 dto.estado(), CancelacionSesionResponse.from(dto.cancelacion()),
-                dto.estadoSolicitud(), dto.pendienteAprobacion()
+                dto.estadoSolicitud(), dto.pendienteAprobacion(), dto.tieneAsistencia()
         );
     }
 

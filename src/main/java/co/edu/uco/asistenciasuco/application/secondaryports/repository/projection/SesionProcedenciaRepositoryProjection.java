@@ -11,6 +11,8 @@ import java.util.UUID;
  * @param procedenciaTemporal NULL cuando la fila es historica o fue escrita por v1
  * @param cancelacion {@code null} si la sesion esta programada
  * @param estadoSolicitud {@code PENDIENTE|APROBADA|RECHAZADA}; {@code null} si la sesion no nacio como solicitud
+ * @param tieneAsistencia E2E H-46: la sesion ya tiene asistencia o toma registrada ({@code uv_sesion_estado.tieneAsistencia}):
+ *                        la base de datos no permite cancelarla
  */
 public record SesionProcedenciaRepositoryProjection(
         UUID sesion,
@@ -26,8 +28,30 @@ public record SesionProcedenciaRepositoryProjection(
         String procedenciaTemporal,
         CancelacionSesionProjection cancelacion,
         String estadoSolicitud,
-        boolean pendienteAprobacion
+        boolean pendienteAprobacion,
+        boolean tieneAsistencia
 ) {
+
+    /** Sesion sin asistencia registrada (E2E H-46: {@code tieneAsistencia} falso). */
+    public SesionProcedenciaRepositoryProjection(
+            final UUID sesion,
+            final UUID grupo,
+            final String nombre,
+            final Integer numero,
+            final String codigo,
+            final Integer numeroSemana,
+            final String codigoGrupo,
+            final String nombreGrupo,
+            final LocalDateTime fechaHoraInicio,
+            final LocalDateTime fechaHoraFin,
+            final String procedenciaTemporal,
+            final CancelacionSesionProjection cancelacion,
+            final String estadoSolicitud,
+            final boolean pendienteAprobacion
+    ) {
+        this(sesion, grupo, nombre, numero, codigo, numeroSemana, codigoGrupo, nombreGrupo, fechaHoraInicio, fechaHoraFin,
+                procedenciaTemporal, cancelacion, estadoSolicitud, pendienteAprobacion, false);
+    }
 
     /** Sesion con cancelacion opcional y sin solicitud (DEC-065 (2): {@code estadoSolicitud} nulo). */
     public SesionProcedenciaRepositoryProjection(
@@ -45,7 +69,7 @@ public record SesionProcedenciaRepositoryProjection(
             final CancelacionSesionProjection cancelacion
     ) {
         this(sesion, grupo, nombre, numero, codigo, numeroSemana, codigoGrupo, nombreGrupo, fechaHoraInicio, fechaHoraFin,
-                procedenciaTemporal, cancelacion, null, false);
+                procedenciaTemporal, cancelacion, null, false, false);
     }
 
     /** Sesion programada (sin cancelacion). */

@@ -217,6 +217,9 @@ EST_005|EST005|Funcional|Error|EST_005 - El grupo pertenece a varios programas�
 EST_006|EST006|Funcional|Error|EST_006 - El programa indicado no corresponde a…|El programa indicado no corresponde a los programas del grupo.
 MQR_008|MQR008|Funcional|Error|MQR_008 - Este grupo lo comparten varios…|Este grupo lo comparten varios programas: elige el programa al que perteneces para matricularte.
 MQR_010|MQR010|Funcional|Error|MQR_010 - Superaste el número de intentos…|Superaste el número de intentos permitidos con un código de matrícula inválido. Inténtalo de nuevo en {}.
+CTA_001|CTA001|Funcional|Información|CTA_001 - Activa|Activa
+CTA_002|CTA002|Funcional|Información|CTA_002 - Pendiente de verificación|Pendiente de verificación
+CTA_003|CTA003|Funcional|Información|CTA_003 - Pendiente de sincronización|Pendiente de sincronización
 COO_002|COO002|Funcional|Error|COO_002 - Coordinas varios programas: selecciona…|Coordinas varios programas: selecciona el programa que quieres consultar.
 COO_003|COO003|Funcional|Error|COO_003 - El programa indicado no pertenece a tu…|El programa indicado no pertenece a tu coordinación.
 ALR_001|ALR001|Funcional|Confirmación|ALR_001 - Las alertas de inasistencia están…|Las alertas de inasistencia están deshabilitadas.
