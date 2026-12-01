@@ -149,7 +149,8 @@ class ViewEntityProjectionMappingTest {
     void docente_proyecta_asignatura() {
         final UvDocenteEntity docente = HydratedViewRow.of(UvDocenteEntity.class, docenteColumns());
 
-        assertEquals(new AsignaturaDocenteProjection(C, "Calculo", D, "G1", B, "Sistemas", null, null, 7),
+        // E2E H-56: la fila de uv_docente ya es la del titular del grupo; su nombreCompleto viaja como nombreDocente
+        assertEquals(new AsignaturaDocenteProjection(C, "Calculo", D, "G1", B, "Sistemas", null, null, 7, null, "Luz Mar"),
                 AcademicViewJpaProjectionMapper.toAsignaturaDocente(docente, null, 7));
     }
 

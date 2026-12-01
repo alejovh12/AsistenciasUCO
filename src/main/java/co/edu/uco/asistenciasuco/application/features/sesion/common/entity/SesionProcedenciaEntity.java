@@ -28,8 +28,31 @@ public record SesionProcedenciaEntity(
         String procedenciaTemporal,
         CancelacionSesionDTO cancelacion,
         String estadoSolicitud,
-        boolean pendienteAprobacion
+        boolean pendienteAprobacion,
+        boolean tieneAsistencia
 ) {
+
+    /** Sesion sin asistencia registrada (E2E H-46: {@code tieneAsistencia} falso). */
+    public SesionProcedenciaEntity(
+            final UUID sesion,
+            final UUID grupo,
+            final String nombre,
+            final Integer numero,
+            final String codigo,
+            final Integer numeroSemana,
+            final String codigoGrupo,
+            final String nombreGrupo,
+            final LocalDateTime fechaHoraInicioUtc,
+            final LocalDateTime fechaHoraFinUtc,
+            final EstadoHorarioSesion estadoTemporal,
+            final String procedenciaTemporal,
+            final CancelacionSesionDTO cancelacion,
+            final String estadoSolicitud,
+            final boolean pendienteAprobacion
+    ) {
+        this(sesion, grupo, nombre, numero, codigo, numeroSemana, codigoGrupo, nombreGrupo, fechaHoraInicioUtc,
+                fechaHoraFinUtc, estadoTemporal, procedenciaTemporal, cancelacion, estadoSolicitud, pendienteAprobacion, false);
+    }
 
     /** Sesion con cancelacion opcional y sin solicitud (DEC-065 (2): {@code estadoSolicitud} nulo). */
     public SesionProcedenciaEntity(
@@ -48,7 +71,7 @@ public record SesionProcedenciaEntity(
             final CancelacionSesionDTO cancelacion
     ) {
         this(sesion, grupo, nombre, numero, codigo, numeroSemana, codigoGrupo, nombreGrupo, fechaHoraInicioUtc,
-                fechaHoraFinUtc, estadoTemporal, procedenciaTemporal, cancelacion, null, false);
+                fechaHoraFinUtc, estadoTemporal, procedenciaTemporal, cancelacion, null, false, false);
     }
 
     /** Sesion programada (sin cancelacion). */
@@ -67,7 +90,7 @@ public record SesionProcedenciaEntity(
             final String procedenciaTemporal
     ) {
         this(sesion, grupo, nombre, numero, codigo, numeroSemana, codigoGrupo, nombreGrupo, fechaHoraInicioUtc,
-                fechaHoraFinUtc, estadoTemporal, procedenciaTemporal, null, null, false);
+                fechaHoraFinUtc, estadoTemporal, procedenciaTemporal, null, null, false, false);
     }
 
     /** CULM-001 B.1 (§3.2.4): {@code PROGRAMADA} o {@code CANCELADA}. */
@@ -126,6 +149,27 @@ public record SesionProcedenciaEntity(
             final String estadoSolicitud,
             final boolean pendienteAprobacion
     ) {
+        return desdeAlmacenamiento(sesion, grupo, nombre, numero, codigo, numeroSemana, codigoGrupo, nombreGrupo,
+                fechaHoraInicio, fechaHoraFin, procedenciaTemporal, cancelacion, estadoSolicitud, pendienteAprobacion, false);
+    }
+
+    public static SesionProcedenciaEntity desdeAlmacenamiento(
+            final UUID sesion,
+            final UUID grupo,
+            final String nombre,
+            final Integer numero,
+            final String codigo,
+            final Integer numeroSemana,
+            final String codigoGrupo,
+            final String nombreGrupo,
+            final LocalDateTime fechaHoraInicio,
+            final LocalDateTime fechaHoraFin,
+            final String procedenciaTemporal,
+            final CancelacionSesionDTO cancelacion,
+            final String estadoSolicitud,
+            final boolean pendienteAprobacion,
+            final boolean tieneAsistencia
+    ) {
         final EstadoHorarioSesion estado = EstadoHorarioSesion.desdeProcedencia(procedenciaTemporal);
         final boolean confirmada = estado == EstadoHorarioSesion.CONFIRMADA;
         return new SesionProcedenciaEntity(
@@ -136,7 +180,8 @@ public record SesionProcedenciaEntity(
                 confirmada ? procedenciaTemporal : null,
                 cancelacion,
                 estadoSolicitud,
-                pendienteAprobacion
+                pendienteAprobacion,
+                tieneAsistencia
         );
     }
 }

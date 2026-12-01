@@ -72,7 +72,7 @@ public final class AcademicViewJpaProjectionMapper {
         return new AsignaturaDocenteProjection(row.idAsignatura(), row.nombreAsignatura(), row.idGrupo(),
                 row.nombreGrupo(), row.idPrograma(), row.nombrePrograma(),
                 programa == null ? null : programa.idTipoPrograma(), programa == null ? null : programa.nombreTipoPrograma(),
-                estudiantesActivos, capacidadMaximaPermitida);
+                estudiantesActivos, capacidadMaximaPermitida, row.nombreCompleto());
     }
 
     public static MateriaEstudianteProjection toMateriaEstudiante(final MateriaEstudianteQueryRow row) {

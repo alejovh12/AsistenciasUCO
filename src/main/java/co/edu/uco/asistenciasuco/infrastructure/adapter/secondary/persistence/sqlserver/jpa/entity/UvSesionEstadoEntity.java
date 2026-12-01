@@ -34,6 +34,8 @@ public class UvSesionEstadoEntity {
     @Column(name = "pendienteAprobacion") private Boolean pendienteAprobacion;
     /** BD-6: la solicitud de sesion extraordinaria fue rechazada; la sesion nunca existio como clase. */
     @Column(name = "solicitudRechazada") private Boolean solicitudRechazada;
+    /** E2E H-46: la sesion ya tiene asistencia o toma registrada (regla de usp_cancelar_sesion): no se puede cancelar. */
+    @Column(name = "tieneAsistencia") private Boolean tieneAsistencia;
 
     protected UvSesionEstadoEntity() { }
 
@@ -75,5 +77,9 @@ public class UvSesionEstadoEntity {
 
     public boolean pendienteAprobacion() {
         return Boolean.TRUE.equals(pendienteAprobacion);
+    }
+
+    public boolean tieneAsistencia() {
+        return Boolean.TRUE.equals(tieneAsistencia);
     }
 }

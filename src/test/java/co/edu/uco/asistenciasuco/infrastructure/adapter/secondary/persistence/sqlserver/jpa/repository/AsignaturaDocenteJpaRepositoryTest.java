@@ -100,6 +100,15 @@ class AsignaturaDocenteJpaRepositoryTest {
     }
 
     @Test
+    void E2E_H56_el_nombre_del_docente_titular_viene_de_uv_docente() {
+        final UvDocenteEntity fila = fila(null);
+        when(fila.nombreCompleto()).thenReturn("Adriana Vargas");
+        prepararDocentes(List.of(fila));
+
+        assertEquals("Adriana Vargas", repository.consultarAsignaturasDocente(DOCENTE).getFirst().nombreDocente());
+    }
+
+    @Test
     void T_APP04_02_sin_grupo_no_consulta_conteo_y_no_inventa_matriculas() {
         final UvDocenteEntity fila = fila(null);
         when(fila.idGrupo()).thenReturn(null);

@@ -240,7 +240,11 @@ class OpenApiGoldenPathConformanceTest {
     @Test
     void goldenPath160DeclaraElVersionadoEl406DelStreamYElEmitSoloAdministrador() {
         // DEC-065 (2): golden path 1.7.0, Sesion y SesionV2 agregan estadoSolicitud y pendienteAprobacion (cambio aditivo).
-        assertEquals("1.7.0", OPEN_API.getInfo().getVersion());
+        // E2E H-46: golden path 1.8.0, SesionV2 agrega tieneAsistencia (cambio aditivo; Sesion v1 no cambia).
+        assertEquals("1.8.0", OPEN_API.getInfo().getVersion());
+        assertTrue(schema("SesionV2").getProperties().containsKey("tieneAsistencia") && schema("SesionV2").getRequired().contains("tieneAsistencia"),
+                "SesionV2 siempre serializa tieneAsistencia");
+        assertFalse(schema("Sesion").getProperties().containsKey("tieneAsistencia"), "Sesion (v1) no cambia");
         for (final String nombre : new String[]{"Sesion", "SesionV2"}) {
             assertTrue(schema(nombre).getProperties().keySet().containsAll(Set.of("estadoSolicitud", "pendienteAprobacion")),
                     () -> nombre + " debe declarar estadoSolicitud y pendienteAprobacion");

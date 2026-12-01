@@ -23,7 +23,7 @@ public final class SesionProcedenciaMapper {
                 row.sesion(), row.grupo(), row.nombre(), row.numero(), row.codigo(), row.numeroSemana(),
                 row.codigoGrupo(), row.nombreGrupo(), row.fechaHoraInicio(), row.fechaHoraFin(),
                 row.procedenciaTemporal(), CancelacionSesionDTO.desde(row.cancelacion()),
-                row.estadoSolicitud(), row.pendienteAprobacion()
+                row.estadoSolicitud(), row.pendienteAprobacion(), row.tieneAsistencia()
         );
     }
 
@@ -34,7 +34,7 @@ public final class SesionProcedenciaMapper {
                 entity.numeroSemana(), entity.codigoGrupo(), entity.nombreGrupo(),
                 entity.fechaHoraInicioUtc(), entity.fechaHoraFinUtc(),
                 entity.estadoTemporal().name(), entity.procedenciaTemporal(), entity.cancelacion(),
-                entity.estadoSolicitud(), entity.pendienteAprobacion()
+                entity.estadoSolicitud(), entity.pendienteAprobacion(), entity.tieneAsistencia()
         );
     }
 

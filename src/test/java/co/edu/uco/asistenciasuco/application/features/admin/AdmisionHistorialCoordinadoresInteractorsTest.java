@@ -19,6 +19,7 @@ import co.edu.uco.asistenciasuco.application.features.decano.consultarcoordinado
 import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.EstadoCuentaAprovisionada;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.HistorialCierrePeriodoQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.CierrePeriodoReporteProjection;
+import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -50,7 +51,10 @@ class AdmisionHistorialCoordinadoresInteractorsTest {
         final UUID programa = UUID.randomUUID();
         final UUID admin = UUID.randomUUID();
 
-        final AdmisionEstudianteDTO dto = new AdmitirEstudianteInteractor(useCase).execute(new AdmitirEstudianteCommandDTO(
+        final MessageCatalogPort mensajes = mock(MessageCatalogPort.class);
+        when(mensajes.findUserMessage("CTA_001")).thenReturn(java.util.Optional.of("Activa"));
+
+        final AdmisionEstudianteDTO dto = new AdmitirEstudianteInteractor(useCase, mensajes).execute(new AdmitirEstudianteCommandDTO(
                 tipo, 1017123456, "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", programa, admin));
 
         final ArgumentCaptor<AdmitirEstudianteDomain> domain = ArgumentCaptor.forClass(AdmitirEstudianteDomain.class);
@@ -65,14 +69,49 @@ class AdmisionHistorialCoordinadoresInteractorsTest {
         assertEquals(usuario, dto.idUsuario());
         assertTrue(dto.esUsuarioNuevo());
         assertEquals("ACTIVA", dto.estadoCuenta());
+        // E2E H-53: la etiqueta institucional del estado sale del catalogo (CTA_001), no del codigo
+        assertEquals("Activa", dto.nombreEstadoCuenta());
         assertEquals(false, dto.cuentaReparada());
         assertTrue(!domain.getValue().toString().contains("Clave123!"));
     }
 
     @Test
-    void admitir_exige_caso_de_uso_y_comando() {
-        assertThrows(NullPointerException.class, () -> new AdmitirEstudianteInteractor(null));
-        final var admitirEstudianteInteractor = new AdmitirEstudianteInteractor(mock(AdmitirEstudianteUseCase.class));
+    void admitir_pide_al_catalogo_la_etiqueta_de_cada_estado_de_cuenta_y_sin_ella_responde_nulo() {
+        final AdmitirEstudianteUseCase useCase = mock(AdmitirEstudianteUseCase.class);
+        final MessageCatalogPort mensajes = mock(MessageCatalogPort.class);
+        when(mensajes.findUserMessage("CTA_002")).thenReturn(java.util.Optional.of("Pendiente de verificación"));
+        when(mensajes.findUserMessage("CTA_003")).thenReturn(java.util.Optional.empty());
+        final var interactor = new AdmitirEstudianteInteractor(useCase, mensajes);
+        final AdmitirEstudianteCommandDTO comando = new AdmitirEstudianteCommandDTO(
+                UUID.randomUUID(), 1017123456, "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", UUID.randomUUID(), UUID.randomUUID());
+
+        when(useCase.execute(org.mockito.ArgumentMatchers.any())).thenReturn(new AdmisionEstudianteResultadoDomain(
+                UUID.randomUUID(), UUID.randomUUID(), true, EstadoCuentaAprovisionada.PENDIENTE_VERIFICACION, false));
+        final AdmisionEstudianteDTO pendiente = interactor.execute(comando);
+        assertEquals("PENDIENTE_VERIFICACION", pendiente.estadoCuenta());
+        assertEquals("Pendiente de verificación", pendiente.nombreEstadoCuenta());
+
+        when(useCase.execute(org.mockito.ArgumentMatchers.any())).thenReturn(new AdmisionEstudianteResultadoDomain(
+                UUID.randomUUID(), UUID.randomUUID(), true, EstadoCuentaAprovisionada.PENDIENTE_SINCRONIZACION, false));
+        final AdmisionEstudianteDTO sinEtiqueta = interactor.execute(comando);
+        assertEquals("PENDIENTE_SINCRONIZACION", sinEtiqueta.estadoCuenta());
+        assertNull(sinEtiqueta.nombreEstadoCuenta());
+    }
+
+    @Test
+    void cada_estado_de_cuenta_tiene_su_codigo_de_catalogo() {
+        assertEquals("CTA_001", EstadoCuentaAprovisionada.ACTIVA.codigoMensaje());
+        assertEquals("CTA_002", EstadoCuentaAprovisionada.PENDIENTE_VERIFICACION.codigoMensaje());
+        assertEquals("CTA_003", EstadoCuentaAprovisionada.PENDIENTE_SINCRONIZACION.codigoMensaje());
+    }
+
+    @Test
+    void admitir_exige_caso_de_uso_catalogo_y_comando() {
+        final AdmitirEstudianteUseCase useCase = mock(AdmitirEstudianteUseCase.class);
+        final MessageCatalogPort mensajes = mock(MessageCatalogPort.class);
+        assertThrows(NullPointerException.class, () -> new AdmitirEstudianteInteractor(null, mensajes));
+        assertThrows(NullPointerException.class, () -> new AdmitirEstudianteInteractor(useCase, null));
+        final var admitirEstudianteInteractor = new AdmitirEstudianteInteractor(useCase, mensajes);
         assertThrows(NullPointerException.class, () -> admitirEstudianteInteractor.execute(null));
     }
 

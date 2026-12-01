@@ -40,6 +40,23 @@ class SesionV2EstadoCancelacionResponseTest {
     }
 
     @Test
+    void E2E_H46_tiene_asistencia_viaja_de_la_fila_a_la_respuesta_y_se_serializa_siempre() throws Exception {
+        final LocalDateTime inicio = LocalDateTime.of(2026, 3, 23, 13, 0);
+        final LocalDateTime fin = LocalDateTime.of(2026, 3, 23, 15, 0);
+        final SesionV2Response con = SesionV2ConsultaController.toResponse(SesionProcedenciaMapper.toDTO(SesionProcedenciaMapper.toEntity(
+                new SesionProcedenciaRepositoryProjection(SESION, GRUPO, "Sesion 1", 1, "S-1", 1, "1", "G01", inicio, fin, "UTC_V2",
+                        null, null, false, true))));
+        final SesionV2Response sin = SesionV2ConsultaController.toResponse(SesionProcedenciaMapper.toDTO(SesionProcedenciaMapper.toEntity(
+                new SesionProcedenciaRepositoryProjection(SESION, GRUPO, "Sesion 1", 1, "S-1", 1, "1", "G01", inicio, fin, "UTC_V2"))));
+
+        assertEquals(true, con.tieneAsistencia());
+        assertEquals(false, sin.tieneAsistencia());
+        final com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        assertEquals(true, mapper.readTree(mapper.writeValueAsString(con)).get("tieneAsistencia").asBoolean());
+        assertEquals(false, mapper.readTree(mapper.writeValueAsString(sin)).get("tieneAsistencia").asBoolean());
+    }
+
+    @Test
     void una_sesion_programada_viaja_con_cancelacion_nula() {
         final SesionV2Response respuesta = SesionV2ConsultaController.toResponse(new SesionV2ConsultadaDTO(
                 SESION, GRUPO, "Sesion 1", 1, "S-1", 1, "1", "G01", null, null, "INDETERMINADA", null));

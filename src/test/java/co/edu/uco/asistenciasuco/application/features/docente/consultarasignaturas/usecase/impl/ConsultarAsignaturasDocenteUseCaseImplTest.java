@@ -48,6 +48,26 @@ class ConsultarAsignaturasDocenteUseCaseImplTest {
         assertEquals(asignatura, result.getFirst().idAsignatura());
     }
     @Test
+    void execute_lleva_el_nombre_del_docente_titular_al_dominio_y_al_dto() {
+        final UUID actor = UUID.randomUUID();
+        final UUID docente = UUID.randomUUID();
+        when(scopePort.findDocenteIdByUsuario(actor)).thenReturn(Optional.of(docente));
+        when(queryPort.consultarAsignaturasDocente(docente)).thenReturn(List.of(
+                new AsignaturaDocenteProjection(UUID.randomUUID(), "Calculo", UUID.randomUUID(), "G1",
+                        UUID.randomUUID(), "Sistemas", null, null, 7, 30, "Adriana Vargas"),
+                new AsignaturaDocenteProjection(UUID.randomUUID(), "Fisica", UUID.randomUUID(), "G2",
+                        UUID.randomUUID(), "Sistemas", null, null, null)));
+
+        final List<AsignaturaDocenteDomain> result = useCase.execute(actor);
+
+        assertEquals("Adriana Vargas", result.get(0).nombreDocente());
+        assertNull(result.get(1).nombreDocente());
+        assertEquals("Adriana Vargas",
+                co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.primaryports.mapper
+                        .ConsultarAsignaturasDocenteMapper.toDTO(result.get(0)).nombreDocente());
+    }
+
+    @Test
     void execute_preserva_tipo_programa_y_conteo_real_sin_inventar_valores_nulos() {
         final UUID actor = UUID.randomUUID();
         final UUID docente = UUID.randomUUID();

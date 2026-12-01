@@ -94,6 +94,20 @@ class SesionProcedenciaJpaRepositoryTest {
     }
 
     @Test
+    void E2E_H46_tiene_asistencia_viene_de_uv_sesion_estado_y_sin_fila_de_estado_es_falso() {
+        final UvSesionEstadoEntity conAsistencia = estado(false);
+        set(conAsistencia, "tieneAsistencia", true);
+        when(query.getResultList()).thenReturn(List.<Object[]>of(
+                new Object[]{entity("UTC_V2"), conAsistencia}, new Object[]{entity("UTC_V2"), estado(false)}, new Object[]{entity("UTC_V2"), null}));
+
+        final List<SesionProcedenciaRepositoryProjection> result = repository.consultarSesionesPorGrupo(GRUPO);
+
+        assertEquals(true, result.get(0).tieneAsistencia());
+        assertEquals(false, result.get(1).tieneAsistencia());
+        assertEquals(false, result.get(2).tieneAsistencia());
+    }
+
+    @Test
     void ids_nulos_se_rechazan_antes_de_consultar() {
         assertThrows(CrosscuttingException.class, () -> repository.consultarSesion(null));
         assertThrows(CrosscuttingException.class, () -> repository.consultarSesionesPorGrupo(null));

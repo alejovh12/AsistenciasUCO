@@ -101,7 +101,8 @@ class AdminAdmisionEstudianteControllerTest {
 
     private static AdmisionEstudianteDTO admision(final String estado, final boolean reparada) {
         return new AdmisionEstudianteDTO(UUID.fromString("00000000-0000-0000-0000-0000000000e1"),
-                UUID.fromString("00000000-0000-0000-0000-0000000000a1"), true, estado, reparada);
+                UUID.fromString("00000000-0000-0000-0000-0000000000a1"), true, estado, reparada,
+                "PENDIENTE_VERIFICACION".equals(estado) ? "Pendiente de verificación" : "Activa");
     }
 
     @Test
@@ -115,6 +116,8 @@ class AdminAdmisionEstudianteControllerTest {
                 .andExpect(jsonPath("$.datos.idUsuario").value("00000000-0000-0000-0000-0000000000a1"))
                 .andExpect(jsonPath("$.datos.esUsuarioNuevo").value(true))
                 .andExpect(jsonPath("$.datos.estadoCuenta").value("PENDIENTE_VERIFICACION"))
+                // E2E H-53: etiqueta institucional del estado, lista para mostrar
+                .andExpect(jsonPath("$.datos.nombreEstadoCuenta").value("Pendiente de verificación"))
                 .andExpect(jsonPath("$.datos.cuentaReparada").value(false));
 
         final ArgumentCaptor<AdmitirEstudianteCommandDTO> captor = ArgumentCaptor.forClass(AdmitirEstudianteCommandDTO.class);
