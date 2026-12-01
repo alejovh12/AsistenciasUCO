@@ -122,15 +122,15 @@ class MatriculaQrVentanaUseCasesTest {
     }
 
     @Test
-    void T26_con_la_funcionalidad_apagada_o_sin_parametro_responde_404() {
+    void T26_con_la_funcionalidad_apagada_o_sin_parametro_responde_403_mqr_009() {
         final AbrirVentanaMatriculaUseCaseImpl useCase = abrir();
         final var comando = new AbrirVentanaMatriculaInputPort.Comando(GRUPO, DOCENTE);
 
         when(parametros.getParameter("MATRICULA_QR", "HABILITADA")).thenReturn(Optional.of("false"));
-        assertThrows(ResourceNotFoundException.class, () -> useCase.execute(comando));
+        assertThrows(ForbiddenException.class, () -> useCase.execute(comando));
 
         when(parametros.getParameter("MATRICULA_QR", "HABILITADA")).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> useCase.execute(comando));
+        assertThrows(ForbiddenException.class, () -> useCase.execute(comando));
 
         verify(repositorio, never()).abrirVentana(any(), any(), any(), any(), any());
     }

@@ -129,6 +129,7 @@ public final class DbExceptionTranslator {
             SesionErrorCode.SES_023,
             SesionErrorCode.SES_024,
             SesionErrorCode.SES_025,
+            SesionErrorCode.SES_031,
             TomaAsistenciaErrorCode.TOM_003,
             TomaAsistenciaErrorCode.TOM_004,
             TomaAsistenciaErrorCode.TOM_012,
@@ -161,6 +162,7 @@ public final class DbExceptionTranslator {
             MensajeUsuarioErrorCode.HOR_009,
             MensajeUsuarioErrorCode.ASI_014,
             MensajeUsuarioErrorCode.GRUP_003,
+            MensajeUsuarioErrorCode.GRUP_004,
             MensajeUsuarioErrorCode.SES_006,
             MensajeUsuarioErrorCode.EST_003,
             MensajeUsuarioErrorCode.VCE_003,
@@ -193,6 +195,8 @@ public final class DbExceptionTranslator {
             SesionErrorCode.SES_017,
             // DEC-073 (migracion 42): reglas de formularios que tambien valida la BD (400).
             SesionErrorCode.SES_028,
+            SesionErrorCode.SES_029,
+            SesionErrorCode.SES_030,
             VerificacionCorreoErrorCode.VCE_008,
             AsistenciaErrorCode.ERR_RESPUESTA_RECLAMO_LONGITUD_INVALIDA,
             CatalogoErrorCode.ASI_008,
@@ -252,6 +256,8 @@ public final class DbExceptionTranslator {
             VerificacionCorreoErrorCode.VCE_008,
             AsistenciaErrorCode.ERR_RESPUESTA_RECLAMO_LONGITUD_INVALIDA,
             CatalogoErrorCode.ASI_008,
+            // E2E H-21: la BD sustituye el maximo de horas de SESION/DURACION_MAXIMA_HORAS.
+            SesionErrorCode.SES_030,
             // SES-GEN-01: la BD sustituye horas, franja, estudiantes, tope, nombre del periodo y fecha de fin calculada.
             MensajeUsuarioErrorCode.HOR_006,
             MensajeUsuarioErrorCode.HOR_007,
@@ -272,6 +278,19 @@ public final class DbExceptionTranslator {
             MensajeUsuarioErrorCode.REC_007,
             MensajeUsuarioErrorCode.REC_008,
             MensajeUsuarioErrorCode.REC_010
+    );
+
+    /**
+     * H-29: DBCODE de negocio clasificados como {@code CONFLICT} cuyo mensaje de usuario es propio del catalogo (periodo con grupos,
+     * nombre o codigo repetido, semestre con asignaturas, plan duplicado, programa). Conservan el codigo publico CONFLICT y entregan
+     * el texto institucional que resolvio la BD en lugar del generico. VAL_006 no esta: su texto de catalogo es el del correo duplicado.
+     */
+    private static final Set<String> DBCODES_CONFLICTO_CON_MENSAJE_DE_LA_DB = Set.of(
+            "ASI_002", "ASI_003", "ASI_005",
+            "PER_003", "PER_004",
+            "PLA_003", "PLA_005", "PLA_006",
+            "GEN_003",
+            "PROG_002", "PROG_003", "PROG_005", "PROG_007", "PROG_008"
     );
 
     private static final Map<Set<ErrorDefinition>, ExceptionFactory> EXCEPTION_BY_CODES = Map.of(
@@ -329,7 +348,7 @@ public final class DbExceptionTranslator {
 
         // CULM-001 D.1/D.2: el mensaje de usuario de REV_020 (ultima fecha local admitida), REV_022 (categoria) y REV_023 (maximo)
         // lleva parametros del catalogo; se conserva el texto institucional que armo la DB en lugar del texto fijo del codigo.
-        final ErrorDefinition efectivo = conMensajeDeUsuario(code, userMessage);
+        final ErrorDefinition efectivo = conMensajeDeUsuario(code, userMessage, technicalMessage);
         for (final Map.Entry<Set<ErrorDefinition>, ExceptionFactory> entry : EXCEPTION_BY_CODES.entrySet()) {
             if (entry.getKey().contains(code)) {
                 throw entry.getValue().create(efectivo);
@@ -339,8 +358,10 @@ public final class DbExceptionTranslator {
         throw new DatabaseOperationException(code);
     }
 
-    private static ErrorDefinition conMensajeDeUsuario(final ErrorDefinition code, final String userMessage) {
-        if (!CODIGOS_CON_MENSAJE_DE_LA_DB.contains(code) || TextHelper.isNullOrBlank(userMessage)) {
+    private static ErrorDefinition conMensajeDeUsuario(final ErrorDefinition code, final String userMessage, final String technicalMessage) {
+        final boolean conflictoDeNegocio = CommonErrorCode.CONFLICT.equals(code)
+                && dbCodeOf(technicalMessage).filter(DBCODES_CONFLICTO_CON_MENSAJE_DE_LA_DB::contains).isPresent();
+        if (!(CODIGOS_CON_MENSAJE_DE_LA_DB.contains(code) || conflictoDeNegocio) || TextHelper.isNullOrBlank(userMessage)) {
             return code;
         }
         return new MensajeDeUsuarioDefinition(code, userMessage.strip());

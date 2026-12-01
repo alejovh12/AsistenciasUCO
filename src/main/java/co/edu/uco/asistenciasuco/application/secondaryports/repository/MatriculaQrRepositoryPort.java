@@ -52,6 +52,14 @@ public interface MatriculaQrRepositoryPort {
     }
 
     record MatriculaRealizada(UUID idEstudiante, UUID idUsuario, UUID idGrupo) {
+
+        /**
+         * E2E-C (H-40): el documento o el correo del alta publica ya pertenecian a una cuenta. La base de datos no escribio nada y
+         * devuelve el idUsuario del titular con {@code idEstudiante} nulo (una matricula real siempre trae idEstudiante).
+         */
+        public boolean cuentaExistente() {
+            return idEstudiante == null && idUsuario != null;
+        }
     }
 
     record RegistroPublico(

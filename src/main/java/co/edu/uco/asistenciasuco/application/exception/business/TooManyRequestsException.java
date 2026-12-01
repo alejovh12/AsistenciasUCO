@@ -10,7 +10,24 @@ public final class TooManyRequestsException extends BusinessException {
 
     private static final long serialVersionUID = 1L;
 
+    private final long retryAfterSegundos;
+
     public TooManyRequestsException(final ErrorDefinition errorDefinition) {
         super(errorDefinition);
+        this.retryAfterSegundos = 0L;
+    }
+
+    /**
+     * Con marcadores {@code {}} en el mensaje y la espera exacta en segundos (E2E-C H-41): la respuesta lleva esa espera en
+     * {@code Retry-After} en lugar del minuto por defecto.
+     */
+    public TooManyRequestsException(final ErrorDefinition errorDefinition, final Object[] argumentos, final long retryAfterSegundos) {
+        super(errorDefinition, argumentos);
+        this.retryAfterSegundos = Math.max(0L, retryAfterSegundos);
+    }
+
+    /** Espera exacta en segundos; {@code 0} si el caso de uso no la determina (rige la ventana de un minuto). */
+    public long retryAfterSegundos() {
+        return retryAfterSegundos;
     }
 }

@@ -1,6 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.error;
 
 import co.edu.uco.asistenciasuco.application.exception.ApplicationException;
+import co.edu.uco.asistenciasuco.application.exception.business.TooManyRequestsException;
 import co.edu.uco.asistenciasuco.application.features.catalogo.resolvermensajeusuario.primaryports.ResolverMensajeUsuarioInputPort;
 import co.edu.uco.asistenciasuco.crosscutting.exception.TechnicalException;
 import co.edu.uco.asistenciasuco.crosscutting.util.TextHelper;
@@ -236,9 +237,13 @@ public final class GlobalExceptionHandler {
         }
         final ResponseEntity<ApiErrorResponse> respuesta = buildResponse(descriptor, request);
         if (descriptor.status() == HttpStatus.TOO_MANY_REQUESTS) {
-            // CULM-001 B.2 (3.2.7): un limite de intentos del caso de uso indica cuando reintentar (ventana de un minuto).
+            // CULM-001 B.2 (3.2.7): un limite de intentos del caso de uso indica cuando reintentar (ventana de un minuto);
+            // E2E-C (H-41): un bloqueo con espera exacta la informa.
+            final String espera = exception instanceof TooManyRequestsException limite && limite.retryAfterSegundos() > 0
+                    ? String.valueOf(limite.retryAfterSegundos())
+                    : RETRY_AFTER_SEGUNDOS;
             return ResponseEntity.status(respuesta.getStatusCode()).headers(respuesta.getHeaders())
-                    .header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SEGUNDOS).body(respuesta.getBody());
+                    .header(HttpHeaders.RETRY_AFTER, espera).body(respuesta.getBody());
         }
         return respuesta;
     }

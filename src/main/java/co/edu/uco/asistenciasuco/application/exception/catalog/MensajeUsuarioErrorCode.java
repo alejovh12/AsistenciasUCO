@@ -158,6 +158,8 @@ public enum MensajeUsuarioErrorCode implements ErrorDefinition {
     // A-02 (auditoria backend 2026-11-22): codigos de negocio de la BD que no tenian clasificacion y salian como 500.
     GRUP_001("GRUP_001", ErrorKind.NOT_FOUND, "El grupo seleccionado no existe o no se encuentra habilitado."),
     GRUP_003("GRUP_003", ErrorKind.CONFLICT, "No se encontró un programa académico asociado a este grupo."),
+    // H-29: el codigo del grupo ya existe para la asignatura en el periodo (antes VAL_006, que es el correo duplicado del catalogo).
+    GRUP_004("GRUP_004", ErrorKind.CONFLICT, "Ya existe un grupo con ese código para la asignatura en el período académico."),
     SES_006("SES_006", ErrorKind.CONFLICT,
             "La sesión no coincide con el manifiesto de clasificación aprobado; no se modificó."),
     EST_003("EST_003", ErrorKind.CONFLICT, "El estudiante ya pertenece a este programa académico."),

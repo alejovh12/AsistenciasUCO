@@ -120,7 +120,8 @@ public final class KeycloakIdentityProviderAdapter implements IdentityProviderPo
         try {
             if (resolution.newlyCreated() && dto.passwordInicial() != null) {
                 // IDENT-002: sin contrasena inicial la cuenta nace sin credencial; su titular la define al activarla.
-                establecerPassword(adminToken, resolution.externalId(), dto.passwordInicial(), true);
+                // Si llega, la eligio el titular (alta publica por QR): es definitiva, sin UPDATE_PASSWORD (H-04).
+                establecerPassword(adminToken, resolution.externalId(), dto.passwordInicial(), false);
             }
             ensureClientRole(adminToken, resolution.externalId(), institutionalRoleName);
         } catch (final IdentityProviderException exception) {

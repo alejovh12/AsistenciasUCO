@@ -3,6 +3,8 @@ package co.edu.uco.asistenciasuco.infrastructure.config.wiring;
 import java.util.Optional;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.composite.ParametrosPorDefecto;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.MatriculaQrAccesoPolicy;
+import co.edu.uco.asistenciasuco.application.features.matriculaqr.MatriculaQrConBloqueo;
+import co.edu.uco.asistenciasuco.application.features.matriculaqr.MatriculaQrIntentosPolicy;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.AbrirVentanaMatriculaInputPort;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.CerrarVentanaMatriculaInputPort;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.MatricularEstudianteAutenticadoInputPort;
@@ -27,6 +29,7 @@ import co.edu.uco.asistenciasuco.application.secondaryports.notification.Notific
 import co.edu.uco.asistenciasuco.application.secondaryports.qr.CodigoQrGeneratorPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.MatriculaQrRepositoryPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.security.BloqueoIntentosFallidosPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.TokenGeneratorPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.filter.MatriculaQrRateLimitFilter;
@@ -38,6 +41,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.security.handler
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.network.CidrRedInstitucionalAdapter;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.qr.ZxingCodigoQrGeneratorAdapter;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.security.SecureRandomTokenGeneratorAdapter;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.security.VentanaDeslizanteBloqueoIntentosAdapter;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -142,12 +146,29 @@ public class MatriculaQrWiringConfiguration {
         return new CerrarVentanaMatriculaUseCaseImpl(scope, repositorio);
     }
 
+    /** E2E-C H-41: contador en memoria de los codigos de matricula invalidos por usuario autenticado (como el limite por IP). */
+    @Bean
+    public BloqueoIntentosFallidosPort bloqueoIntentosMatriculaQrPort(
+            @Value("${app.matricula-qr.pin-bloqueo.max-claves:10000}") final int maxClaves
+    ) {
+        return new VentanaDeslizanteBloqueoIntentosAdapter(maxClaves, Clock.systemUTC());
+    }
+
+    @Bean
+    public MatriculaQrIntentosPolicy matriculaQrIntentosPolicy(
+            final ParameterCatalogPort parameterCatalogPort,
+            final BloqueoIntentosFallidosPort bloqueoIntentosMatriculaQrPort
+    ) {
+        return new MatriculaQrIntentosPolicy(parameterCatalogPort, bloqueoIntentosMatriculaQrPort);
+    }
+
     @Bean
     public ValidarTokenMatriculaInputPort validarTokenMatriculaInputPort(
             final MatriculaQrAccesoPolicy acceso,
-            final MatriculaQrRepositoryPort repositorio
+            final MatriculaQrRepositoryPort repositorio,
+            final MatriculaQrIntentosPolicy intentos
     ) {
-        return new ValidarTokenMatriculaUseCaseImpl(acceso, repositorio);
+        return MatriculaQrConBloqueo.validar(new ValidarTokenMatriculaUseCaseImpl(acceso, repositorio), intentos);
     }
 
     @Bean
@@ -157,20 +178,23 @@ public class MatriculaQrWiringConfiguration {
             final MatriculaQrRepositoryPort repositorio,
             final IdentityProviderPort identityProviderPort,
             final NotificacionPort notificacionPort,
-            final RealtimePublisherPort realtimePublisherPort
+            final RealtimePublisherPort realtimePublisherPort,
+            @Value("${asistencias.notificaciones.service.platform-url:}") final String urlPlataforma
     ) {
         return new RegistrarEstudiantePorTokenUseCaseImpl(
                 acceso, correoInstitucionalPolicy, repositorio,
-                identityProviderPort, notificacionPort, realtimePublisherPort);
+                identityProviderPort, notificacionPort, realtimePublisherPort, urlPlataforma);
     }
 
     @Bean
     public MatricularEstudianteAutenticadoInputPort matricularEstudianteAutenticadoInputPort(
             final MatriculaQrAccesoPolicy acceso,
             final MatriculaQrRepositoryPort repositorio,
-            final RealtimePublisherPort realtimePublisherPort
+            final RealtimePublisherPort realtimePublisherPort,
+            final MatriculaQrIntentosPolicy intentos
     ) {
-        return new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtimePublisherPort);
+        return MatriculaQrConBloqueo.matricular(
+                new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtimePublisherPort), intentos);
     }
 
     @Bean

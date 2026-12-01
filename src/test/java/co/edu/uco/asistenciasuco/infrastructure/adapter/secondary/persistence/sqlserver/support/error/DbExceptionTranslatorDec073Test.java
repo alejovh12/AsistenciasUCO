@@ -24,7 +24,8 @@ class DbExceptionTranslatorDec073Test {
     @CsvSource(delimiter = ';', value = {
             "VCE_008;El correo debe ser institucional y terminar en @uco.edu.co.",
             "ERR_RESPUESTA_RECLAMO_LONGITUD_INVALIDA;Al rechazar un reclamo la respuesta debe tener entre 10 y 500 caracteres.",
-            "ASI_008;Los créditos de la asignatura no pueden superar 10."
+            "ASI_008;Los créditos de la asignatura no pueden superar 10.",
+            "SES_030;La sesión no puede durar más de 6 horas."
     })
     void los_codigos_con_parametros_conservan_el_mensaje_de_la_base_de_datos(final String codigo, final String mensajeDb) {
         final ValidationException exception = fallo(codigo, mensajeDb);
@@ -34,7 +35,7 @@ class DbExceptionTranslatorDec073Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SES_028", "ERR_CODIGO_GRUPO_INVALIDO"})
+    @ValueSource(strings = {"SES_028", "SES_029", "ERR_CODIGO_GRUPO_INVALIDO"})
     void los_codigos_sin_parametros_son_validacion_con_su_codigo(final String codigo) {
         assertEquals(codigo, fallo(codigo, "Mensaje publico.").getCode());
     }

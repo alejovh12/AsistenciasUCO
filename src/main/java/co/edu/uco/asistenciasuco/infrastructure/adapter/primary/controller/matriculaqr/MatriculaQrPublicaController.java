@@ -1,11 +1,14 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr;
 
+import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.RegistrarEstudiantePorTokenInputPort;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.ValidarTokenMatriculaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.consultartiposidentificacion.primaryports.ConsultarTiposIdentificacionInputPort;
 import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.consultartiposidentificacion.primaryports.dto.TipoIdentificacionDTO;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.filter.NetworkClientIpResolver;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests;
+import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
+import co.edu.uco.asistenciasuco.application.features.matriculaqr.exception.MatriculaQrErrorCode;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.validation.MatriculaQrRequestValidator;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.ApiDataResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.RequestValidationGuard;
@@ -80,6 +83,7 @@ public final class MatriculaQrPublicaController {
             @Valid @RequestBody final MatriculaQrRequests.Credencial request,
             final HttpServletRequest http
     ) {
+        exigirFormatoDeCredencial(request == null ? null : request.token(), request == null ? null : request.pin());
         RequestValidationGuard.validate(VALIDATOR.validarCredencial(request));
         final var curso = validarToken.execute(
                 new ValidarTokenMatriculaInputPort.Comando(request.token(), request.pin(), ipResolver.resolve(http)));
@@ -93,11 +97,13 @@ public final class MatriculaQrPublicaController {
                         .toList())));
     }
 
+    @AuditableOperation(action = "REGISTRAR_ESTUDIANTE_QR_PUBLICO", resourceType = "GRUPO", metadataRequestFields = {"idPrograma"}, metadataResponseFields = {"idGrupo"})
     @PostMapping("/registro")
     public ResponseEntity<ApiDataResponse<MatriculaQrResultadoResponse>> registrar(
             @Valid @RequestBody final MatriculaQrRequests.Registro request,
             final HttpServletRequest http
     ) {
+        exigirFormatoDeCredencial(request == null ? null : request.token(), request == null ? null : request.pin());
         RequestValidationGuard.validate(VALIDATOR.validarRegistro(request));
         final var resultado = registrarPorToken.execute(new RegistrarEstudiantePorTokenInputPort.Comando(
                 request.token(), request.pin(), ipResolver.resolve(http),
@@ -106,5 +112,12 @@ public final class MatriculaQrPublicaController {
                 request.correo(), request.password(), request.idPrograma()));
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiDataResponse<>(
                 true, new MatriculaQrResultadoResponse(resultado.idGrupo(), resultado.usuario())));
+    }
+
+    /** H-54: token o PIN mal formados responden MQR_001 (400) con el texto del catalogo, no la lista de campos invalidos. */
+    private static void exigirFormatoDeCredencial(final String token, final String pin) {
+        if (MatriculaQrRequestValidator.credencialConFormatoInvalido(token, pin)) {
+            throw new ValidationException(MatriculaQrErrorCode.MQR_001);
+        }
     }
 }

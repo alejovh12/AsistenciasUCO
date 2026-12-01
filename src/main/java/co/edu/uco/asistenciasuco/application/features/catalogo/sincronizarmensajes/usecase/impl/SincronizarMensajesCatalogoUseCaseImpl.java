@@ -1,6 +1,9 @@
 package co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarmensajes.usecase.impl;
 
 import co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarmensajes.usecase.SincronizarMensajesCatalogoUseCase;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort.Origen;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort.RegistroSincronizacion;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.CatalogInvalidationPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogSourcePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogSourcePort.MensajeExterno;
@@ -40,6 +43,8 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
     static final String MESSAGES_CHANGED = "MessagesChanged";
     static final String EVENTO_REALTIME = "MESSAGE_UPDATED";
     static final int MAX_AVISOS_RECORDADOS = 1000;
+    static final String ACCION_AUDITORIA = "SINCRONIZAR_MENSAJE_EXTERNO";
+    static final String TIPO_RECONCILIACION = "RECONCILIACION";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SincronizarMensajesCatalogoUseCaseImpl.class);
 
@@ -47,6 +52,7 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
     private final MensajeCatalogoRepositoryPort repositorio;
     private final CatalogInvalidationPort invalidacion;
     private final RealtimePublisherPort realtime;
+    private final SincronizacionExternaAuditPort auditoria;
     private final Set<String> avisosProcesados = Collections.newSetFromMap(Collections.synchronizedMap(
             new LinkedHashMap<>(16, 0.75f, false) {
                 @Override
@@ -61,6 +67,17 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
             final CatalogInvalidationPort invalidacion,
             final RealtimePublisherPort realtime
     ) {
+        this(fuente, repositorio, invalidacion, realtime, SincronizacionExternaAuditPort.NINGUNO);
+    }
+
+    public SincronizarMensajesCatalogoUseCaseImpl(
+            final MessageCatalogSourcePort fuente,
+            final MensajeCatalogoRepositoryPort repositorio,
+            final CatalogInvalidationPort invalidacion,
+            final RealtimePublisherPort realtime,
+            final SincronizacionExternaAuditPort auditoria
+    ) {
+        this.auditoria = Objects.requireNonNull(auditoria, "SincronizacionExternaAuditPort es obligatorio.");
         this.fuente = Objects.requireNonNull(fuente, "MessageCatalogSourcePort es obligatorio.");
         this.repositorio = Objects.requireNonNull(repositorio, "MensajeCatalogoRepositoryPort es obligatorio.");
         this.invalidacion = Objects.requireNonNull(invalidacion, "CatalogInvalidationPort es obligatorio.");
@@ -77,7 +94,7 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
             LOGGER.debug("Aviso de MessageUcoLab repetido; se ignora. idAviso={}", idAviso);
             return ResumenSincronizacion.vacio();
         }
-        final ResumenSincronizacion resumen = despachar(aviso.tipo().trim(), aviso.codigoExterno());
+        final ResumenSincronizacion resumen = despachar(aviso.tipo().trim(), aviso.codigoExterno(), idAviso);
         if (idAviso != null) {
             avisosProcesados.add(idAviso);
         }
@@ -94,7 +111,7 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
         int fallidos = 0;
         for (final MensajeExterno mensaje : mensajes) {
             try {
-                switch (guardar(mensaje)) {
+                switch (guardar(mensaje, null, TIPO_RECONCILIACION)) {
                     case ACTUALIZADO -> actualizados++;
                     case SIN_CAMBIOS -> sinCambios++;
                     case NO_EXISTE -> noExisten++;
@@ -111,16 +128,18 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
         return resumen;
     }
 
-    private ResumenSincronizacion despachar(final String tipo, final String codigoExterno) {
+    private ResumenSincronizacion despachar(final String tipo, final String codigoExterno, final String idAviso) {
         if (MESSAGES_CHANGED.equals(tipo)) {
             return reconciliarTodo();
         }
         if (MESSAGE_DELETED.equals(tipo)) {
             invalidacion.invalidateAll();
+            auditar(codigoExterno, null, true, "BORRADO_SOLO_CACHE", idAviso, tipo);
             return ResumenSincronizacion.vacio();
         }
         if (!MESSAGE_CREATED.equals(tipo) && !MESSAGE_UPDATED.equals(tipo)) {
             LOGGER.debug("Tipo de aviso de MessageUcoLab desconocido; se ignora. tipo={}", tipo);
+            auditar(codigoExterno, null, false, "TIPO_DESCONOCIDO", idAviso, tipo);
             return ResumenSincronizacion.vacio();
         }
         if (vacio(codigoExterno)) {
@@ -130,9 +149,10 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
         if (mensaje.isEmpty()) {
             // Codigo ajeno a Asistencias o texto no legible: no se sabe que codigo canonico vencer, se vence toda la cache.
             invalidacion.invalidateAll();
+            auditar(codigoExterno, null, false, "NO_LEGIBLE", idAviso, tipo);
             return ResumenSincronizacion.vacio();
         }
-        final ResultadoSincronizacion resultado = guardar(mensaje.get());
+        final ResultadoSincronizacion resultado = guardar(mensaje.get(), idAviso, tipo);
         return new ResumenSincronizacion(1,
                 resultado == ResultadoSincronizacion.ACTUALIZADO ? 1 : 0,
                 resultado == ResultadoSincronizacion.SIN_CAMBIOS ? 1 : 0,
@@ -140,7 +160,7 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
                 0);
     }
 
-    private ResultadoSincronizacion guardar(final MensajeExterno mensaje) {
+    private ResultadoSincronizacion guardar(final MensajeExterno mensaje, final String idAviso, final String tipoEvento) {
         invalidacion.invalidateMessage(mensaje.codigoCanonico());
         final ResultadoSincronizacion resultado = repositorio.sincronizarMensajeUsuario(mensaje.codigoCanonico(),
                 mensaje.contenido());
@@ -150,7 +170,20 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
                     "type", "USER",
                     "source", "MESSAGEUCOLAB")));
         }
+        // H-06: en la reconciliacion solo se constatan los textos que cambiaron; en un aviso, tambien el codigo que la BD no tiene
+        // (por ejemplo UI_*, que solo viven en MessageUcoLab): el cambio ocurrio aunque la BD no lo refleje.
+        if (resultado == ResultadoSincronizacion.ACTUALIZADO) {
+            auditar(mensaje.codigoCanonico(), mensaje.contenido(), true, resultado.name(), idAviso, tipoEvento);
+        } else if (resultado == ResultadoSincronizacion.NO_EXISTE && !TIPO_RECONCILIACION.equals(tipoEvento)) {
+            auditar(mensaje.codigoCanonico(), mensaje.contenido(), true, "SIN_FILA_EN_BD", idAviso, tipoEvento);
+        }
         return resultado;
+    }
+
+    private void auditar(final String recurso, final String nuevo, final boolean exitoso, final String motivo,
+                         final String idAviso, final String tipoEvento) {
+        auditoria.registrar(new RegistroSincronizacion(Origen.MESSAGEUCOLAB, ACCION_AUDITORIA, recurso, null, nuevo, exitoso,
+                motivo, idAviso, tipoEvento, null));
     }
 
     private static boolean vacio(final String valor) {

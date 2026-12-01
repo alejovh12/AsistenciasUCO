@@ -58,7 +58,7 @@ class MessageUcoLabCatalogoTest {
     }
 
     @Test
-    void el_catalogo_trae_los_544_codigos_de_usuario_de_los_seeds() throws Exception {
+    void el_catalogo_trae_los_550_codigos_de_usuario_de_los_seeds() throws Exception {
         // SES-GEN-01: + HOR_006..HOR_014, ASI_013, ASI_014, PER_010, PER_011 y VAL_APP_076 (migraciones 57 y 59 de BD).
         // HU074: + ASI_011 y ASI_012 de confirmacion; ASI_009/ASI_010 conservan el codigo con el significado de migracion 58.
         // CULM-001 A.1: - SIG_001..SIG_015 y ERR_SOLICITUD_MATRICULA_NO_IMPLEMENTADA (seeds 23 y 04 retirados).
@@ -82,8 +82,11 @@ class MessageUcoLabCatalogoTest {
         // Revision final P3 (seed 73 de BD): + PER_012 (periodos solapados), EST_010 y EST_011 (matricula manual con programa comun).
         // P3 F5 (migracion 71 y seed 74 de BD): - NTF_006, NTF_007 y NTF_009 (plantillas y cola salen al Servicio de Notificaciones);
         // + ERR_NOTIFICACIONES_NO_DISPONIBLE (ERR123), OK_* de confirmacion y RPT_ASISTENCIA_* (rotulos del Excel).
+        // E2E paquete B (seed 77 / migracion 78 de BD): + SES_029, SES_030 y SES_031 (sesion extraordinaria pasada, demasiado larga o solicitud vencida).
         // Ademas el fixture quedo al dia con los seeds: MQR_008 (DEC-078), HOR_* y ERR_BD_NO_DISPONIBLE ya existian en la BD.
-        assertEquals(544, catalogo().size());
+        // E2E 2026-11-30 paquete A (seed 79 de BD): + GRUP_004 (codigo de grupo repetido) y MQR_009 (matricula por codigo apagada).
+        // E2E-C (H-41, seed 82 de BD): + MQR_010 (bloqueo del PIN de matricula).
+        assertEquals(550, catalogo().size());
     }
 
     @Test

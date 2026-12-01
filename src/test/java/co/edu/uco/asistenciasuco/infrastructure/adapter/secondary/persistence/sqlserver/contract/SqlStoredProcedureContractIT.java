@@ -491,7 +491,8 @@ class SqlStoredProcedureContractIT {
                 Arguments.of("usp_consultar_destinatarios_sesion_cancelada", List.of(
                         input("@idUsuarioEjecutor", "uniqueidentifier"),
                         input("@idCorrelacion", "uniqueidentifier"),
-                        input("@idSesion", "uniqueidentifier")
+                        input("@idSesion", "uniqueidentifier"),
+                        input("@estaCancelada", "bit")
                 )),
                 // CULM-001 / DEC-064: sesiones manuales (aviso, cancelacion por el coordinador y catalogo de motivos).
                 Arguments.of("usp_cancelar_sesion_coordinador", List.of(

@@ -174,6 +174,7 @@ public final class SesionController {
         return ResponseEntity.ok(new ApiMessageResponse(true, mensajes.de(MensajesExitoHttp.SESION_CERRADA)));
     }
 
+    @AuditableOperation(action = "ACTUALIZAR_SESION", resourceType = "SESION", resourceIdPathVariable = "sesionId")
     @PatchMapping("/{sesionId}")
     public ResponseEntity<ApiDataResponse<Void>> actualizarSesion(
             @PathVariable final UUID sesionId,
@@ -188,6 +189,7 @@ public final class SesionController {
      * @deprecated los consumidores deben migrar a PATCH. Mismo caso de uso.
      */
     @Deprecated(forRemoval = false)
+    @AuditableOperation(action = "ACTUALIZAR_SESION", resourceType = "SESION", resourceIdPathVariable = "sesionId")
     @PutMapping("/{sesionId}")
     public ResponseEntity<ApiDataResponse<Void>> actualizarSesionLegacy(
             @PathVariable final UUID sesionId,

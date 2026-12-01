@@ -5,8 +5,9 @@ import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
 
 /**
  * HU176B: codigos de error de la matricula por QR/PIN. Los mensajes por defecto respaldan los textos del catalogo
- * ({@code MQR_001..MQR_007}). MQR_001 es el mismo para cualquier token invalido (no revela si existio, vencio o se cerro).
+ * ({@code MQR_001..MQR_010}). MQR_001 es el mismo para cualquier token invalido (no revela si existio, vencio o se cerro).
  * MQR_003 (limite de intentos, 429) lo emite el filtro publico y no es una excepcion de aplicacion.
+ * MQR_005 ya no se emite en el alta publica (H-40: respuesta neutra ante una cuenta existente); se conserva por compatibilidad del catalogo.
  */
 public enum MatriculaQrErrorCode implements ErrorDefinition {
     MQR_001("MQR_001", "El código de matrícula no es válido o ya no está disponible. Solicítale al docente uno nuevo.", ErrorKind.NOT_FOUND),
@@ -17,7 +18,11 @@ public enum MatriculaQrErrorCode implements ErrorDefinition {
     MQR_007("MQR_007", "Debes indicar el código QR o el PIN, pero no ambos.", ErrorKind.VALIDATION),
     // DEC-078: grupo compartido por varios programas y el estudiante no eligio el suyo; el frontend muestra el selector con los
     // programasElegibles que entrega la validacion publica del token y reenvia con idPrograma.
-    MQR_008("MQR_008", "Este grupo lo comparten varios programas: elige el programa al que perteneces para matricularte.", ErrorKind.CONFLICT);
+    MQR_008("MQR_008", "Este grupo lo comparten varios programas: elige el programa al que perteneces para matricularte.", ErrorKind.CONFLICT),
+    // H-65: el administrador apago MATRICULA_QR/HABILITADA (o el parametro no existe, fail-closed): ya no es un 404 de recurso.
+    MQR_009("MQR_009", "La matrícula por código está deshabilitada por la institución.", ErrorKind.FORBIDDEN),
+    // E2E-C H-41: el estudiante autenticado agoto los intentos con un codigo de matricula invalido; el marcador {} lleva la espera ("10 minutos").
+    MQR_010("MQR_010", "Superaste el número de intentos permitidos con un código de matrícula inválido. Inténtalo de nuevo en {}.", ErrorKind.TOO_MANY_REQUESTS);
 
     private final String code;
     private final String defaultMessage;

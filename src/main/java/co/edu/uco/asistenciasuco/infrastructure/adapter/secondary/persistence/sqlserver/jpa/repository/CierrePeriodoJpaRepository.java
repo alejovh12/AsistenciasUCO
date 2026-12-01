@@ -108,7 +108,11 @@ public class CierrePeriodoJpaRepository implements CierrePeriodoCommandPort, His
                 final String actorId = NativeRowValues.texto(fila[5]);
 
                 final int procesados = extraerEntero(metadata, "procesados");
-                final int reprobados = extraerEntero(metadata, "reprobadosPorFallas");
+                // H-08: el SP vigente registra canceladosPorInasistencia (matriculas en CI) y materiasAfectadas; las actas anteriores a la
+                // migracion 79 traen reprobadosPorFallas (clave que el SP actual no escribe) y se siguen leyendo.
+                final int reprobados = metadata != null && metadata.contains("\"reprobadosPorFallas\"")
+                        ? extraerEntero(metadata, "reprobadosPorFallas")
+                        : extraerEntero(metadata, "canceladosPorInasistencia");
                 final int aprobados = Math.max(0, procesados - reprobados);
                 final int materias = extraerEntero(metadata, "materiasAfectadas");
                 final String estado = "SUCCESS".equalsIgnoreCase(result) ? "COMPLETADO" : "CON_ALERTAS";

@@ -2,6 +2,7 @@ package co.edu.uco.asistenciasuco.infrastructure.config.adapters.catalog.message
 
 import co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarmensajes.usecase.SincronizarMensajesCatalogoUseCase;
 import co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarmensajes.usecase.impl.SincronizarMensajesCatalogoUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.CatalogInvalidationPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogSourcePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
@@ -19,6 +20,7 @@ import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.api.PulsarClientException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -71,9 +73,11 @@ public class MessageUcoLabSincronizacionConfiguration {
             final MessageCatalogSourcePort fuente,
             final MensajeCatalogoRepositoryPort repositorio,
             final CatalogInvalidationPort invalidacion,
-            final RealtimePublisherPort realtime
+            final RealtimePublisherPort realtime,
+            final ObjectProvider<SincronizacionExternaAuditPort> auditoria
     ) {
-        return new SincronizarMensajesCatalogoUseCaseImpl(fuente, repositorio, invalidacion, realtime);
+        return new SincronizarMensajesCatalogoUseCaseImpl(fuente, repositorio, invalidacion, realtime,
+                auditoria.getIfAvailable(() -> SincronizacionExternaAuditPort.NINGUNO));
     }
 
     /**

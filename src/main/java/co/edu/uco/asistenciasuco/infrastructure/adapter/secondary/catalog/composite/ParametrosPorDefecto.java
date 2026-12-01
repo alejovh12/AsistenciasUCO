@@ -29,6 +29,9 @@ public final class ParametrosPorDefecto {
         valores.put(clave(GRUPO_MATRICULA_QR, CLAVE_LIMITE_IP_POR_MINUTO), "20");
         valores.put(clave(GRUPO_MATRICULA_QR, "LIMITE_REGISTROS_TOKEN_POR_MINUTO"), "5");
         valores.put(clave(GRUPO_MATRICULA_QR, "ESTADO_MATRICULA"), "A");
+        // E2E-C H-41 (semilla 82): bloqueo del PIN de matricula del estudiante autenticado.
+        valores.put(clave(GRUPO_MATRICULA_QR, "PIN_MAX_FALLOS"), "5");
+        valores.put(clave(GRUPO_MATRICULA_QR, "PIN_VENTANA_MINUTOS"), "15");
         // Red del campus y proxies.
         valores.put(clave("RED", "CIDRS_CAMPUS"), "127.0.0.1/32,::1/128");
         valores.put(clave("RED", "PROXIES_CONFIABLES"), "");

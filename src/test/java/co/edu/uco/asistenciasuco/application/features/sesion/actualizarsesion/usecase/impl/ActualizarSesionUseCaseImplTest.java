@@ -2,6 +2,9 @@ package co.edu.uco.asistenciasuco.application.features.sesion.actualizarsesion.u
 
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
 import co.edu.uco.asistenciasuco.application.features.sesion.actualizarsesion.usecase.domain.ActualizarSesionDomain;
+import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionCancelacionRepositoryPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionProcedenciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.dto.ActualizarSesionRepositoryDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
@@ -30,8 +33,11 @@ class ActualizarSesionUseCaseImplTest {
 
     private final SesionRepositoryPort sesionRepositoryPort = mock(SesionRepositoryPort.class);
     private final InstitutionalScopePort institutionalScopePort = mock(InstitutionalScopePort.class);
+    private final SesionProcedenciaQueryPort sesiones = mock(SesionProcedenciaQueryPort.class);
+    private final SesionCancelacionRepositoryPort destinatarios = mock(SesionCancelacionRepositoryPort.class);
+    private final NotificacionPort notificaciones = mock(NotificacionPort.class);
     private final ActualizarSesionUseCaseImpl useCase =
-            new ActualizarSesionUseCaseImpl(sesionRepositoryPort, institutionalScopePort);
+            new ActualizarSesionUseCaseImpl(sesionRepositoryPort, institutionalScopePort, sesiones, destinatarios, notificaciones);
 
     @Test
     void execute_rechaza_dominio_nulo() {

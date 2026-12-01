@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.decano;
 
+import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
 import co.edu.uco.asistenciasuco.application.features.decano.actualizarcoordinador.primaryports.ActualizarCoordinadorInputPort;
 import co.edu.uco.asistenciasuco.application.features.decano.actualizarcoordinador.primaryports.dto.ActualizarCoordinadorDTO;
 import co.edu.uco.asistenciasuco.application.features.decano.cambiarestadocoordinador.primaryports.CambiarEstadoCoordinadorInputPort;
@@ -50,6 +51,7 @@ public final class DecanoCoordinadorGestionController {
         this.authenticatedUserResolver = authenticatedUserResolver;
     }
 
+    @AuditableOperation(action = "ACTUALIZAR_COORDINADOR", resourceType = "COORDINADOR", resourceIdPathVariable = "id")
     @PutMapping("/{id}")
     public ResponseEntity<ApiDataResponse<ResultadoGestionCoordinadorResponse>> actualizarCoordinador(
             @PathVariable final UUID id,
@@ -71,6 +73,7 @@ public final class DecanoCoordinadorGestionController {
         return ResponseEntity.ok(new ApiDataResponse<>(true, toResponse(resultado)));
     }
 
+    @AuditableOperation(action = "CAMBIAR_ESTADO_COORDINADOR", resourceType = "COORDINADOR", resourceIdPathVariable = "id")
     @PatchMapping("/{id}/estado")
     public ResponseEntity<ApiDataResponse<ResultadoGestionCoordinadorResponse>> cambiarEstadoCoordinador(
             @PathVariable final UUID id,

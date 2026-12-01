@@ -85,6 +85,9 @@ class ParametroConValorPorDefectoCatalogAdapterTest {
         esperado.put("MATRICULA_QR:LIMITE_IP_POR_MINUTO", "20");
         esperado.put("MATRICULA_QR:LIMITE_REGISTROS_TOKEN_POR_MINUTO", "5");
         esperado.put("MATRICULA_QR:ESTADO_MATRICULA", "A");
+        // E2E-C H-41 (semilla 82): bloqueo del PIN de matricula del estudiante autenticado.
+        esperado.put("MATRICULA_QR:PIN_MAX_FALLOS", "5");
+        esperado.put("MATRICULA_QR:PIN_VENTANA_MINUTOS", "15");
         esperado.put("RED:CIDRS_CAMPUS", "127.0.0.1/32,::1/128");
         esperado.put("RED:PROXIES_CONFIABLES", "");
         esperado.put("IDENTIDAD:PERMITIR_CORREGIR_DOCUMENTO", "1");

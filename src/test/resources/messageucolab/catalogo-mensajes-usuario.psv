@@ -216,6 +216,7 @@ ASI_007|ASI007|Funcional|Error|ASI_007 - El carácter de la asignatura no es…|
 EST_005|EST005|Funcional|Error|EST_005 - El grupo pertenece a varios programas…|El grupo pertenece a varios programas: indica el programa.
 EST_006|EST006|Funcional|Error|EST_006 - El programa indicado no corresponde a…|El programa indicado no corresponde a los programas del grupo.
 MQR_008|MQR008|Funcional|Error|MQR_008 - Este grupo lo comparten varios…|Este grupo lo comparten varios programas: elige el programa al que perteneces para matricularte.
+MQR_010|MQR010|Funcional|Error|MQR_010 - Superaste el número de intentos…|Superaste el número de intentos permitidos con un código de matrícula inválido. Inténtalo de nuevo en {}.
 COO_002|COO002|Funcional|Error|COO_002 - Coordinas varios programas: selecciona…|Coordinas varios programas: selecciona el programa que quieres consultar.
 COO_003|COO003|Funcional|Error|COO_003 - El programa indicado no pertenece a tu…|El programa indicado no pertenece a tu coordinación.
 ALR_001|ALR001|Funcional|Confirmación|ALR_001 - Las alertas de inasistencia están…|Las alertas de inasistencia están deshabilitadas.
@@ -543,3 +544,8 @@ RPT_ASISTENCIA_ESTADO_SIN_REGISTRO|INF012|Funcional|Información|RPT_ASISTENCIA_
 RPT_ASISTENCIA_ESTADO_ASISTIO|INF013|Funcional|Información|RPT_ASISTENCIA_ESTADO_ASISTIO - ASISTIÓ|ASISTIÓ
 RPT_ASISTENCIA_ESTADO_NO_ASISTIO|INF014|Funcional|Información|RPT_ASISTENCIA_ESTADO_NO_ASISTIO|NO ASISTIÓ
 RPT_ASISTENCIA_ESTADO_CANCELADA|INF015|Funcional|Información|RPT_ASISTENCIA_ESTADO_CANCELADA|CANCELADA
+GRUP_004|GRUP004|Funcional|Error|GRUP_004 - Ya existe un grupo con ese código…|Ya existe un grupo con ese código para la asignatura en el período académico.
+MQR_009|MQR009|Funcional|Error|MQR_009 - La matrícula por código está…|La matrícula por código está deshabilitada por la institución.
+SES_029|SES029|Funcional|Error|SES_029 - La sesión debe empezar en una fecha y…|La sesión debe empezar en una fecha y hora futuras; no se puede programar ni mover una sesión a un momento que ya pasó.
+SES_030|SES030|Funcional|Error|SES_030 - La sesión no puede durar más de … horas.|La sesión no puede durar más de {} horas.
+SES_031|SES031|Funcional|Error|SES_031 - La solicitud venció porque la sesión…|La solicitud venció porque la sesión ya empezó; el docente debe solicitar una nueva fecha.

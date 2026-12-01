@@ -521,14 +521,16 @@ class KeycloakIdentityProviderAdapterTest {
     class PasswordTests {
 
         @Test
-        void usuario_nuevo_establece_password_temporal_con_cambio_obligatorio() {
+        // La clave inicial solo llega del alta publica por QR y la eligio su titular: es definitiva (keycloak-identity-provider.md
+        // seccion 3.3). Con temporary=true Keycloak exigia UPDATE_PASSWORD tras verificar el correo (E2E 2026-11-30, H-04).
+        void usuario_nuevo_establece_password_definitiva_sin_cambio_obligatorio() {
             stubCreacionExitosaCompleta();
 
             adapter.crearCuenta(nuevoUsuarioDto());
 
             final String body = server.lastRequestBody("PUT", RESET_PASSWORD_PATH);
             assertNotNull(body);
-            assertTrue(body.contains("\"temporary\":true"));
+            assertTrue(body.contains("\"temporary\":false"));
         }
 
         @Test

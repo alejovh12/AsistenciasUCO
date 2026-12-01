@@ -82,6 +82,22 @@ class CierrePeriodoHistorialJpaRepositoryTest {
     }
 
     @Test
+    void h08_el_acta_lee_las_claves_que_escribe_el_sp_de_cierre() {
+        final UUID id = UUID.randomUUID();
+        when(query.getResultList()).thenReturn(filas(
+                new Object[]{id, "2026-1", Instant.parse("2026-11-30T10:00:00Z"),
+                        "{\"procesados\":18,\"finalizados\":17,\"canceladosPorInasistencia\":1,\"materiasAfectadas\":4,\"motorHabilitado\":true}",
+                        "SUCCESS", "admin-1"}));
+
+        final CierrePeriodoReporteProjection fila = repo.consultarHistorialCierres().getFirst();
+
+        assertEquals(18, fila.totalEstudiantesProcesados());
+        assertEquals(4, fila.totalMateriasAfectadas());
+        assertEquals(1, fila.totalReprobadosFallas());
+        assertEquals(17, fila.totalAprobadosAsistencia());
+    }
+
+    @Test
     void sin_metadata_ni_actor_ni_periodo_usa_los_valores_por_defecto_y_estado_con_alertas() {
         when(query.getResultList()).thenReturn(filas(
                 new Object[]{UUID.randomUUID(), null, Instant.parse("2026-11-08T10:00:00Z"), null, "FAILURE", " "}));

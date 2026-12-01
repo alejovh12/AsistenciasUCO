@@ -149,9 +149,11 @@ class MatriculaQrControllersTest {
     }
 
     @Test
-    void T30_validar_con_formato_de_token_o_pin_invalido_responde_400_sin_llegar_al_caso_de_uso() {
-        exigirRechazoDeValidacion("/api/v1/public/matricula-qr/validar", "{\"token\":\"corto\"}");
-        exigirRechazoDeValidacion("/api/v1/public/matricula-qr/validar", "{\"pin\":\"12ab56\"}");
+    void T30_validar_con_formato_de_token_o_pin_invalido_responde_mqr_001_sin_llegar_al_caso_de_uso() {
+        // H-54: el rechazo es el MQR_001 del catalogo (400), no la lista de campos del formulario.
+        exigirMqr001("/api/v1/public/matricula-qr/validar", "{\"token\":\"corto\"}");
+        exigirMqr001("/api/v1/public/matricula-qr/validar", "{\"pin\":\"12ab56\"}");
+        exigirMqr001("/api/v1/public/matricula-qr/registro", registroJson("Clave1234!").replace(TOKEN, "corto"));
 
         verify(validar, never()).execute(any());
     }
@@ -214,6 +216,14 @@ class MatriculaQrControllersTest {
      * ambas ANTES del caso de uso: Bean Validation (ROL-06, primera barrera: Spring responde 400 con
      * MethodArgumentNotValidException) o el validator propio (RequestValidationException).
      */
+    private void exigirMqr001(final String ruta, final String cuerpo) {
+        final var error = org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+                () -> mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content(cuerpo)));
+        final var causa = org.junit.jupiter.api.Assertions.assertInstanceOf(
+                co.edu.uco.asistenciasuco.application.exception.validation.ValidationException.class, error.getCause());
+        org.junit.jupiter.api.Assertions.assertEquals("MQR_001", causa.getCode());
+    }
+
     private void exigirRechazoDeValidacion(final String ruta, final String cuerpo) {
         final org.springframework.test.web.servlet.MvcResult resultado;
         try {
@@ -335,9 +345,10 @@ class MatriculaQrControllersTest {
         assertNotNull(config.abrirVentanaMatriculaInputPort(acceso, scope, emisor, presentador, repo));
         assertNotNull(config.rotarVentanaMatriculaInputPort(acceso, scope, emisor, presentador, repo));
         assertNotNull(config.cerrarVentanaMatriculaInputPort(scope, repo));
-        assertNotNull(config.validarTokenMatriculaInputPort(acceso, repo));
-        assertNotNull(config.registrarEstudiantePorTokenInputPort(acceso, correoPolicy, repo, idp, notif, realtime));
-        assertNotNull(config.matricularEstudianteAutenticadoInputPort(acceso, repo, realtime));
+        final var intentos = config.matriculaQrIntentosPolicy(catalogo, config.bloqueoIntentosMatriculaQrPort(100));
+        assertNotNull(config.validarTokenMatriculaInputPort(acceso, repo, intentos));
+        assertNotNull(config.registrarEstudiantePorTokenInputPort(acceso, correoPolicy, repo, idp, notif, realtime, "https://asistencia.uco.test"));
+        assertNotNull(config.matricularEstudianteAutenticadoInputPort(acceso, repo, realtime, intentos));
         final var rotarAuto = config.rotarTokensMatriculaAutomaticoInputPort(acceso, emisor, presentador, repo, realtime);
         assertNotNull(config.rotacionTokenMatriculaScheduler(rotarAuto, Duration.ofSeconds(5)));
 

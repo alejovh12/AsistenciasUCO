@@ -1,15 +1,17 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request;
 
 import java.util.UUID;
-import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.BeanValidationPatterns;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Cuerpos HTTP de la matricula por QR/PIN (HU176B). Nunca se registran en logs: llevan el token y la contrasena. */
+/**
+ * Cuerpos HTTP de la matricula por QR/PIN (HU176B). Nunca se registran en logs: llevan el token y la contrasena.
+ * El formato de {@code token} y {@code pin} no se valida con Bean Validation: el controller lo exige (H-54) para responder MQR_001 con
+ * el texto del catalogo en lugar de la lista de campos invalidos.
+ */
 public final class MatriculaQrRequests {
 
     private MatriculaQrRequests() {
@@ -20,8 +22,8 @@ public final class MatriculaQrRequests {
      * al matricularse en un grupo compartido; la validacion lo ignora.
      */
     public record Credencial(
-            @Pattern(regexp = BeanValidationPatterns.BASE64URL_43_STRICT_OR_BLANK, message = "El código de matricula no es válido.") String token,
-            @Pattern(regexp = BeanValidationPatterns.PIN_6_STRICT_OR_BLANK, message = "El PIN debe tener 6 digitos.") String pin,
+            String token,
+            String pin,
             UUID idPrograma
     ) {
         public Credencial(final String token, final String pin) {
@@ -31,8 +33,8 @@ public final class MatriculaQrRequests {
 
     /** Alta publica: credencial (token o PIN) mas los datos de la persona. */
     public record Registro(
-            @Pattern(regexp = BeanValidationPatterns.BASE64URL_43_STRICT_OR_BLANK, message = "El código de matricula no es válido.") String token,
-            @Pattern(regexp = BeanValidationPatterns.PIN_6_STRICT_OR_BLANK, message = "El PIN debe tener 6 digitos.") String pin,
+            String token,
+            String pin,
             @NotNull(message = "El tipo de identificación es obligatorio.") UUID idTipoIdentificacion,
             @NotNull(message = "El número de identificación es obligatorio.") @Min(value = 100000, message = "El número de identificación no es válido.") @Max(value = 2147483647, message = "El número de identificación no es válido.") Long numeroIdentificacion,
             @NotBlank(message = "El campo primerNombre es obligatorio.") String primerNombre,

@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.decano;
 
+import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
 import co.edu.uco.asistenciasuco.application.features.decano.consultarcoordinadores.primaryports.ConsultarCoordinadoresInputPort;
 import co.edu.uco.asistenciasuco.application.features.decano.consultarcoordinadores.primaryports.dto.CoordinadorDTO;
 import co.edu.uco.asistenciasuco.application.features.decano.crearcoordinador.primaryports.CrearCoordinadorInputPort;
@@ -66,6 +67,7 @@ public final class DecanoPortalController {
         ));
     }
 
+    @AuditableOperation(action = "CREAR_COORDINADOR", resourceType = "COORDINADOR", metadataRequestFields = {"idPrograma"})
     @PostMapping("/coordinadores")
     public ResponseEntity<ApiDataResponse<CrearCoordinadorResponse>> crearCoordinador(@Valid @RequestBody final CrearCoordinadorRequest request) {
         final var programa = request == null ? null : request.getProgramaNuevo();

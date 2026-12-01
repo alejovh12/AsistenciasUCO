@@ -17,6 +17,12 @@ public interface SesionCancelacionRepositoryPort {
     List<DestinatarioSesionCancelada> consultarDestinatarios(UUID sesionId, UUID usuarioEjecutor);
 
     /**
+     * E2E H-23 {@code usp_consultar_destinatarios_sesion_cancelada} con {@code @estaCancelada = 0}: estudiantes con matricula activa de una
+     * sesion aprobada y NO cancelada (aviso de reprogramacion; {@code motivoCancelacion} llega nulo). Una solicitud pendiente devuelve vacio.
+     */
+    List<DestinatarioSesionCancelada> consultarDestinatariosSesionProgramada(UUID sesionId, UUID usuarioEjecutor);
+
+    /**
      * @param fechaCancelacionUtc DATETIME2 en UTC sin zona
      */
     record SesionCancelada(UUID idSesion, UUID idGrupo, LocalDateTime fechaCancelacionUtc, int totalEstudiantesActivos) {

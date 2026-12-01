@@ -38,6 +38,10 @@ public class SesionCancelacionJpaRepository implements SesionCancelacionReposito
             EXEC dbo.usp_consultar_destinatarios_sesion_cancelada
                  @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion, @idSesion = :idSesion
             """;
+    static final String SQL_DESTINATARIOS_SESION_PROGRAMADA = """
+            EXEC dbo.usp_consultar_destinatarios_sesion_cancelada
+                 @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion, @idSesion = :idSesion, @estaCancelada = 0
+            """;
 
     private final EntityManager entityManager;
     private final JpaProcedureExecutor procedureExecutor;
@@ -63,14 +67,27 @@ public class SesionCancelacionJpaRepository implements SesionCancelacionReposito
 
     @Override
     public List<DestinatarioSesionCancelada> consultarDestinatarios(final UUID sesionId, final UUID usuarioEjecutor) {
+        return consultar("consultarDestinatariosSesionCancelada",
+                "No fue posible consultar los destinatarios del aviso de la sesion cancelada.", SQL_DESTINATARIOS, sesionId, usuarioEjecutor);
+    }
+
+    @Override
+    public List<DestinatarioSesionCancelada> consultarDestinatariosSesionProgramada(final UUID sesionId, final UUID usuarioEjecutor) {
+        return consultar("consultarDestinatariosSesionProgramada",
+                "No fue posible consultar los destinatarios del aviso de la sesion reprogramada.", SQL_DESTINATARIOS_SESION_PROGRAMADA,
+                sesionId, usuarioEjecutor);
+    }
+
+    private List<DestinatarioSesionCancelada> consultar(final String operacion, final String mensajeFallo, final String sql,
+                                                        final UUID sesionId, final UUID usuarioEjecutor) {
         final UUID correlationId = CorrelationIdContext.require();
         return JpaQueryExecutor.execute(
-                "consultarDestinatariosSesionCancelada",
-                "No fue posible consultar los destinatarios del aviso de la sesion cancelada.",
+                operacion,
+                mensajeFallo,
                 () -> {
                     final List<?> filas;
                     try {
-                        filas = entityManager.createNativeQuery(SQL_DESTINATARIOS)
+                        filas = entityManager.createNativeQuery(sql)
                                 .setParameter("idUsuarioEjecutor", usuarioEjecutor)
                                 .setParameter("idCorrelacion", correlationId)
                                 .setParameter("idSesion", sesionId)
