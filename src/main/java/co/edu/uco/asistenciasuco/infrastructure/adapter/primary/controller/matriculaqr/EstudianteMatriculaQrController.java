@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr;
 
+import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.MatricularEstudianteAutenticadoInputPort;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.ValidarTokenMatriculaInputPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.filter.NetworkClientIpResolver;
@@ -55,6 +56,7 @@ public final class EstudianteMatriculaQrController {
      * Revision final P3: validacion con sesion iniciada. Mismos datos del curso que la publica, pero {@code programasElegibles} es la
      * interseccion entre los programas del estudiante y los del grupo (vacio si no hay nada que elegir).
      */
+    @AuditableOperation(action = "VALIDAR_MATRICULA_QR_ESTUDIANTE", resourceType = "GRUPO", metadataRequestFields = {"idPrograma"}, metadataResponseFields = {"idGrupo"})
     @PostMapping("/matricula-qr/validar")
     public ResponseEntity<ApiDataResponse<MatriculaQrPublicaController.CursoMatriculaQrResponse>> validar(
             @Valid @RequestBody final MatriculaQrRequests.Credencial request,
@@ -71,6 +73,7 @@ public final class EstudianteMatriculaQrController {
                         .toList())));
     }
 
+    @AuditableOperation(action = "MATRICULAR_ESTUDIANTE_QR", resourceType = "GRUPO", metadataRequestFields = {"idPrograma"}, metadataResponseFields = {"idGrupo"})
     @PostMapping("/matricular-grupo")
     public ResponseEntity<ApiDataResponse<MatriculaGrupoResponse>> matricularGrupo(
             @Valid @RequestBody final MatriculaQrRequests.Credencial request,

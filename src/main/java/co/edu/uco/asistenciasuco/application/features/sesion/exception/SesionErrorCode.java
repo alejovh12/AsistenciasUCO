@@ -30,7 +30,13 @@ public enum SesionErrorCode implements ErrorDefinition {
     // con su codigo de catalogo para que el usuario reciba el texto institucional; este es el texto de contingencia.
     SES_017("SES_017", "La sesión se cruza con otra sesión del grupo o del docente en ese horario.", ErrorKind.VALIDATION),
     /** DEC-072/DEC-073: la sesión empieza y termina el mismo día en la zona institucional (la base de datos lo valida). */
-    SES_028("SES_028", "La sesión debe terminar el mismo día en que empieza; no puede pasar de la medianoche.", ErrorKind.VALIDATION);
+    SES_028("SES_028", "La sesión debe terminar el mismo día en que empieza; no puede pasar de la medianoche.", ErrorKind.VALIDATION),
+    /** E2E H-02 (migracion 78): no se solicita ni se crea una sesión cuyo inicio ya pasó (la base de datos lo valida). */
+    SES_029("SES_029", "La sesión debe empezar en una fecha y hora futuras; no se puede programar ni mover una sesión a un momento que ya pasó.", ErrorKind.VALIDATION),
+    /** E2E H-21 (migracion 78): duración superior a SESION/DURACION_MAXIMA_HORAS; el texto vigente viene del catálogo con el máximo. */
+    SES_030("SES_030", "La sesión no puede durar más de {} horas.", ErrorKind.VALIDATION),
+    /** E2E H-02 (migracion 78): la solicitud pendiente ya venció y el coordinador no puede aprobarla. */
+    SES_031("SES_031", "La solicitud venció porque la sesión ya empezó; el docente debe solicitar una nueva fecha.", ErrorKind.CONFLICT);
 
     private final String code;
     private final String defaultMessage;

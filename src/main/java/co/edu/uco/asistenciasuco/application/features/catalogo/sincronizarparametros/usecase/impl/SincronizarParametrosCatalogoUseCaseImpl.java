@@ -1,6 +1,9 @@
 package co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarparametros.usecase.impl;
 
 import co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarparametros.usecase.SincronizarParametrosCatalogoUseCase;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort.Origen;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort.RegistroSincronizacion;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.CatalogInvalidationPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogSourcePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogSourcePort.ParametroExterno;
@@ -47,6 +50,8 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
     static final String SUFIJO_CREADO = "Created";
     static final String SUFIJO_ACTUALIZADO = "Updated";
     static final int MAX_AVISOS_RECORDADOS = 1000;
+    static final String ACCION_AUDITORIA = "SINCRONIZAR_PARAMETRO_EXTERNO";
+    static final String TIPO_RECONCILIACION = "RECONCILIACION";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SincronizarParametrosCatalogoUseCaseImpl.class);
 
@@ -58,6 +63,7 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
     private final String environmentId;
     private final Clock clock;
     private final ParameterValueRetentionPort retencion;
+    private final SincronizacionExternaAuditPort auditoria;
     private final Set<String> avisosProcesados = Collections.newSetFromMap(Collections.synchronizedMap(
             new LinkedHashMap<>(16, 0.75f, false) {
                 @Override
@@ -75,7 +81,8 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
             final String environmentId,
             final Clock clock
     ) {
-        this(fuente, repositorio, invalidacion, separador, applicationId, environmentId, clock, SinRetencion.INSTANCIA);
+        this(fuente, repositorio, invalidacion, separador, applicationId, environmentId, clock, SinRetencion.INSTANCIA,
+                SincronizacionExternaAuditPort.NINGUNO);
     }
 
     public SincronizarParametrosCatalogoUseCaseImpl(
@@ -88,6 +95,22 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
             final Clock clock,
             final ParameterValueRetentionPort retencion
     ) {
+        this(fuente, repositorio, invalidacion, separador, applicationId, environmentId, clock, retencion,
+                SincronizacionExternaAuditPort.NINGUNO);
+    }
+
+    public SincronizarParametrosCatalogoUseCaseImpl(
+            final ParameterCatalogSourcePort fuente,
+            final ParametroCatalogoRepositoryPort repositorio,
+            final CatalogInvalidationPort invalidacion,
+            final String separador,
+            final String applicationId,
+            final String environmentId,
+            final Clock clock,
+            final ParameterValueRetentionPort retencion,
+            final SincronizacionExternaAuditPort auditoria
+    ) {
+        this.auditoria = Objects.requireNonNull(auditoria, "SincronizacionExternaAuditPort es obligatorio.");
         this.retencion = Objects.requireNonNull(retencion, "ParameterValueRetentionPort es obligatorio.");
         this.fuente = Objects.requireNonNull(fuente, "ParameterCatalogSourcePort es obligatorio.");
         this.repositorio = Objects.requireNonNull(repositorio, "ParametroCatalogoRepositoryPort es obligatorio.");
@@ -133,7 +156,7 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
         int fallidos = 0;
         for (final ParametroExterno parametro : parametros) {
             try {
-                switch (sincronizar(parametro, null, leidoEn)) {
+                switch (sincronizar(parametro, null, leidoEn, TIPO_RECONCILIACION)) {
                     case APLICADO -> aplicados++;
                     case SIN_CAMBIOS, DUPLICADO -> sinCambios++;
                     case DESCONOCIDO -> desconocidos++;
@@ -158,6 +181,7 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
         final boolean parametroBorrado = tipo.equals(PREFIJO_PARAMETRO + SUFIJO_BORRADO);
         if (!esTipoConocido(tipo)) {
             LOGGER.debug("Tipo de evento del Catalogo de Parametros desconocido; se ignora. tipo={}", tipo);
+            auditar(aviso.nombreRecurso(), null, null, false, "TIPO_DESCONOCIDO", idAviso, tipo);
             return ResumenSincronizacion.vacio();
         }
         final String nombre = vacio(aviso.nombreRecurso()) ? null : aviso.nombreRecurso().trim();
@@ -168,6 +192,7 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
                 return reconciliarPorEvento(idAviso);
             }
             LOGGER.debug("El evento no trae un nombre GRUPO{}CLAVE; se ignora. tipo={}", separador, tipo);
+            auditar(aviso.nombreRecurso(), null, null, false, "NOMBRE_INVALIDO", idAviso, tipo);
             return ResumenSincronizacion.vacio();
         }
         invalidacion.invalidateAll();
@@ -175,20 +200,27 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
         final Instant ocurridoEn = aviso.ocurridoEn() == null ? clock.instant() : aviso.ocurridoEn();
         if (vigente.isPresent()) {
             final ParametroExterno parametro = vigente.get();
-            return resumenDe(sincronizar(parametro, idAviso, ocurridoEn));
+            return resumenDe(sincronizar(parametro, idAviso, ocurridoEn, tipo));
         }
         if (!parametroBorrado) {
             LOGGER.warn("El Catalogo de Parametros ya no devuelve el parametro del evento; solo se invalida la cache. tipo={}, nombre={}",
                     tipo, nombre);
+            auditar(nombre, null, null, false, "AUSENTE_EN_CATALOGO", idAviso, tipo);
             return ResumenSincronizacion.vacio();
         }
         final String grupo = nombre.substring(0, corte);
         final String clave = nombre.substring(corte + separador.length());
-        return resumenDe(repositorio.sincronizarParametroExterno(grupo, clave, null, Operacion.DELETE, idAviso, ocurridoEn));
+        final String anterior = repositorio.obtenerValor(grupo, clave).orElse(null);
+        final ResultadoSincronizacion borrado = repositorio.sincronizarParametroExterno(grupo, clave, null, Operacion.DELETE,
+                idAviso, ocurridoEn);
+        auditarResultado(borrado, nombre, anterior, null, idAviso, tipo);
+        return resumenDe(borrado);
     }
 
     /** UPSERT en la BD; si la BD rechaza el valor, se avisa y se retiene el ultimo valido; si lo acepta, se deja de retener. */
-    private ResultadoSincronizacion sincronizar(final ParametroExterno parametro, final String idAviso, final Instant ocurridoEn) {
+    private ResultadoSincronizacion sincronizar(final ParametroExterno parametro, final String idAviso, final Instant ocurridoEn,
+                                                final String tipoEvento) {
+        final String anterior = repositorio.obtenerValor(parametro.grupo(), parametro.clave()).orElse(null);
         final ResultadoSincronizacion resultado = repositorio.sincronizarParametroExterno(parametro.grupo(), parametro.clave(),
                 parametro.valor(), Operacion.UPSERT, idAviso, ocurridoEn);
         if (resultado == ResultadoSincronizacion.RECHAZADO) {
@@ -199,7 +231,27 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
         } else if (resultado == ResultadoSincronizacion.APLICADO || resultado == ResultadoSincronizacion.SIN_CAMBIOS) {
             retencion.liberar(parametro.grupo(), parametro.clave());
         }
+        auditarResultado(resultado, parametro.grupo() + separador + parametro.clave(), anterior, parametro.valor(), idAviso,
+                tipoEvento);
         return resultado;
+    }
+
+    /** H-06: un cambio aplicado queda como exito; un rechazo, un obsoleto o una clave desconocida, como fallo. Sin cambio: nada. */
+    private void auditarResultado(final ResultadoSincronizacion resultado, final String recurso, final String anterior,
+                                  final String nuevo, final String idAviso, final String tipoEvento) {
+        switch (resultado) {
+            case APLICADO -> auditar(recurso, anterior, nuevo, true, resultado.name(), idAviso, tipoEvento);
+            case RECHAZADO, OBSOLETO, DESCONOCIDO -> auditar(recurso, anterior, nuevo, false, resultado.name(), idAviso, tipoEvento);
+            case SIN_CAMBIOS, DUPLICADO -> {
+                // el valor ya era el mismo: no hay cambio que constatar
+            }
+        }
+    }
+
+    private void auditar(final String recurso, final String anterior, final String nuevo, final boolean exitoso,
+                         final String motivo, final String idAviso, final String tipoEvento) {
+        auditoria.registrar(new RegistroSincronizacion(Origen.CATALOGO_PARAMETROS, ACCION_AUDITORIA, recurso, anterior, nuevo,
+                exitoso, motivo, idAviso, tipoEvento, null));
     }
 
     private ResumenSincronizacion reconciliarPorEvento(final String idAviso) {

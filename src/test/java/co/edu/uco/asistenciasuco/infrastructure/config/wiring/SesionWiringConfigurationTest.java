@@ -51,7 +51,10 @@ class SesionWiringConfigurationTest {
         assertInstanceOf(CerrarSesionUseCaseImpl.class, cerrarSesionUseCase);
         assertInstanceOf(CerrarSesionInteractor.class, config.cerrarSesionInputPort(cerrarSesionUseCase));
 
-        final var actualizarSesionUseCase = config.actualizarSesionUseCase(sesionRepositoryPort, scopePort);
+        final var actualizarSesionUseCase = config.actualizarSesionUseCase(sesionRepositoryPort, scopePort,
+                mock(co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionProcedenciaQueryPort.class),
+                mock(co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionCancelacionRepositoryPort.class),
+                mock(co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort.class));
         assertInstanceOf(ActualizarSesionUseCaseImpl.class, actualizarSesionUseCase);
         assertInstanceOf(ActualizarSesionInteractor.class, config.actualizarSesionInputPort(actualizarSesionUseCase));
 

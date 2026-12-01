@@ -38,6 +38,8 @@ public record Notificacion(
     public static final String TIPO_CIERRE_MASIVO_PERIODO_EJECUTADO = "CIERRE_MASIVO_PERIODO_EJECUTADO";
     /** CULM-001 B.1 (HU047): el docente titular cancelo una sesion (aviso a cada estudiante activo del grupo). */
     public static final String TIPO_SESION_CANCELADA = "SESION_CANCELADA";
+    /** E2E H-23: el docente titular cambio la fecha u hora de una sesion (aviso a cada estudiante activo con el horario anterior y el nuevo). */
+    public static final String TIPO_SESION_REPROGRAMADA = "SESION_REPROGRAMADA";
     /** CULM-001 C.1 (HU026C): se creo la revision de cancelacion por inasistencia (aviso al docente titular). */
     public static final String TIPO_REVISION_CANCELACION_PENDIENTE = "REVISION_CANCELACION_PENDIENTE";
     /** CULM-001 C.1: el docente propone cancelar (aviso al coordinador o, por escalamiento, al decano). */
@@ -67,6 +69,12 @@ public record Notificacion(
     public static final String TIPO_RECESO_CLASES_CANCELADAS_ESTUDIANTE = "RECESO_CLASES_CANCELADAS_ESTUDIANTE";
     /** DEC-081: un dia de receso academico cancelo clases del docente titular (un correo por persona con el resumen de sus clases). */
     public static final String TIPO_RECESO_CLASES_CANCELADAS_DOCENTE = "RECESO_CLASES_CANCELADAS_DOCENTE";
+
+    /**
+     * E2E-C (H-40): alguien intento registrarse por QR con el documento o el correo de una cuenta que ya existe. El aviso va solo al
+     * titular de la cuenta (a su correo registrado), nunca al correo escrito en el formulario; no lleva datos del solicitante.
+     */
+    public static final String TIPO_REGISTRO_CUENTA_EXISTENTE = "REGISTRO_CUENTA_EXISTENTE";
 
     public Notificacion {
         Objects.requireNonNull(tipo, "El tipo de notificacion es obligatorio.");

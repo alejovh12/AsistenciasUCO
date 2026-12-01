@@ -33,6 +33,8 @@ import co.edu.uco.asistenciasuco.application.features.sesion.consultarsesionv2.p
 import co.edu.uco.asistenciasuco.application.features.sesion.consultarsesionv2.primaryports.interactor.ConsultarSesionV2Interactor;
 import co.edu.uco.asistenciasuco.application.features.sesion.consultarsesionv2.usecase.ConsultarSesionV2UseCase;
 import co.edu.uco.asistenciasuco.application.features.sesion.consultarsesionv2.usecase.impl.ConsultarSesionV2UseCaseImpl;
+import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionCancelacionRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionProcedenciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
@@ -99,9 +101,13 @@ public class SesionWiringConfiguration {
     @Bean
     public ActualizarSesionUseCase actualizarSesionUseCase(
             final SesionRepositoryPort sesionRepositoryPort,
-            final InstitutionalScopePort institutionalScopePort
+            final InstitutionalScopePort institutionalScopePort,
+            final SesionProcedenciaQueryPort sesionProcedenciaQueryPort,
+            final SesionCancelacionRepositoryPort sesionCancelacionRepositoryPort,
+            final NotificacionPort notificacionPort
     ) {
-        return new ActualizarSesionUseCaseImpl(sesionRepositoryPort, institutionalScopePort);
+        return new ActualizarSesionUseCaseImpl(sesionRepositoryPort, institutionalScopePort, sesionProcedenciaQueryPort,
+                sesionCancelacionRepositoryPort, notificacionPort);
     }
 
     @Bean

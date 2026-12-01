@@ -95,12 +95,12 @@ class MatriculaQrPublicoUseCasesTest {
     }
 
     @Test
-    void T26_validar_con_la_funcionalidad_apagada_responde_404_antes_de_revisar_la_red() {
+    void T26_validar_con_la_funcionalidad_apagada_responde_403_mqr_009_antes_de_revisar_la_red() {
         when(parametros.getParameter("MATRICULA_QR", "HABILITADA")).thenReturn(Optional.of("false"));
         final var useCase = new ValidarTokenMatriculaUseCaseImpl(acceso, repositorio);
         final var comando = new ValidarTokenMatriculaInputPort.Comando(TOKEN, null, IP_CAMPUS);
 
-        assertThrows(ResourceNotFoundException.class, () -> useCase.execute(comando));
+        assertThrows(ForbiddenException.class, () -> useCase.execute(comando));
 
         verifyNoInteractions(red);
         verifyNoInteractions(repositorio);
@@ -313,16 +313,16 @@ class MatriculaQrPublicoUseCasesTest {
     }
 
     @Test
-    void T29b_un_conflicto_de_identidad_es_409_con_el_codigo_de_cuenta_ya_registrada_y_no_500() {
+    void T29b_H40_un_conflicto_de_identidad_no_se_revela_responde_igual_que_un_alta_nueva_y_sin_aviso_de_verificacion() {
         final var useCase = registro();
         doThrow(IdentityProviderPort.IdentityProviderException.conflicto("usuario huerfano en el proveedor")).when(identidad).crearCuenta(any());
-        final var comando = comandoRegistro(IP_CAMPUS);
 
-        final var error = assertThrows(co.edu.uco.asistenciasuco.application.exception.business.ConflictException.class,
-                () -> useCase.execute(comando));
+        final var resultado = useCase.execute(comandoRegistro(IP_CAMPUS));
 
-        assertEquals("MQR_005", error.getCode());
+        assertEquals(new RegistrarEstudiantePorTokenInputPort.Resultado(GRUPO, "1017555444"), resultado);
         verify(identidad, never()).eliminarCuenta(anyString());
+        verify(notificaciones, never()).notificar(any());
+        verify(realtime).publish(any());
     }
 
     @Test
@@ -337,17 +337,92 @@ class MatriculaQrPublicoUseCasesTest {
         verify(identidad, never()).eliminarCuenta(anyString());
     }
 
+    private static final UUID TITULAR = UUID.fromString("88888888-8888-8888-8888-888888888888");
+
+    private void conCuentaExistente() {
+        when(repositorio.registrarPublico(any()))
+                .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(null, TITULAR, GRUPO));
+    }
+
     @Test
-    void T11_persona_ya_registrada_mqr_005_no_crea_cuenta_ni_publica_evento() {
+    void T11_H40_una_cuenta_existente_responde_exactamente_igual_que_un_alta_nueva() {
         final var useCase = registro();
-        when(repositorio.registrarPublico(any())).thenThrow(new ConflictException(MatriculaQrErrorCode.MQR_005));
-        final var comando = comandoRegistro(IP_CAMPUS);
+        final var altaNueva = useCase.execute(comandoRegistro(IP_CAMPUS));
+        conCuentaExistente();
 
-        final ConflictException error = assertThrows(ConflictException.class, () -> useCase.execute(comando));
+        final var existente = useCase.execute(comandoRegistro(IP_CAMPUS));
 
-        assertEquals("MQR_005", error.getCode());
+        assertEquals(altaNueva, existente);
+    }
+
+    @Test
+    void T11_H40_una_cuenta_existente_no_crea_cuenta_ni_publica_evento() {
+        final var useCase = registro();
+        conCuentaExistente();
+
+        useCase.execute(comandoRegistro(IP_CAMPUS));
+
         verifyNoInteractions(identidad);
         verifyNoInteractions(realtime);
+    }
+
+    @Test
+    void T11_H40_el_aviso_va_solo_al_titular_por_su_id_y_no_lleva_datos_del_formulario() {
+        final var useCase = registro();
+        conCuentaExistente();
+
+        useCase.execute(comandoRegistro(IP_CAMPUS));
+
+        final ArgumentCaptor<co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion> aviso =
+                ArgumentCaptor.forClass(co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion.class);
+        verify(notificaciones).notificar(aviso.capture());
+        final var notificacion = aviso.getValue();
+        assertEquals("REGISTRO_CUENTA_EXISTENTE", notificacion.tipo());
+        assertEquals(1, notificacion.destinatarios().size());
+        assertEquals(TITULAR, notificacion.destinatarios().get(0).idUsuario());
+        assertEquals(null, notificacion.destinatarios().get(0).correo());
+        assertEquals(java.util.Map.of("enlace", "la plataforma de asistencia"), notificacion.datos());
+        final String todo = notificacion.toString();
+        assertFalse(todo.contains("ana@uco.edu.co"));
+        assertFalse(todo.contains("1017555444"));
+        assertFalse(todo.contains("Ana"));
+    }
+
+    @Test
+    void T11_H40_con_url_de_la_plataforma_el_aviso_la_lleva_como_enlace() {
+        registro();
+        conCuentaExistente();
+        final var useCase = new RegistrarEstudiantePorTokenUseCaseImpl(
+                acceso, correoPolicy, repositorio, identidad, notificaciones, realtime, " https://asistencia.uco.test ");
+
+        useCase.execute(comandoRegistro(IP_CAMPUS));
+
+        final ArgumentCaptor<co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion> aviso =
+                ArgumentCaptor.forClass(co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion.class);
+        verify(notificaciones).notificar(aviso.capture());
+        assertEquals(java.util.Map.of("enlace", "https://asistencia.uco.test"), aviso.getValue().datos());
+    }
+
+    @Test
+    void T11_H40_un_fallo_de_la_cola_de_avisos_no_cambia_la_respuesta_neutra() {
+        final var useCase = registro();
+        conCuentaExistente();
+        doThrow(new RuntimeException("cola caida")).when(notificaciones).notificar(any());
+
+        final var resultado = useCase.execute(comandoRegistro(IP_CAMPUS));
+
+        assertEquals(new RegistrarEstudiantePorTokenInputPort.Resultado(GRUPO, "1017555444"), resultado);
+    }
+
+    @Test
+    void T11_H40_una_cuenta_existente_con_correo_no_institucional_se_rechaza_antes_de_la_db() {
+        final var useCase = registro();
+        conCuentaExistente();
+        doThrow(new ValidationException("VCE_001", "El correo debe ser institucional")).when(correoPolicy).exigir(anyString());
+
+        assertThrows(ValidationException.class, () -> useCase.execute(comandoRegistro(IP_CAMPUS)));
+
+        verifyNoInteractions(repositorio);
     }
 
     @Test

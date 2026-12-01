@@ -53,6 +53,14 @@ public final class MatriculaQrRequestValidator {
         return builder.build();
     }
 
+    /**
+     * H-54: un token o PIN con formato invalido se informa como el mismo MQR_001 del token inexistente (anti-enumeracion), sin la lista
+     * de campos del formulario: el visitante no digita un campo "token", escanea o escribe un codigo.
+     */
+    public static boolean credencialConFormatoInvalido(final String token, final String pin) {
+        return (tieneTexto(token) && !TOKEN.matcher(token).matches()) || (tieneTexto(pin) && !PIN.matcher(pin).matches());
+    }
+
     private static void validarCredencial(final String token, final String pin, final ValidationResultBuilder builder) {
         if (tieneTexto(token) && !TOKEN.matcher(token).matches()) {
             builder.add("token", ValidationErrorType.INVALID_FORMAT, "El codigo de matricula no es valido.");

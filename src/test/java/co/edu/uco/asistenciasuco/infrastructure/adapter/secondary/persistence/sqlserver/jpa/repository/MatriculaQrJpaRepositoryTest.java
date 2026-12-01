@@ -36,6 +36,8 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -238,5 +240,21 @@ class MatriculaQrJpaRepositoryTest {
         assertEquals(GRUPO, pubPin.idGrupo());
         assertEquals(ESTUDIANTE, autToken.idEstudiante());
         assertEquals(USUARIO, autPin.idUsuario());
+        assertFalse(pubToken.cuentaExistente());
+        assertFalse(autToken.cuentaExistente());
+    }
+
+    @Test
+    void H40_registrar_publico_con_una_cuenta_existente_devuelve_el_titular_sin_idEstudiante() {
+        when(procedureExecutor.executeWithExtras(anyString(), anyString(), anyMap(), any(), eq(3)))
+                .thenReturn(new ProcedureRow(mock(ProcedureResult.class), java.util.Arrays.asList(null, USUARIO, GRUPO)));
+
+        final MatriculaRealizada existente = repository.registrarPublico(new RegistroPublico(
+                new CredencialMatricula(TOKEN, null), TIPO_DOC, 1017555444, "Ana", "", "Gomez", "", "ana@uco.edu.co"));
+
+        assertNull(existente.idEstudiante());
+        assertEquals(USUARIO, existente.idUsuario());
+        assertEquals(GRUPO, existente.idGrupo());
+        assertTrue(existente.cuentaExistente());
     }
 }

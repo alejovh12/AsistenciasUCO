@@ -12,7 +12,7 @@ del laboratorio (`sql_server_asistencias`, alias `sqlserver`).
 4. **Crear la BD y el login** (una vez, o al recrear el volumen de SQL Server):
    `pwsh scripts/crear-bd.ps1` (usa `MSSQL_SA_PASSWORD` y `NOTIFICACIONES_DB_PASSWORD` de la sesión o de `.env`; las claves no se
    imprimen ni se pasan como argumento). `-Eliminar -Yes` borra la base y el login.
-5. **Levantar**: `docker compose up -d`. Flyway crea las tablas y siembra los 22 tipos y sus plantillas de fábrica al primer arranque.
+5. **Levantar**: `docker compose up -d`. Flyway crea las tablas y siembra los 24 tipos y sus plantillas de fábrica al primer arranque.
 6. **Probar**:
 
 ```powershell

@@ -24,6 +24,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -104,6 +105,22 @@ class SesionCancelacionJpaRepositoryTest {
         verify(query).setParameter("idSesion", SESION);
         verify(query).setParameter("idUsuarioEjecutor", DOCENTE);
         verify(query).setParameter("idCorrelacion", correlacion);
+    }
+
+    @Test
+    void destinatarios_de_sesion_programada_usa_el_sp_con_estaCancelada_cero() {
+        final UUID usuario = UUID.randomUUID();
+        final LocalDateTime inicio = LocalDateTime.of(2026, 12, 9, 13, 0);
+        when(query.getResultList()).thenReturn(List.<Object>of((Object) new Object[]{usuario, usuario, "Ana Perez", "ana@uco.edu.co",
+                "Calculo", "G01 de Calculo", "Maria Docente", inicio, inicio.plusHours(2), null}));
+
+        final List<DestinatarioSesionCancelada> destinatarios = repository.consultarDestinatariosSesionProgramada(SESION, DOCENTE);
+
+        assertEquals(1, destinatarios.size());
+        assertNull(destinatarios.getFirst().motivoCancelacion());
+        verify(entityManager).createNativeQuery(SesionCancelacionJpaRepository.SQL_DESTINATARIOS_SESION_PROGRAMADA);
+        assertTrue(SesionCancelacionJpaRepository.SQL_DESTINATARIOS_SESION_PROGRAMADA.contains("@estaCancelada = 0"));
+        verify(query).setParameter("idSesion", SESION);
     }
 
     @Test

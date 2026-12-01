@@ -17,14 +17,8 @@ public final class BeanValidationPatterns {
     /** Token de 43 caracteres base64url (QR de asistencia y de matricula), o vacio. */
     public static final String BASE64URL_43_OR_BLANK = "^\\s*$|^\\s*[A-Za-z0-9_-]{43}\\s*$";
 
-    /** Token de 43 caracteres base64url sin espacios (matricula QR no recorta), o vacio. */
-    public static final String BASE64URL_43_STRICT_OR_BLANK = "^\\s*$|^[A-Za-z0-9_-]{43}$";
-
     /** PIN de 6 digitos, con espacios alrededor o vacio. */
     public static final String PIN_6_OR_BLANK = "^\\s*$|^\\s*\\d{6}\\s*$";
-
-    /** PIN de 6 digitos sin espacios (matricula QR no recorta), o vacio. */
-    public static final String PIN_6_STRICT_OR_BLANK = "^\\s*$|^\\d{6}$";
 
     /** Solo digitos (numero de identificacion enviado como texto), con espacios alrededor o vacio. */
     public static final String DIGITS_OR_BLANK = "^\\s*$|^\\s*\\d+\\s*$";

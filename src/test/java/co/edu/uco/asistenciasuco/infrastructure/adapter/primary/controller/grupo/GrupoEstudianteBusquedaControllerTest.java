@@ -67,6 +67,28 @@ class GrupoEstudianteBusquedaControllerTest {
     }
 
     @Test
+    void h26_documento_mayor_que_el_maximo_del_int_responde_200_no_encontrado_sin_consultar() throws Exception {
+        // Revalidacion 2026-12-01: tambien los que no caben en un Long (20 digitos o mas) y los que traen ceros a la izquierda.
+        for (final String documento : new String[] {"2147483648", "3000000000", "9999999999", "99999999999999999999",
+                "123456789012345678901234567890", "0002147483648"}) {
+            mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", documento))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.exitoso").value(true))
+                    .andExpect(jsonPath("$.datos").doesNotExist());
+        }
+        verifyNoInteractions(buscar);
+    }
+
+    @Test
+    void h26_el_maximo_del_int_si_se_consulta() throws Exception {
+        when(buscar.execute(any())).thenReturn(Optional.empty());
+
+        mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", "2147483647"))
+                .andExpect(status().isOk());
+        verify(buscar).execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, Integer.MAX_VALUE, ACTOR));
+    }
+
+    @Test
     void docente_no_titular_recibe_403() throws Exception {
         when(buscar.execute(any())).thenThrow(new ForbiddenException("SEC_002", "No tiene titularidad sobre el grupo."));
 
@@ -85,6 +107,11 @@ class GrupoEstudianteBusquedaControllerTest {
         mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", "0"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0].field").value("documento"));
+        for (final String invalido : new String[] {"-5", "12a4", "1.5", " "}) {
+            mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", invalido))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.details[0].field").value("documento"));
+        }
         mvc.perform(get(RUTA, GRUPO).param("documento", "123456"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0].field").value("tipoIdentificacionId"));

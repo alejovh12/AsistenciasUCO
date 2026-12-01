@@ -81,6 +81,7 @@ public final class SesionV2Controller {
     }
 
     /** Reemplazo completo de nombre y ambos instantes (sin PUT en v2, UTC-D09). */
+    @AuditableOperation(action = "ACTUALIZAR_SESION", resourceType = "SESION", resourceIdPathVariable = "sesionId")
     @PatchMapping("/{sesionId}")
     public ResponseEntity<ApiDataResponse<Void>> actualizarSesion(
             @PathVariable final UUID sesionId,

@@ -2,6 +2,7 @@ package co.edu.uco.asistenciasuco.infrastructure.config.adapters.catalog.catalog
 
 import co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarparametros.usecase.SincronizarParametrosCatalogoUseCase;
 import co.edu.uco.asistenciasuco.application.features.catalogo.sincronizarparametros.usecase.impl.SincronizarParametrosCatalogoUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.CatalogInvalidationPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogSourcePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterValueRetentionPort;
@@ -46,10 +47,12 @@ public class CatalogoParametrosSincronizacionConfiguration {
             final CatalogInvalidationPort invalidacion,
             final ParameterValueRetentionPort retencion,
             final CatalogoParametrosProviderProperties properties,
-            final ObjectProvider<Clock> clockProvider
+            final ObjectProvider<Clock> clockProvider,
+            final ObjectProvider<SincronizacionExternaAuditPort> auditoria
     ) {
         return new SincronizarParametrosCatalogoUseCaseImpl(fuente, repositorio, invalidacion, properties.separador(),
-                properties.applicationId(), properties.environmentId(), clockProvider.getIfAvailable(Clock::systemUTC), retencion);
+                properties.applicationId(), properties.environmentId(), clockProvider.getIfAvailable(Clock::systemUTC), retencion,
+                auditoria.getIfAvailable(() -> SincronizacionExternaAuditPort.NINGUNO));
     }
 
     /**

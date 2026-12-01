@@ -25,7 +25,11 @@ class DbFailureClassifierSesionManualTest {
             "SES_021, SES_021, VALIDATION",
             "SES_023, SES_023, CONFLICT",
             "SES_024, SES_024, CONFLICT",
-            "SES_025, SES_025, CONFLICT"
+            "SES_025, SES_025, CONFLICT",
+            // E2E paquete B (migracion 78): sesion pasada (400), demasiado larga (400) y solicitud vencida (409)
+            "SES_029, SES_029, VALIDATION",
+            "SES_030, SES_030, VALIDATION",
+            "SES_031, SES_031, CONFLICT"
     })
     void los_codigos_de_la_cancelacion_por_el_coordinador_se_clasifican_con_su_tipo(
             final String codigoDb, final String codigoPublico, final ErrorKind tipo) {
@@ -42,7 +46,7 @@ class DbFailureClassifierSesionManualTest {
                 false, "m", "DBCODE=SES_019|motivo", "corr", "cancelarSesionCoordinador")).getCode());
         assertEquals("SES_021", assertThrows(ValidationException.class, () -> DbExceptionTranslator.throwIfFailed(
                 false, "m", "DBCODE=SES_021|observacion", "corr", "cancelarSesionCoordinador")).getCode());
-        for (final String codigo : new String[]{"SES_023", "SES_024", "SES_025"}) {
+        for (final String codigo : new String[]{"SES_023", "SES_024", "SES_025", "SES_031"}) {
             assertEquals(codigo, assertThrows(ConflictException.class, () -> DbExceptionTranslator.throwIfFailed(
                     false, "m", "DBCODE=" + codigo + "|solicitud", "corr", "aprobarSolicitudSesion")).getCode());
         }

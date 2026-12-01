@@ -114,7 +114,7 @@ class SesionGrupoCommandsSpParityIT {
 
     @Test
     void SES_01_crear_sesion_exitosa_inserta_una_sesion_en_el_grupo() {
-        final LocalDateTime inicio = LocalDateTime.of(2026, 4, 6, 8, 0);
+        final LocalDateTime inicio = LocalDateTime.now().plusDays(400).withHour(8).withMinute(0).withSecond(0).withNano(0); // E2E H-02: crear exige un inicio futuro (SES_029)
         final Outcome outcome = ejecutar("SES_01", () -> sesionRepositoryPort.crearSesion(
                 new CrearSesionRepositoryDTO(grupo, nombreUnico("S"), inicio, inicio.plusHours(2), docenteUsuario)),
                 () -> contarSesionesDelGrupo(grupo));
@@ -135,7 +135,8 @@ class SesionGrupoCommandsSpParityIT {
     @Test
     void SES_03_actualizar_sesion_existente_cambia_el_nombre() {
         final String nuevoNombre = nombreUnico("E");
-        final LocalDateTime inicio = LocalDateTime.of(2026, 4, 7, 8, 0);
+        // E2E 2026-12-01 (migracion 84): reprogramar a un inicio pasado responde SES_029; el horario nuevo se ancla en el futuro.
+        final LocalDateTime inicio = LocalDateTime.now().plusDays(401).withHour(8).withMinute(0).withSecond(0).withNano(0);
         final Outcome outcome = ejecutar("SES_03", () -> sesionRepositoryPort.actualizarSesion(
                 new ActualizarSesionRepositoryDTO(sesionExistente, nuevoNombre, inicio, inicio.plusHours(2), docenteUsuario)),
                 () -> contarSesionesConNombre(nuevoNombre));

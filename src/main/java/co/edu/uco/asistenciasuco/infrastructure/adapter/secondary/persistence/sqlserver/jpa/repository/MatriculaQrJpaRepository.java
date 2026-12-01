@@ -308,7 +308,9 @@ public class MatriculaQrJpaRepository implements MatriculaQrRepositoryPort {
     }
 
     private static MatriculaRealizada aMatricula(final ProcedureRow fila) {
-        return new MatriculaRealizada(aUuid(fila.extras().get(0)), aUuid(fila.extras().get(1)), aUuid(fila.extras().get(2)));
+        // H-40: con una cuenta existente idEstudiante viene nulo (nada se matriculo); el titular llega en idUsuario.
+        final Object idEstudiante = fila.extras().get(0);
+        return new MatriculaRealizada(idEstudiante == null ? null : aUuid(idEstudiante), aUuid(fila.extras().get(1)), aUuid(fila.extras().get(2)));
     }
 
     private static UUID aUuid(final Object valor) {

@@ -1,7 +1,5 @@
 package co.edu.uco.asistenciasuco.application.features.matriculaqr.usecase.impl;
 
-import co.edu.uco.asistenciasuco.application.features.matriculaqr.exception.MatriculaQrErrorCode;
-import co.edu.uco.asistenciasuco.application.exception.business.ConflictException;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicationException;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
@@ -28,10 +26,18 @@ import java.util.Objects;
  * HU176B (CA-03): alta publica y matricula. Flujo DB-first como HU050: el command de base de datos debe terminar bien
  * antes de crear la cuenta en el proveedor de identidad, y un fallo del IdP nunca deshace la base de datos (deuda TD-015,
  * se resuelve con IAM-001). No hay contrasena por defecto: la elige el estudiante.
+ *
+ * <p>E2E-C (H-40, anti-enumeracion): la respuesta es la misma, con el mismo codigo HTTP y el mismo cuerpo, exista o no una cuenta
+ * con el documento o el correo enviados. Si la cuenta existe, la base de datos no escribe nada y devuelve al titular; el aviso real
+ * ("ya tienes una cuenta, asi entras o recuperas tu clave") sale solo al correo que el titular tiene registrado (la cola resuelve el
+ * correo por idUsuario), nunca al que se escribio en el formulario, y no lleva datos del solicitante. Si el documento existe con otro
+ * correo, el aviso va al correo del titular del documento; si solo existe el correo, a su titular. Un conflicto del proveedor de
+ * identidad tras guardar en la base de datos tambien responde igual (sin aviso: no hay un titular al que escribir) y se registra.</p>
  */
 public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEstudiantePorTokenUseCase {
 
     public static final String EVENTO_MATRICULADO = MatricularEstudianteAutenticadoUseCaseImpl.EVENTO_MATRICULADO;
+    static final String PLATAFORMA_SIN_ENLACE = "la plataforma de asistencia";
     private static final Logger LOGGER = LoggerFactory.getLogger(RegistrarEstudiantePorTokenUseCaseImpl.class);
 
     private final MatriculaQrAccesoPolicy acceso;
@@ -40,7 +46,9 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
     private final IdentityProviderPort identityProvider;
     private final NotificacionPort notificacionPort;
     private final RealtimePublisherPort realtime;
+    private final String urlPlataforma;
 
+    /** Sin URL de la plataforma: el aviso de cuenta existente nombra la plataforma sin enlace. */
     public RegistrarEstudiantePorTokenUseCaseImpl(
             final MatriculaQrAccesoPolicy acceso,
             final CorreoInstitucionalPolicy correoPolicy,
@@ -49,12 +57,25 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
             final NotificacionPort notificacionPort,
             final RealtimePublisherPort realtime
     ) {
+        this(acceso, correoPolicy, repositorio, identityProvider, notificacionPort, realtime, "");
+    }
+
+    public RegistrarEstudiantePorTokenUseCaseImpl(
+            final MatriculaQrAccesoPolicy acceso,
+            final CorreoInstitucionalPolicy correoPolicy,
+            final MatriculaQrRepositoryPort repositorio,
+            final IdentityProviderPort identityProvider,
+            final NotificacionPort notificacionPort,
+            final RealtimePublisherPort realtime,
+            final String urlPlataforma
+    ) {
         this.acceso = Objects.requireNonNull(acceso, "MatriculaQrAccesoPolicy es obligatoria.");
         this.correoPolicy = Objects.requireNonNull(correoPolicy, "CorreoInstitucionalPolicy es obligatoria.");
         this.repositorio = Objects.requireNonNull(repositorio, "MatriculaQrRepositoryPort es obligatorio.");
         this.identityProvider = Objects.requireNonNull(identityProvider, "IdentityProviderPort es obligatorio.");
         this.notificacionPort = Objects.requireNonNull(notificacionPort, "NotificacionPort es obligatorio.");
         this.realtime = Objects.requireNonNull(realtime, "RealtimePublisherPort es obligatorio.");
+        this.urlPlataforma = urlPlataforma == null ? "" : urlPlataforma.strip();
     }
 
     @Override
@@ -75,14 +96,27 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
                         comando.primerApellido(), vacioSiNulo(comando.segundoApellido()),
                         comando.correo(), comando.programaId()));
 
+        final Resultado resultado = new Resultado(matricula.idGrupo(), String.valueOf(comando.numeroIdentificacion()));
+        if (matricula.cuentaExistente()) {
+            // H-40: nada se escribio; se responde igual que un alta nueva y se avisa al titular de la cuenta.
+            avisarCuentaExistente(matricula);
+            return resultado;
+        }
+
         // DB SUCCESS a partir de aqui: el IdP nunca se invoca antes.
-        provisionarIdentidad(comando, matricula);
-        avisarVerificacionCorreo(comando, matricula);
+        final boolean cuentaCreada = provisionarIdentidad(comando, matricula);
+        if (cuentaCreada) {
+            avisarVerificacionCorreo(comando, matricula);
+        }
         realtime.publish(RealtimeEvent.of(EVENTO_MATRICULADO, Map.of("grupo", matricula.idGrupo().toString(), "origen", "QR")));
-        return new Resultado(matricula.idGrupo(), String.valueOf(comando.numeroIdentificacion()));
+        return resultado;
     }
 
-    private void provisionarIdentidad(final Comando comando, final MatriculaQrRepositoryPort.MatriculaRealizada matricula) {
+    /**
+     * {@code false} si el proveedor de identidad ya tenia una cuenta con ese usuario (H-40: no se revela con un 409; se registra y se
+     * responde igual que un alta nueva, sin aviso de verificacion porque ese correo no recibio una cuenta).
+     */
+    private boolean provisionarIdentidad(final Comando comando, final MatriculaQrRepositoryPort.MatriculaRealizada matricula) {
         if (matricula == null || matricula.idUsuario() == null) {
             throw new InternalApplicationException(
                     "No fue posible resolver la identidad institucional del usuario despues de la matricula por QR.");
@@ -94,13 +128,34 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
                     comando.correo().strip().toLowerCase(Locale.ROOT),
                     comando.primerNombre(), comando.primerApellido(), comando.password(),
                     InstitutionalRole.ESTUDIANTE).conVerificacionCorreo());
+            return true;
         } catch (final IdentityProviderPort.IdentityProviderException exception) {
             if (exception.esConflicto()) {
-                // La persona ya tiene una cuenta en el proveedor que no es la de este registro: 409 de negocio (catalogo MQR_005), no 500.
-                throw new ConflictException(MatriculaQrErrorCode.MQR_005);
+                // La persona ya tiene una cuenta en el proveedor que no es la de este registro: no se revela (H-40), solo se registra.
+                LOGGER.warn("El proveedor de identidad ya tiene una cuenta para el usuario {} registrado por QR; se responde sin revelarlo.",
+                        matricula.idUsuario());
+                return false;
             }
             throw new InternalApplicationException(
                     "No fue posible completar el aprovisionamiento de identidad del estudiante matriculado por QR.", exception);
+        }
+    }
+
+    /**
+     * H-40: aviso de mejor esfuerzo al titular de la cuenta que ya existe. El destinatario es solo el idUsuario del titular (la cola
+     * resuelve su correo registrado); el cuerpo no lleva datos del formulario.
+     */
+    private void avisarCuentaExistente(final MatriculaQrRepositoryPort.MatriculaRealizada matricula) {
+        try {
+            notificacionPort.notificar(new Notificacion(
+                    Notificacion.TIPO_REGISTRO_CUENTA_EXISTENTE,
+                    "Ya tiene una cuenta en la plataforma de asistencia",
+                    "Alguien intentó registrarse por código QR con su documento o su correo, pero usted ya tiene una cuenta.",
+                    List.of(new Notificacion.Destinatario(InstitutionalRole.ESTUDIANTE.name(), matricula.idUsuario(), null, null)),
+                    Map.of("enlace", urlPlataforma.isEmpty() ? PLATAFORMA_SIN_ENLACE : urlPlataforma)));
+        } catch (final RuntimeException exception) {
+            LOGGER.warn("No fue posible registrar el aviso de cuenta existente del usuario {}: {}",
+                    matricula.idUsuario(), exception.getClass().getSimpleName());
         }
     }
 

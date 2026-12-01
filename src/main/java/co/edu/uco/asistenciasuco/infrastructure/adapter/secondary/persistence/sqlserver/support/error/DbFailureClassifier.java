@@ -158,6 +158,7 @@ final class DbFailureClassifier {
             // A-02 (auditoria 2026-11-22): codigos de negocio de la BD que caian en ERR_DB_UNCLASSIFIED (500).
             case "GRUP_001" -> MensajeUsuarioErrorCode.GRUP_001;
             case "GRUP_003" -> MensajeUsuarioErrorCode.GRUP_003;
+            case "GRUP_004" -> MensajeUsuarioErrorCode.GRUP_004;
             case "SES_006" -> MensajeUsuarioErrorCode.SES_006;
             case "EST_003" -> MensajeUsuarioErrorCode.EST_003;
             case "INST_001" -> MensajeUsuarioErrorCode.INST_001;
@@ -219,6 +220,10 @@ final class DbFailureClassifier {
             case "SES_017" -> SesionErrorCode.SES_017;
             // DEC-072/DEC-073: la sesion cruza la medianoche en la zona institucional.
             case "SES_028" -> SesionErrorCode.SES_028;
+            // E2E paquete B (migracion 78): sesion pasada, demasiado larga o solicitud vencida.
+            case "SES_029" -> SesionErrorCode.SES_029;
+            case "SES_030" -> SesionErrorCode.SES_030;
+            case "SES_031" -> SesionErrorCode.SES_031;
             case "ERR_UNICIDAD_DOCUMENTO" -> UsuarioErrorCode.ERR_UNICIDAD_DOCUMENTO;
             case "USU_002" -> UsuarioErrorCode.ERR_USUARIO_INACTIVO;
             case "HOR_001" -> GrupoErrorCode.ERR_CRUCE_HORARIO_ESTUDIANTE;

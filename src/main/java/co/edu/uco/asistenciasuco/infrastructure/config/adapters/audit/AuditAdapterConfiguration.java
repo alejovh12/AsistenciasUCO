@@ -1,6 +1,8 @@
 package co.edu.uco.asistenciasuco.infrastructure.config.adapters.audit;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.audit.SincronizacionExternaAuditPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.scheduler.PurgaAuditoriaScheduler;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.audit.SincronizacionExternaAuditAdapter;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository.AuditEventJpaRepository;
 import co.edu.uco.asistenciasuco.infrastructure.audit.adapter.logging.LoggingAuditEventPublisher;
 import co.edu.uco.asistenciasuco.infrastructure.audit.contract.AuditEventPublisher;
@@ -35,6 +37,12 @@ public class AuditAdapterConfiguration {
             final ObjectProvider<AuditEventJpaRepository> repositoryProvider
     ) {
         return new LoggingAuditEventPublisher(repositoryProvider);
+    }
+
+    /** H-06: constancia en la auditoria de los cambios que hacen el Catalogo de Parametros y MessageUcoLab. */
+    @Bean
+    public SincronizacionExternaAuditPort sincronizacionExternaAuditPort(final AuditEventPublisher publisher) {
+        return new SincronizacionExternaAuditAdapter(publisher);
     }
 
     /**

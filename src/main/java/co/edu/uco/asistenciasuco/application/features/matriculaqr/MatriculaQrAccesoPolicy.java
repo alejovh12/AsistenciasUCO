@@ -1,8 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.matriculaqr;
 
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
-import co.edu.uco.asistenciasuco.application.exception.business.ResourceNotFoundException;
-import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.exception.MatriculaQrErrorCode;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.network.RedInstitucionalPort;
@@ -26,13 +24,13 @@ public final class MatriculaQrAccesoPolicy {
         this.redInstitucional = Objects.requireNonNull(redInstitucional, "RedInstitucionalPort es obligatorio.");
     }
 
-    /** 404 si el administrador apago la funcionalidad o el parametro no existe. */
+    /** 403 MQR_009 si el administrador apago la funcionalidad o el parametro no existe (H-65). */
     public void exigirHabilitada() {
         final boolean habilitada = parametros.getParameter(GRUPO, CLAVE_HABILITADA)
                 .map(valor -> Boolean.parseBoolean(valor.strip()))
                 .orElse(false);
         if (!habilitada) {
-            throw new ResourceNotFoundException(MensajeUsuarioErrorCode.NOF_APP_011);
+            throw new ForbiddenException(MatriculaQrErrorCode.MQR_009);
         }
     }
 

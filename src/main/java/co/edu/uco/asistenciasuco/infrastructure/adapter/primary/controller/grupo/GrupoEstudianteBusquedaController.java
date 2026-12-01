@@ -25,12 +25,15 @@ import java.util.UUID;
  *
  * <p>{@code GET /api/v1/grupos/{grupoId}/estudiantes/busqueda?tipoIdentificacionId=&documento=}: 200 con los datos minimos
  * (sin el correo real) o {@code datos: null} si no hay resultado (el modal pasa a alta nueva y no hay 404 que revele nada);
- * 403 si el ejecutor no es el titular (SEC_002); 400 si el documento falta o no es un entero positivo. Solo DOCENTE en el
+ * 403 si el ejecutor no es el titular (SEC_002); 400 si el documento falta o no es un entero positivo; un documento mayor que el maximo del INT de la BD se informa como no encontrado (H-26). Solo DOCENTE en el
  * filtro HTTP. No pertenece al golden path.</p>
  */
 @RestController
 @RequestMapping("/api/v1/grupos")
 public final class GrupoEstudianteBusquedaController {
+
+    /** Digitos de Integer.MAX_VALUE (2147483647): un documento con mas digitos no cabe en la columna INT. */
+    private static final int MAX_DIGITOS_INT = 10;
 
     private final BuscarEstudiantePorDocumentoInputPort buscarEstudiantePorDocumentoInputPort;
     private final AuthenticatedUserResolver authenticatedUserResolver;
@@ -48,19 +51,28 @@ public final class GrupoEstudianteBusquedaController {
     public ResponseEntity<ApiDataResponse<EstudianteBusquedaDTO>> buscarEstudiantePorDocumento(
             @PathVariable final UUID grupoId,
             @RequestParam(name = "tipoIdentificacionId", required = false) final UUID tipoIdentificacionId,
-            @RequestParam(name = "documento", required = false) final Integer documento
+            @RequestParam(name = "documento", required = false) final String documento
     ) {
         final ValidationResultBuilder builder = new ValidationResultBuilder();
         UuidFieldValidationHelper.validateRequiredUuid(builder, "tipoIdentificacionId", tipoIdentificacionId,
                 "El tipo de identificacion es obligatorio.", HttpValidationMessages.INVALID_UUID);
-        if (documento == null) {
+        // H-26: el documento llega como texto para no depender del tamano de un tipo numerico (documentos largos de PEP/CE).
+        final String digitos = documento == null ? null : documento.strip();
+        if (digitos == null || digitos.isEmpty()) {
             builder.add("documento", ValidationErrorType.REQUIRED, "El numero de documento es obligatorio.");
-        } else if (documento <= 0) {
+        } else if (!digitos.chars().allMatch(c -> c >= '0' && c <= '9') || digitos.chars().allMatch(c -> c == '0')) {
             builder.add("documento", ValidationErrorType.OUT_OF_RANGE, HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER);
         }
         RequestValidationGuard.validate(builder.build());
+        // validate() ya rechazo un documento ausente o vacio; requireNonNull lo deja explicito para el analisis estatico.
+        final String sinCeros = Objects.requireNonNull(digitos, "documento validado").replaceFirst("^0+", "");
+        if (sinCeros.length() > MAX_DIGITOS_INT || Long.parseLong(sinCeros) > Integer.MAX_VALUE) {
+            // La columna del documento es INT; un numero mayor no puede existir, asi que se responde como "no encontrado" (datos null,
+            // el modal ofrece el alta) sin consultar la BD. Cualquier otra regla del documento la aplica el alta.
+            return ResponseEntity.ok(new ApiDataResponse<>(true, null));
+        }
         final EstudianteBusquedaDTO estudiante = buscarEstudiantePorDocumentoInputPort.execute(new BuscarEstudiantePorDocumentoDTO(
-                        grupoId, tipoIdentificacionId, documento, authenticatedUserResolver.requireAuthenticatedUserId()))
+                        grupoId, tipoIdentificacionId, Integer.parseInt(sinCeros), authenticatedUserResolver.requireAuthenticatedUserId()))
                 .orElse(null);
         return ResponseEntity.ok(new ApiDataResponse<>(true, estudiante));
     }
