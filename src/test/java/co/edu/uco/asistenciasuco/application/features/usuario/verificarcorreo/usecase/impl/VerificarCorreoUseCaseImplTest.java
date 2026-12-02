@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -152,6 +153,31 @@ class VerificarCorreoUseCaseImplTest {
     private VerificarCorreoUseCaseImpl activacion(final boolean falla, final boolean fallaCredenciales, final boolean existeUsuario) {
         return new VerificarCorreoUseCaseImpl(repositorio(Optional.of(USUARIO)),
                 identidad(true, falla, false, fallaCredenciales), usuarios(existeUsuario), mensajes());
+    }
+
+    @Test
+    void H27_un_enlace_con_token_vigente_solo_se_consulta_sin_consumirlo_ni_tocar_el_idp() {
+        assertTrue(useCase(Optional.of(USUARIO), true, false).esEnlaceVigente(TOKEN));
+
+        assertEquals(List.of("consultar:" + TOKEN), orden);
+    }
+
+    @Test
+    void H27_un_token_desconocido_vencido_o_usado_no_esta_vigente_y_no_es_un_error() {
+        assertFalse(useCase(Optional.empty(), true, false).esEnlaceVigente(TOKEN));
+
+        assertEquals(List.of("consultar:" + TOKEN), orden);
+    }
+
+    @Test
+    void H27_un_token_nulo_o_con_formato_invalido_no_esta_vigente_y_ni_siquiera_consulta_la_base() {
+        final VerificarCorreoUseCaseImpl useCase = useCase(Optional.of(USUARIO), true, false);
+
+        assertFalse(useCase.esEnlaceVigente(null));
+        assertFalse(useCase.esEnlaceVigente(""));
+        assertFalse(useCase.esEnlaceVigente("corto"));
+
+        assertTrue(orden.isEmpty(), orden.toString());
     }
 
     @Test

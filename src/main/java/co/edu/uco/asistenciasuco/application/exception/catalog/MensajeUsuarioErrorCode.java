@@ -135,6 +135,9 @@ public enum MensajeUsuarioErrorCode implements ErrorDefinition {
     // Migracion 63 de la BD: semestre actual del estudiante en el programa (EST_008 sin vinculo; EST_009 con el rango del catalogo).
     EST_008("EST_008", ErrorKind.NOT_FOUND, "El estudiante no está vinculado a este programa académico."),
     EST_009("EST_009", ErrorKind.VALIDATION, "El semestre debe estar entre {} y {}."),
+    // Migracion 87 de la BD (E2E H-31): el INP del plan no es YYYY ni YYYYP o su anio esta fuera del rango; la DB sustituye el rango.
+    PLA_007("PLA_007", ErrorKind.VALIDATION,
+            "El INP del plan debe ser un año (por ejemplo 2027) o un año con su periodo (por ejemplo 20271), entre {} y {}."),
     // SES-GEN-01: reglas del horario del grupo, de las horas de la materia y de la duracion del periodo. La base publica estos
     // codigos con su propio texto (los marcadores {} los sustituye la DB); aqui solo viven el codigo, la clase y un respaldo.
     HOR_006("HOR_006", ErrorKind.CONFLICT,

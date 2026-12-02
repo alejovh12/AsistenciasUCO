@@ -12,4 +12,10 @@ public interface VerificarCorreoUseCase {
      *         cualquier token invalido.
      */
     String execute(String token, String contrasena);
+
+    /**
+     * H-27: indica si el enlace sigue siendo utilizable, sin consumir el token ni tocar el proveedor de identidad. Un token
+     * ausente, con formato incorrecto, desconocido, vencido, usado o revocado responde igual ({@code false}); nunca lanza.
+     */
+    boolean esEnlaceVigente(String token);
 }

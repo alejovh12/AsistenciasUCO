@@ -58,7 +58,7 @@ class MessageUcoLabCatalogoTest {
     }
 
     @Test
-    void el_catalogo_trae_los_553_codigos_de_usuario_de_los_seeds() throws Exception {
+    void el_catalogo_trae_los_554_codigos_de_usuario_de_los_seeds() throws Exception {
         // SES-GEN-01: + HOR_006..HOR_014, ASI_013, ASI_014, PER_010, PER_011 y VAL_APP_076 (migraciones 57 y 59 de BD).
         // HU074: + ASI_011 y ASI_012 de confirmacion; ASI_009/ASI_010 conservan el codigo con el significado de migracion 58.
         // CULM-001 A.1: - SIG_001..SIG_015 y ERR_SOLICITUD_MATRICULA_NO_IMPLEMENTADA (seeds 23 y 04 retirados).
@@ -87,7 +87,8 @@ class MessageUcoLabCatalogoTest {
         // E2E 2026-11-30 paquete A (seed 79 de BD): + GRUP_004 (codigo de grupo repetido) y MQR_009 (matricula por codigo apagada).
         // E2E-C (H-41, seed 82 de BD): + MQR_010 (bloqueo del PIN de matricula).
         // E2E paquete G (H-53, seed 85 de BD): + CTA_001, CTA_002 y CTA_003 (etiqueta institucional del estado de la cuenta).
-        assertEquals(553, catalogo().size());
+        // E2E Medias (H-31, seed 87 / migracion 87 de BD): + PLA_007 (INP del plan fuera de formato o de rango).
+        assertEquals(554, catalogo().size());
     }
 
     @Test

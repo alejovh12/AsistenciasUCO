@@ -119,6 +119,8 @@ public class SecurityConfig {
                 // IDENT-001: verificacion publica del correo. permitAll solo para esta ruta POST (sin comodin /public/**): la
                 // credencial es el token de un solo uso y el limite de intentos lo aplica VerificacionCorreoRateLimitFilter.
                 .requestMatchers(HttpMethod.POST, SecurityPublicEndpoints.VERIFICAR_CORREO).permitAll()
+                // H-27: estado del enlace (sin consumirlo), misma credencial y mismo limite de intentos por IP.
+                .requestMatchers(HttpMethod.POST, SecurityPublicEndpoints.VERIFICAR_CORREO_ESTADO).permitAll()
                 // HU176B: matricula publica por QR/PIN. Las unicas dos rutas publicas de negocio nuevas, declaradas una por una
                 // (sin comodin /public/**): la credencial es el token/PIN rotativo; el limite de intentos lo aplica
                 // MatriculaQrRateLimitFilter y la red del campus y el interruptor los exige el caso de uso.

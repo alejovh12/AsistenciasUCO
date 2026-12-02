@@ -17,4 +17,9 @@ public final class VerificarCorreoInteractor implements VerificarCorreoInputPort
     public String execute(final String token, final String contrasena) {
         return useCase.execute(token, contrasena);
     }
+
+    @Override
+    public boolean esEnlaceVigente(final String token) {
+        return useCase.esEnlaceVigente(token);
+    }
 }

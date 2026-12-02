@@ -103,6 +103,16 @@ class VerificacionCorreoRateLimitFilterTest {
     }
 
     @Test
+    void H27_la_consulta_de_estado_del_enlace_comparte_el_limite_con_la_verificacion() throws Exception {
+        final VerificacionCorreoRateLimitFilter filtro = filtro(2, 100);
+
+        assertEquals(200, invocar(filtro, "POST", RUTA, "10.0.0.1", null).getStatus());
+        assertEquals(200, invocar(filtro, "POST", RUTA + "/estado", "10.0.0.1", null).getStatus());
+        assertEquals(429, invocar(filtro, "POST", RUTA + "/estado", "10.0.0.1", null).getStatus());
+        assertEquals(429, invocar(filtro, "POST", RUTA, "10.0.0.1", null).getStatus());
+    }
+
+    @Test
     void no_limita_otras_rutas_ni_otros_metodos() throws Exception {
         final VerificacionCorreoRateLimitFilter filtro = filtro(1, 100);
 

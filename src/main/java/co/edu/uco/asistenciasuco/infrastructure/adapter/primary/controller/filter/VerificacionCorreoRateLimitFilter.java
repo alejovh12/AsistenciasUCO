@@ -29,6 +29,8 @@ import java.util.Objects;
 public final class VerificacionCorreoRateLimitFilter extends OncePerRequestFilter {
 
     public static final String RUTA = "/api/v1/public/verificar-correo";
+    /** H-27: la consulta del estado del enlace comparte el contador de la verificacion. */
+    public static final String RUTA_ESTADO = RUTA + "/estado";
     private static final long VENTANA_SEGUNDOS = 60;
 
     private final int limitePorMinuto;
@@ -58,7 +60,8 @@ public final class VerificacionCorreoRateLimitFilter extends OncePerRequestFilte
 
     @Override
     protected boolean shouldNotFilter(final HttpServletRequest request) {
-        return !HttpMethod.POST.matches(request.getMethod()) || !RUTA.equals(request.getRequestURI());
+        final String uri = request.getRequestURI();
+        return !HttpMethod.POST.matches(request.getMethod()) || !(RUTA.equals(uri) || RUTA_ESTADO.equals(uri));
     }
 
     @Override

@@ -3,6 +3,7 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.veri
 import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.VerificarCorreoInputPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.ApiDataResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.verificacioncorreo.request.VerificarCorreoRequest;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.verificacioncorreo.response.EstadoEnlaceVerificacionResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.verificacioncorreo.response.MensajeResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -34,5 +35,16 @@ public final class VerificacionCorreoController {
                 request == null ? null : request.getToken(),
                 request == null ? null : request.getPassword());
         return ResponseEntity.ok(new ApiDataResponse<>(true, new MensajeResponse(mensaje)));
+    }
+
+    /**
+     * H-27: consulta si el enlace sigue vigente sin consumirlo, para que la pagina no muestre el formulario de un enlace ya
+     * usado. POST (no GET) para que el token viaje en el cuerpo y no en la URL ni en {@code Referer}.
+     */
+    @PostMapping("/estado")
+    public ResponseEntity<ApiDataResponse<EstadoEnlaceVerificacionResponse>> estado(
+            @Valid @RequestBody(required = false) final VerificarCorreoRequest request) {
+        final boolean vigente = verificarCorreoInputPort.esEnlaceVigente(request == null ? null : request.getToken());
+        return ResponseEntity.ok(new ApiDataResponse<>(true, new EstadoEnlaceVerificacionResponse(vigente)));
     }
 }

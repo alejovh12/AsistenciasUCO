@@ -123,6 +123,8 @@ final class DbFailureClassifier {
             // Migracion 63: semestre actual del estudiante en el programa (404 sin vinculo; 400 fuera del rango, con el texto de la DB).
             case "EST_008" -> MensajeUsuarioErrorCode.EST_008;
             case "EST_009" -> MensajeUsuarioErrorCode.EST_009;
+            // E2E H-31: INP del plan fuera de formato o de rango (400, con el rango que resolvio la BD).
+            case "PLA_007" -> MensajeUsuarioErrorCode.PLA_007;
             // HU051: retiro de un estudiante por el docente titular. RET_001 (grupo inexistente o ajeno) y RET_002
             // (sin matricula activa) son no encontrado; periodo terminado es conflicto; motivo invalido es validacion.
             case "RET_001", "RET_002" -> CommonErrorCode.RESOURCE_NOT_FOUND;
