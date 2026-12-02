@@ -45,11 +45,11 @@ class ResumenAsistenciaHorasPeriodoMapeoTest {
         }
         final Tuple tuple = mock(Tuple.class);
         when(tuple.get(anyString())).thenAnswer(invocacion -> valores.get(invocacion.<String>getArgument(0)));
-        final List<TupleElement<?>> elementos = valores.keySet().stream().map(alias -> {
+        final List<TupleElement<?>> elementos = valores.keySet().stream().<TupleElement<?>>map(alias -> {
             final TupleElement<?> elemento = mock(TupleElement.class);
             when(elemento.getAlias()).thenReturn(alias);
             return elemento;
-        }).collect(java.util.stream.Collectors.toList());
+        }).toList();
         when(tuple.getElements()).thenReturn(elementos);
         return tuple;
     }
