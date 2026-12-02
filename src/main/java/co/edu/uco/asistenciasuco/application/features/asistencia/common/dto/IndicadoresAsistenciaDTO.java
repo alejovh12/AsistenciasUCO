@@ -18,12 +18,25 @@ public record IndicadoresAsistenciaDTO(
         BigDecimal porcentajeAsistencia,
         String codigoPermanencia,
         BigDecimal umbralAdvertencia,
-        BigDecimal umbralPerdida
+        BigDecimal umbralPerdida,
+        BigDecimal horasPeriodo
 ) {
+
+    /**
+     * Forma previa a E2E H-16: sin {@code horasPeriodo} (nulo = la BD no lo informa). {@code horasPeriodo} es la base del porcentaje de
+     * inasistencia (horas de las sesiones no canceladas del periodo, dictadas o por dictar); {@code horasDictadas} conserva su significado.
+     */
+    public IndicadoresAsistenciaDTO(final int sesionesEjecutadas, final BigDecimal horasDictadas, final BigDecimal horasAsistidas,
+                                    final BigDecimal horasFalta, final BigDecimal horasExcusa, final BigDecimal horasSinRegistro,
+                                    final BigDecimal porcentajeInasistencia, final BigDecimal porcentajeAsistencia,
+                                    final String codigoPermanencia, final BigDecimal umbralAdvertencia, final BigDecimal umbralPerdida) {
+        this(sesionesEjecutadas, horasDictadas, horasAsistidas, horasFalta, horasExcusa, horasSinRegistro, porcentajeInasistencia,
+                porcentajeAsistencia, codigoPermanencia, umbralAdvertencia, umbralPerdida, null);
+    }
 
     /** Indicadores en cero para una materia sin sesiones ejecutadas; conserva los umbrales si se conocen. */
     public static IndicadoresAsistenciaDTO sinSesiones(final BigDecimal umbralAdvertencia, final BigDecimal umbralPerdida) {
         return new IndicadoresAsistenciaDTO(0, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, null, umbralAdvertencia, umbralPerdida);
+                BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, null, umbralAdvertencia, umbralPerdida, null);
     }
 }

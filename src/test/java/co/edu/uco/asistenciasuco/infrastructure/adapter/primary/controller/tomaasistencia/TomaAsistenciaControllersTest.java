@@ -378,6 +378,23 @@ class TomaAsistenciaControllersTest {
     }
 
     @Test
+    void H16_resumen_del_docente_entrega_horasPeriodo_la_base_del_porcentaje_y_null_si_la_bd_no_la_informa() throws Exception {
+        when(resumen.execute(new ConsultarResumenAsistenciaGrupoInputPort.Consulta(GRUPO, null, null, ACTOR))).thenReturn(new PaginaResultado<>(List.of(
+                new ResumenAsistenciaEstudianteDTO(ESTUDIANTE, "Ana Perez", "A", new IndicadoresAsistenciaDTO(10, new BigDecimal("62.00"),
+                        new BigDecimal("60.00"), new BigDecimal("2.00"), new BigDecimal("0.00"), new BigDecimal("0.00"), new BigDecimal("2.86"),
+                        new BigDecimal("96.77"), "AL_DIA", new BigDecimal("15.00"), new BigDecimal("20.00"), new BigDecimal("70.00"))),
+                new ResumenAsistenciaEstudianteDTO(UUID.randomUUID(), "Luis Gomez", "A", new IndicadoresAsistenciaDTO(10, new BigDecimal("20.00"),
+                        new BigDecimal("16.00"), new BigDecimal("3.00"), new BigDecimal("1.00"), new BigDecimal("0.00"), new BigDecimal("15.00"),
+                        new BigDecimal("80.00"), "RIESGO", new BigDecimal("15.00"), new BigDecimal("20.00")))), 2, 50, 1));
+
+        mvc.perform(get("/api/v1/docente/grupos/{g}/resumen-asistencia", GRUPO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.elementos[0].horasPeriodo").value(70.00))
+                .andExpect(jsonPath("$.elementos[0].horasDictadas").value(62.00))
+                .andExpect(jsonPath("$.elementos[1].horasPeriodo").isEmpty());
+    }
+
+    @Test
     void resumen_del_docente_aplana_los_indicadores_por_horas() throws Exception {
         when(resumen.execute(new ConsultarResumenAsistenciaGrupoInputPort.Consulta(GRUPO, null, null, ACTOR))).thenReturn(new PaginaResultado<>(List.of(
                 new ResumenAsistenciaEstudianteDTO(ESTUDIANTE, "Ana Perez", "A", new IndicadoresAsistenciaDTO(10, new BigDecimal("20.00"),

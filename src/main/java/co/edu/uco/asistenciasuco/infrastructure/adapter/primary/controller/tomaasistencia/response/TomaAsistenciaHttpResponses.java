@@ -131,14 +131,14 @@ public final class TomaAsistenciaHttpResponses {
                                                       BigDecimal horasFalta, BigDecimal horasExcusa, BigDecimal horasSinRegistro,
                                                       BigDecimal porcentajeInasistencia, BigDecimal porcentajeAsistencia,
                                                       String codigoPermanencia, BigDecimal umbralAdvertencia, BigDecimal umbralPerdida,
-                                                      MarcaResponse marca) {
+                                                      MarcaResponse marca, BigDecimal horasPeriodo) {
 
         public static ResumenAsistenciaEstudianteResponse from(final ResumenAsistenciaEstudianteDTO r) {
             final IndicadoresAsistenciaDTO i = r.indicadores();
             return new ResumenAsistenciaEstudianteResponse(r.estudianteId(), r.nombreCompleto(), r.codigoEstadoEstudiante(),
                     i.sesionesEjecutadas(), i.horasDictadas(), i.horasAsistidas(), i.horasFalta(), i.horasExcusa(),
                     i.horasSinRegistro(), i.porcentajeInasistencia(), i.porcentajeAsistencia(), i.codigoPermanencia(),
-                    i.umbralAdvertencia(), i.umbralPerdida(), MarcaResponse.from(r.marca()));
+                    i.umbralAdvertencia(), i.umbralPerdida(), MarcaResponse.from(r.marca()), i.horasPeriodo());
         }
     }
 

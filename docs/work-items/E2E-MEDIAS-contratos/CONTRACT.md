@@ -6,7 +6,7 @@ owner: backend-team
 last-reviewed: 2026-12-02
 ---
 
-# CONTRACT — Medias de la campaña E2E 2026-11-30 (H-27, H-31, H-30)
+# CONTRACT — Medias de la campaña E2E 2026-11-30 (H-27, H-31, H-30, H-16)
 
 Cambios de contrato acordados con la persona responsable del proyecto el 2026-12-02 ("si tienes que cambiar el contrato, hazlo y que quede bien").
 Todos son **aditivos o de rechazo más estricto**; ningún campo ni ruta existente se retira. Fuente de los hallazgos:
@@ -44,7 +44,17 @@ Todos son **aditivos o de rechazo más estricto**; ningún campo ni ruta existen
 | Compatibilidad | Aditivo; los constructores previos de `EstudianteInstitucionProjection` y `EstudianteInstitucionDTO` se conservan. |
 | SQL | Migración 87: `usp_buscar_estudiantes_institucion_paginado` agrega `correoConfirmado` al final del resultset. |
 
+## H-16 — Base del porcentaje de inasistencia en la planilla del docente
+
+| Aspecto | Valor |
+|---|---|
+| Ruta | `GET /api/v1/docente/grupos/{id}/resumen-asistencia` |
+| Campo nuevo | `horasPeriodo` (`number`, nullable) en cada elemento: horas de las sesiones no canceladas del periodo (dictadas o por dictar), que es la base del `porcentajeInasistencia`. `null` = la BD no lo informa (anterior a la migración 88). `horasDictadas` conserva su significado (lo dictado a la fecha). |
+| Compatibilidad | Aditivo; `IndicadoresAsistenciaDTO` conserva su constructor de 11 argumentos. El mapeo lee la columna solo si el SP la entrega. |
+| SQL | Migración 88: `usp_consultar_resumen_asistencia_grupo_docente_paginado` y `usp_consultar_resumen_asistencia_estudiante` agregan `horasPeriodo` al final (viene de `uv_resumen_asistencia_estudiante_grupo`, sin cambio de la vista). |
+| Consumidor | Frontend: la planilla del docente rotula "horas de falta / horas programadas" cuando `horasPeriodo` existe; si no, conserva "falta / dictadas". |
+
 ## Fuera de alcance de este work item
 
-- H-16 en la planilla del docente y el texto de las alertas: requiere exponer `horasPeriodo` (ya existe en `uv_resumen_asistencia_estudiante_grupo`) en `IndicadoresAsistenciaDTO` y en los SP `usp_consultar_resumen_asistencia_grupo_docente_paginado` y `usp_consultar_resumen_asistencia_estudiante`. Pendiente.
-- H-14, H-13, H-11, H-20, H-43: se resolvieron solo en el Frontend (sin cambio de contrato).
+- Texto de las alertas ("Llevas X%…"): usa `porcentajeCruce`, el porcentaje al momento de cruzar el umbral (una foto). Que muestre el valor vigente en lugar de la foto es una decisión de producto, no una etiqueta.
+- H-14, H-13, H-11, H-20, H-43 y H-16 del estudiante: se resolvieron solo en el Frontend (sin cambio de contrato; el portal del estudiante ya entrega `horasProgramadas`).
