@@ -38,9 +38,10 @@ COPY --from=build /workspace/extraido/spring-boot-loader/ ./
 COPY --from=build /workspace/extraido/snapshot-dependencies/ ./
 COPY --from=build /workspace/extraido/application/ ./
 # SEC-002: Alpine CVE-2026-46675 (libpng), CVE-2026-85091 (zlib), CVE-2026-109908 (libfontenc), CVE-2026-124709 (libcrypto3/libssl3,
-# OpenSSL 3.5.9-r0 -> 3.5.9-r2, 2026-12-01). Update OS packages in the runtime stage, never merely in the builder stage.
+# OpenSSL 3.5.9-r0 -> 3.5.9-r2, 2026-12-01), CVE-2026-140044 (busybox y ssl_client, BusyBox 1.37.0-r31 -> 1.37.0-r32, 2026-12-02).
+# Update OS packages in the runtime stage, never merely in the builder stage.
 # /app/cache: unico directorio donde el usuario sin privilegios escribe la cache de clases (ver ENTRYPOINT).
-RUN apk upgrade --no-cache libpng zlib libfontenc libcrypto3 libssl3     && mkdir -p /app/cache && chown 10001:10001 /app/cache
+RUN apk upgrade --no-cache libpng zlib libfontenc libcrypto3 libssl3 busybox ssl_client     && mkdir -p /app/cache && chown 10001:10001 /app/cache
 # SEC-002 defense-in-depth: production JVM runs without root privileges.
 # JAR is copied as world-readable and Java can use /tmp on Alpine.
 USER 10001:10001
