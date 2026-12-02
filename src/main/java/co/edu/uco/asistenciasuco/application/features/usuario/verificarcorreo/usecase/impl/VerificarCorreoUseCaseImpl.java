@@ -66,6 +66,11 @@ public final class VerificarCorreoUseCaseImpl implements VerificarCorreoUseCase 
         return mensajes.getUserMessage(CODIGO_EXITO);
     }
 
+    @Override
+    public boolean esEnlaceVigente(final String token) {
+        return TokenHashHelper.esFormatoValido(token) && repositorio.consultarUsuarioPorToken(token).isPresent();
+    }
+
     private CuentaIdentidadDTO buscarCuenta(final UUID idUsuario) {
         try {
             return identityProviderPort.buscarCuentaPorIdUsuario(idUsuario)

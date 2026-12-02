@@ -58,13 +58,24 @@ public final class ConsultasTransversalesDTO {
                                            String correo, boolean activo, String facultades, String programas,
                                            int totalGrupos, String primerNombre, String segundoNombre,
                                            String primerApellido, String segundoApellido, String nombres,
-                                           String apellidos, String tipoIdentificacion) {
+                                           String apellidos, String tipoIdentificacion, Boolean correoConfirmado) {
+
+        /** Forma previa a E2E H-30: sin el estado del correo ({@code correoConfirmado} nulo = no informado por la BD). */
+        public EstudianteInstitucionDTO(final UUID idEstudiante, final String numeroIdentificacion,
+                                        final String nombreCompleto, final String correo, final boolean activo,
+                                        final String facultades, final String programas, final int totalGrupos,
+                                        final String primerNombre, final String segundoNombre,
+                                        final String primerApellido, final String segundoApellido, final String nombres,
+                                        final String apellidos, final String tipoIdentificacion) {
+            this(idEstudiante, numeroIdentificacion, nombreCompleto, correo, activo, facultades, programas, totalGrupos,
+                    primerNombre, segundoNombre, primerApellido, segundoApellido, nombres, apellidos, tipoIdentificacion, null);
+        }
 
         public EstudianteInstitucionDTO(final UUID idEstudiante, final String numeroIdentificacion,
                                         final String nombreCompleto, final String correo, final boolean activo,
                                         final String facultades, final String programas, final int totalGrupos) {
             this(idEstudiante, numeroIdentificacion, nombreCompleto, correo, activo, facultades, programas, totalGrupos,
-                    null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null);
         }
     }
 

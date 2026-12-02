@@ -100,6 +100,22 @@ class ConsultasTransversalesInteractorTest {
     }
 
     @Test
+    void H30_el_estudiante_de_la_institucion_trae_si_su_correo_esta_confirmado() {
+        when(useCase.buscarEstudiantes(USUARIO, new FiltroConsulta(null, null, null), 1, 10)).thenReturn(new Pagina<>(
+                List.of(new EstudianteInstitucionProjection(ID, "101", "Ana", "ana@uco.edu.co", true, "Ingenieria", "Sistemas", 2,
+                                "Ana", null, "Ruiz", null, "CC", false),
+                        new EstudianteInstitucionProjection(ID, "102", "Luis", "luis@uco.edu.co", true, "Ingenieria", "Sistemas", 2,
+                                "Luis", null, "Ruiz", null, "CC", true),
+                        new EstudianteInstitucionProjection(ID, "103", "Eva", null, true, "Ingenieria", "Sistemas", 2)), 3));
+
+        final var estudiantes = interactor.buscarEstudiantes(USUARIO, null, null, null, 1, 10).elementos();
+
+        assertEquals(Boolean.FALSE, estudiantes.get(0).correoConfirmado());
+        assertEquals(Boolean.TRUE, estudiantes.get(1).correoConfirmado());
+        assertNull(estudiantes.get(2).correoConfirmado(), "una BD sin la columna no inventa el estado del correo");
+    }
+
+    @Test
     void T_157_INT_01_mapea_estudiantes_de_la_institucion() {
         when(useCase.buscarEstudiantes(USUARIO, new FiltroConsulta(null, null, null), 1, 10)).thenReturn(new Pagina<>(
                 List.of(new EstudianteInstitucionProjection(ID, "101", "Ana", null, true, "Ingenieria", "Sistemas", 2)),

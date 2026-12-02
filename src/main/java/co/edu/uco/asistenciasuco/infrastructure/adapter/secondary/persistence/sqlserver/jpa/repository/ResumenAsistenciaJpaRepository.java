@@ -197,7 +197,22 @@ public class ResumenAsistenciaJpaRepository implements ResumenAsistenciaQueryPor
                 NativeRowValues.decimal2(f.get("porcentajeAsistenciaHoras")),
                 NativeRowValues.texto(f.get("codigoPermanencia")),
                 NativeRowValues.decimal2(f.get("umbralAdvertencia")),
-                NativeRowValues.decimal2(f.get("umbralPerdida"))), marca);
+                NativeRowValues.decimal2(f.get("umbralPerdida")),
+                decimalOpcional(f, "horasPeriodo")), marca);
+    }
+
+    /**
+     * E2E H-16 (migracion 88): columna que una BD anterior no entrega. Un {@link Tuple} real lanza {@code IllegalArgumentException} ante un
+     * alias ausente, por eso se comprueba antes; ausente o NULL = nulo.
+     */
+    private static java.math.BigDecimal decimalOpcional(final Tuple f, final String alias) {
+        for (final jakarta.persistence.TupleElement<?> elemento : f.getElements()) {
+            if (alias.equalsIgnoreCase(elemento.getAlias())) {
+                final Object valor = f.get(alias);
+                return valor == null ? null : NativeRowValues.decimal2(valor);
+            }
+        }
+        return null;
     }
 
     /**

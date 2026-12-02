@@ -223,6 +223,7 @@ public final class DbExceptionTranslator {
             AdmisionEstudianteErrorCode.ADS_005,
             AdmisionEstudianteErrorCode.ADS_006,
             MensajeUsuarioErrorCode.EST_009,
+            MensajeUsuarioErrorCode.PLA_007,
             MensajeUsuarioErrorCode.EST_010,
             MensajeUsuarioErrorCode.EST_011,
             MensajeUsuarioErrorCode.INST_001,
@@ -252,6 +253,7 @@ public final class DbExceptionTranslator {
             MensajeUsuarioErrorCode.PER_009,
             // Migracion 63: la BD sustituye el minimo y el maximo del catalogo de semestres (EST_009).
             MensajeUsuarioErrorCode.EST_009,
+            MensajeUsuarioErrorCode.PLA_007,
             // DEC-073: la BD sustituye el dominio, los limites del parametro y el maximo de creditos vigentes.
             VerificacionCorreoErrorCode.VCE_008,
             AsistenciaErrorCode.ERR_RESPUESTA_RECLAMO_LONGITUD_INVALIDA,

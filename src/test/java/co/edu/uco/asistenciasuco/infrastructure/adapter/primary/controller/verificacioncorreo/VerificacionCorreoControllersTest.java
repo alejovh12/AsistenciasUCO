@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -99,6 +101,37 @@ class VerificacionCorreoControllersTest {
         mvc.perform(post("/api/v1/public/verificar-correo").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("El enlace de verificación no es válido o ya venció."));
+    }
+
+    // ---- POST /api/v1/public/verificar-correo/estado (H-27) ------------------------------------------------------
+
+    @Test
+    void H27_estado_con_token_vigente_responde_200_vigente_true_sin_consumirlo() throws Exception {
+        when(verificar.esEnlaceVigente(TOKEN)).thenReturn(true);
+
+        mvc.perform(post("/api/v1/public/verificar-correo/estado").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + TOKEN + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.exitoso").value(true))
+                .andExpect(jsonPath("$.datos.vigente").value(true));
+
+        verify(verificar, never()).execute(anyString(), any());
+    }
+
+    @Test
+    void H27_estado_con_token_invalido_usado_o_ausente_responde_200_vigente_false_siempre_igual() throws Exception {
+        when(verificar.esEnlaceVigente(TOKEN)).thenReturn(false);
+
+        mvc.perform(post("/api/v1/public/verificar-correo/estado").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + TOKEN + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos.vigente").value(false));
+        mvc.perform(post("/api/v1/public/verificar-correo/estado").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos.vigente").value(false));
+        mvc.perform(post("/api/v1/public/verificar-correo/estado"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos.vigente").value(false));
     }
 
     // ---- POST /api/v1/grupos/{grupoId}/estudiantes/{estudianteId}/reenviar-verificacion -------------------------

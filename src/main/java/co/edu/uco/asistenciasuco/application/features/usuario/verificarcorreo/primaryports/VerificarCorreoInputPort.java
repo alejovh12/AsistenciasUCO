@@ -9,4 +9,7 @@ public interface VerificarCorreoInputPort {
      * @return el mensaje institucional de exito.
      */
     String execute(String token, String contrasena);
+
+    /** H-27: {@code true} si el enlace sigue vigente (no se consume); cualquier token no utilizable responde {@code false}. */
+    boolean esEnlaceVigente(String token);
 }

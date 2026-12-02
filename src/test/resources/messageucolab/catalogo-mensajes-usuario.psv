@@ -129,6 +129,7 @@ PLA_003|PLA003|Funcional|Error|PLA_003 - El plan de estudios ya tiene el número
 PLA_004|PLA004|Funcional|Error|PLA_004 - El semestre indicado no pertenece al…|El semestre indicado no pertenece al plan de estudios.
 PLA_005|PLA005|Funcional|Error|PLA_005 - Solo se puede quitar el último…|Solo se puede quitar el último semestre del plan de estudios.
 PLA_006|PLA006|Funcional|Error|PLA_006 - El semestre tiene asignaturas…|El semestre tiene asignaturas asociadas. Reubíquelas o elimínelas primero.
+PLA_007|PLA007|Funcional|Error|PLA_007 - El INP del plan debe ser un año (por ej…|El INP del plan debe ser un año (por ejemplo 2027) o un año con su periodo (por ejemplo 20271), entre {} y {}.
 PROG_002|PROG002|Funcional|Error|PROG_002 - Ya existe un programa académico con…|Ya existe un programa académico con el identificador indicado.
 PROG_003|PROG003|Funcional|Error|PROG_003 - Ya existe un programa académico con…|Ya existe un programa académico con ese nombre en la facultad.
 PROG_004|PROG004|Funcional|Error|PROG_004 - El tipo de programa indicado no…|El tipo de programa indicado no existe o está inactivo.

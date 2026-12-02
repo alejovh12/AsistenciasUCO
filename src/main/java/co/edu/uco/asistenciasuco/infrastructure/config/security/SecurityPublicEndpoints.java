@@ -16,6 +16,8 @@ public final class SecurityPublicEndpoints {
     public static final String ACTUATOR = "/actuator/health/**";
     /** IDENT-001: verificacion publica del correo; su credencial es el token de un solo uso del enlace. */
     public static final String VERIFICAR_CORREO = "/api/v1/public/verificar-correo";
+    /** H-27: consulta (sin consumir) si el enlace de verificacion o activacion sigue vigente; misma credencial y mismo limite. */
+    public static final String VERIFICAR_CORREO_ESTADO = VERIFICAR_CORREO + "/estado";
     /** HU176B: validacion y alta publicas de la matricula por QR/PIN; su credencial es el token/PIN rotativo. */
     public static final String MATRICULA_QR_VALIDAR = "/api/v1/public/matricula-qr/validar";
     public static final String MATRICULA_QR_REGISTRO = "/api/v1/public/matricula-qr/registro";
@@ -51,6 +53,7 @@ public final class SecurityPublicEndpoints {
                 paths.matcher(ACTUATOR),
                 paths.matcher(AzureEventGridAuthFilter.WEBHOOK_PATH),
                 paths.matcher(HttpMethod.POST, VERIFICAR_CORREO),
+                paths.matcher(HttpMethod.POST, VERIFICAR_CORREO_ESTADO),
                 paths.matcher(HttpMethod.POST, MATRICULA_QR_VALIDAR),
                 paths.matcher(HttpMethod.OPTIONS, MATRICULA_QR_VALIDAR),
                 paths.matcher(HttpMethod.POST, MATRICULA_QR_REGISTRO),

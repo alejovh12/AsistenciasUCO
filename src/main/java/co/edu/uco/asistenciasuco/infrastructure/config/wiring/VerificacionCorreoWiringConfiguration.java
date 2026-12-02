@@ -92,7 +92,7 @@ public class VerificacionCorreoWiringConfiguration {
     ) {
         final FilterRegistrationBean<VerificacionCorreoRateLimitFilter> registro = new FilterRegistrationBean<>(
                 new VerificacionCorreoRateLimitFilter(limitePorMinuto, maxClaves, Clock.systemUTC(), securityErrorResponseWriter));
-        registro.addUrlPatterns(VerificacionCorreoRateLimitFilter.RUTA);
+        registro.addUrlPatterns(VerificacionCorreoRateLimitFilter.RUTA, VerificacionCorreoRateLimitFilter.RUTA_ESTADO);
         registro.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
         return registro;
     }
