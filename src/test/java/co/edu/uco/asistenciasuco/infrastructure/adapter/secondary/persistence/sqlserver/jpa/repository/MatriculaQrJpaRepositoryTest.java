@@ -207,6 +207,43 @@ class MatriculaQrJpaRepositoryTest {
     }
 
     @Test
+    void H52_consulta_los_datos_de_confirmacion_desde_las_vistas_de_solo_lectura() {
+        final Query query = mock(Query.class);
+        when(entityManager.createNativeQuery(MatriculaQrJpaRepository.SQL_DATOS_CONFIRMACION)).thenReturn(query);
+        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(query.getResultList()).thenReturn(Collections.singletonList(
+                new Object[]{"Ana Gomez", "Calculo", "G01", "Maria Rostagno", "2026-2"}));
+
+        final var datos = repository.consultarDatosConfirmacion(GRUPO, USUARIO);
+
+        assertTrue(datos.isPresent());
+        assertEquals("Ana Gomez", datos.get().nombreEstudiante());
+        assertEquals("Calculo", datos.get().nombreAsignatura());
+        assertEquals("G01", datos.get().nombreGrupo());
+        assertEquals("Maria Rostagno", datos.get().nombreDocente());
+        assertEquals("2026-2", datos.get().nombrePeriodo());
+        verify(query).setParameter("idGrupo", GRUPO);
+        verify(query).setParameter("idUsuario", USUARIO);
+        assertTrue(MatriculaQrJpaRepository.SQL_DATOS_CONFIRMACION.contains("dbo.uv_grupo"));
+        assertFalse(MatriculaQrJpaRepository.SQL_DATOS_CONFIRMACION.toUpperCase().contains("FROM DBO.GRUPO"));
+    }
+
+    @Test
+    void H52_sin_filas_o_con_nulos_los_datos_de_confirmacion_se_normalizan() {
+        final Query query = mock(Query.class);
+        when(entityManager.createNativeQuery(MatriculaQrJpaRepository.SQL_DATOS_CONFIRMACION)).thenReturn(query);
+        when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of());
+        assertTrue(repository.consultarDatosConfirmacion(GRUPO, USUARIO).isEmpty());
+
+        when(query.getResultList()).thenReturn(Collections.singletonList(new Object[]{null, "Calculo", "G01", null, null}));
+        final var datos = repository.consultarDatosConfirmacion(GRUPO, USUARIO).orElseThrow();
+        assertEquals("", datos.nombreEstudiante());
+        assertEquals("", datos.nombreDocente());
+        assertEquals("", datos.nombrePeriodo());
+    }
+
+    @Test
     void validar_por_pin_y_errores_de_validacion_o_resultado_vacio() {
         final Query query = mock(Query.class);
         when(entityManager.createNativeQuery(MatriculaQrJpaRepository.SQL_VALIDAR_PIN)).thenReturn(query);

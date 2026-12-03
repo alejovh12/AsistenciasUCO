@@ -182,18 +182,19 @@ class VerificarCorreoUseCaseImplTest {
 
     @Test
     void BE_V01_token_valido_valida_habilita_en_el_idp_y_luego_consume_el_token() {
-        final String mensaje = useCase(Optional.of(USUARIO), true, false).execute(TOKEN, null);
+        final var resultado = useCase(Optional.of(USUARIO), true, false).execute(TOKEN, null);
 
-        assertEquals("MSG:VCE_006", mensaje);
+        assertEquals("MSG:VCE_006", resultado.mensaje());
+        assertEquals("ana.gomez@uco.edu.co", resultado.correoAcceso());
         assertEquals(List.of("consultar:" + TOKEN, "buscar:" + USUARIO, "credenciales:" + ID_EXTERNO, "idp:" + ID_EXTERNO,
                 "confirmar:" + TOKEN), orden);
     }
 
     @Test
     void BE_V01_con_cuenta_que_ya_tiene_contrasena_la_enviada_se_ignora() {
-        final String mensaje = useCase(Optional.of(USUARIO), true, false).execute(TOKEN, CLAVE_VALIDA);
+        final var resultado = useCase(Optional.of(USUARIO), true, false).execute(TOKEN, CLAVE_VALIDA);
 
-        assertEquals("MSG:VCE_006", mensaje);
+        assertEquals("MSG:VCE_006", resultado.mensaje());
         assertTrue(orden.stream().noneMatch(paso -> paso.startsWith("clave:")), orden.toString());
     }
 
@@ -253,9 +254,10 @@ class VerificarCorreoUseCaseImplTest {
 
     @Test
     void ACT_V02_activacion_fija_la_clave_habilita_la_cuenta_y_consume_el_token_en_ese_orden() {
-        final String mensaje = activacion(false, false, true).execute(TOKEN, CLAVE_VALIDA);
+        final var resultado = activacion(false, false, true).execute(TOKEN, CLAVE_VALIDA);
 
-        assertEquals("MSG:VCE_006", mensaje);
+        assertEquals("MSG:VCE_006", resultado.mensaje());
+        assertEquals("ana.gomez@uco.edu.co", resultado.correoAcceso());
         assertEquals(List.of("consultar:" + TOKEN, "buscar:" + USUARIO, "credenciales:" + ID_EXTERNO,
                 "clave:" + ID_EXTERNO + ":" + CLAVE_VALIDA, "idp:" + ID_EXTERNO, "confirmar:" + TOKEN), orden);
     }
@@ -300,6 +302,25 @@ class VerificarCorreoUseCaseImplTest {
         assertThrows(InternalApplicationException.class, () -> useCase.execute(TOKEN, CLAVE_VALIDA));
 
         assertTrue(orden.stream().noneMatch(paso -> paso.startsWith("confirmar:") || paso.startsWith("clave:")), orden.toString());
+    }
+
+    @Test
+    void H55_solo_un_token_valido_que_activa_la_cuenta_devuelve_el_correo_de_acceso() {
+        final var activada = activacion(false, false, true).execute(TOKEN, CLAVE_VALIDA);
+        assertEquals("ana.gomez@uco.edu.co", activada.correoAcceso());
+    }
+
+    @Test
+    void H55_los_errores_no_revelan_el_correo_de_acceso() {
+        // token desconocido, formato invalido, sin clave y clave fuera de politica: la excepcion no lleva el correo.
+        final VerificarCorreoUseCaseImpl desconocido = useCase(Optional.empty(), true, false);
+        final ValidationException sinToken = assertThrows(ValidationException.class, () -> desconocido.execute(TOKEN, null));
+        assertFalse(String.valueOf(sinToken.getMessage()).contains("ana.gomez"));
+        final VerificarCorreoUseCaseImpl enActivacion = activacion(false, false, true);
+        final ValidationException sinClave = assertThrows(ValidationException.class, () -> enActivacion.execute(TOKEN, null));
+        assertFalse(String.valueOf(sinClave.getMessage()).contains("ana.gomez"));
+        final ValidationException debil = assertThrows(ValidationException.class, () -> enActivacion.execute(TOKEN, "corta1A"));
+        assertFalse(String.valueOf(debil.getMessage()).contains("ana.gomez"));
     }
 
     @Test

@@ -22,7 +22,19 @@ public final class ConsultasAsistenciaProgramaDTO {
                                    Integer cuposDisponibles, boolean habilitado, LocalDate inicioPeriodo,
                                    LocalDate finPeriodo, List<FranjaHorarioDTO> franjas,
                                    UUID idProgramaResponsable, String nombreProgramaResponsable, boolean esResponsable,
-                                   String nombreDocente) {
+                                   String nombreDocente, UUID idPeriodoAcademico, String nombrePeriodoAcademico) {
+
+        /** Forma previa a E2E H-32 (migracion 92): sin el periodo del grupo (nulo). */
+        public GrupoProgramaDTO(UUID id, Integer codigo, String nombre, UUID idAsignatura, String nombreAsignatura,
+                                UUID idDocente, Integer capacidadMaxima, Integer estudiantesActivos,
+                                Integer cuposDisponibles, boolean habilitado, LocalDate inicioPeriodo,
+                                LocalDate finPeriodo, List<FranjaHorarioDTO> franjas,
+                                UUID idProgramaResponsable, String nombreProgramaResponsable, boolean esResponsable,
+                                String nombreDocente) {
+            this(id, codigo, nombre, idAsignatura, nombreAsignatura, idDocente, capacidadMaxima, estudiantesActivos,
+                    cuposDisponibles, habilitado, inicioPeriodo, finPeriodo, franjas, idProgramaResponsable,
+                    nombreProgramaResponsable, esResponsable, nombreDocente, null, null);
+        }
 
         /** Forma previa a la revision final P3 (BD-9): sin nombreDocente (nulo). */
         public GrupoProgramaDTO(UUID id, Integer codigo, String nombre, UUID idAsignatura, String nombreAsignatura,

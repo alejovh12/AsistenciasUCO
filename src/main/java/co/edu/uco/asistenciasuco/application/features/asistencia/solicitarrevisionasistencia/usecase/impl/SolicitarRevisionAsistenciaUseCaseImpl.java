@@ -9,6 +9,8 @@ import co.edu.uco.asistenciasuco.application.secondaryports.academic.Destinatari
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.DestinatarioReclamoProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
+import co.edu.uco.asistenciasuco.application.features.asistencia.common.ReclamoEventoSupport;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.AsistenciaRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
 import co.edu.uco.asistenciasuco.crosscutting.exception.CrosscuttingException;
@@ -27,12 +29,15 @@ import java.util.UUID;
  */
 public final class SolicitarRevisionAsistenciaUseCaseImpl implements SolicitarRevisionAsistenciaUseCase {
 
+    /** H-39: payload {@code {grupo, sesion}}; audiencia DESTINATARIO (estudiante y docente titular). */
+    public static final String EVENTO_RECLAMO_RADICADO = "RECLAMO_ASISTENCIA_RADICADO";
     private static final Logger LOGGER = LoggerFactory.getLogger(SolicitarRevisionAsistenciaUseCaseImpl.class);
 
     private final AsistenciaRepositoryPort asistenciaRepositoryPort;
     private final InstitutionalScopePort institutionalScopePort;
     private final NotificacionPort notificacionPort;
     private final DestinatariosReclamoPort destinatariosPort;
+    private final RealtimePublisherPort realtime;
 
     public SolicitarRevisionAsistenciaUseCaseImpl(
             final AsistenciaRepositoryPort asistenciaRepositoryPort,
@@ -47,6 +52,17 @@ public final class SolicitarRevisionAsistenciaUseCaseImpl implements SolicitarRe
             final NotificacionPort notificacionPort,
             final DestinatariosReclamoPort destinatariosPort
     ) {
+        this(asistenciaRepositoryPort, institutionalScopePort, notificacionPort, destinatariosPort, evento -> {});
+    }
+
+    public SolicitarRevisionAsistenciaUseCaseImpl(
+            final AsistenciaRepositoryPort asistenciaRepositoryPort,
+            final InstitutionalScopePort institutionalScopePort,
+            final NotificacionPort notificacionPort,
+            final DestinatariosReclamoPort destinatariosPort,
+            final RealtimePublisherPort realtime
+    ) {
+        this.realtime = Objects.requireNonNull(realtime, "RealtimePublisherPort es obligatorio.");
         this.asistenciaRepositoryPort = Objects.requireNonNull(asistenciaRepositoryPort, "El puerto de salida AsistenciaRepositoryPort es obligatorio.");
         this.institutionalScopePort = Objects.requireNonNull(institutionalScopePort, "InstitutionalScopePort es obligatorio.");
         this.notificacionPort = notificacionPort != null ? notificacionPort : notificacion -> {};
@@ -66,6 +82,16 @@ public final class SolicitarRevisionAsistenciaUseCaseImpl implements SolicitarRe
         avisar(domain, estudianteId);
     }
 
+    /** H-39: al estudiante y al docente titular (solo ids), para que recarguen su bandeja y el contador de «Justificaciones». Mejor esfuerzo. */
+    private void publicarEvento(final SolicitarRevisionAsistenciaDomain domain, final List<DestinatarioReclamoProjection> destinatarios) {
+        try {
+            ReclamoEventoSupport.publicar(realtime, EVENTO_RECLAMO_RADICADO, destinatarios, Map.of("sesion", domain.getSesion().toString()));
+        } catch (final RuntimeException exception) {
+            LOGGER.warn("No fue posible publicar el evento del reclamo radicado de la sesión {}: {}",
+                    domain.getSesion(), exception.getClass().getSimpleName());
+        }
+    }
+
     private void avisar(final SolicitarRevisionAsistenciaDomain domain, final UUID estudianteId) {
         if (destinatariosPort == null) {
             return;
@@ -76,6 +102,7 @@ public final class SolicitarRevisionAsistenciaUseCaseImpl implements SolicitarRe
             if (destinatarios == null || destinatarios.isEmpty()) {
                 return;
             }
+            publicarEvento(domain, destinatarios);
             final DestinatarioReclamoProjection contexto = destinatarios.getFirst();
             final String grupo = contexto.nombreGrupo() != null && !contexto.nombreGrupo().isBlank()
                     ? contexto.nombreGrupo() : "el grupo";

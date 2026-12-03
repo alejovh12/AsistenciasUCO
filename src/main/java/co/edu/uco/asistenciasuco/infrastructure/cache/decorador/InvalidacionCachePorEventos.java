@@ -27,9 +27,9 @@ public final class InvalidacionCachePorEventos implements Consumer<RealtimeEvent
     /** Eventos que cambian asistencias, sesiones o el padron de un grupo. */
     static final Set<String> TIPOS_GRUPO = Set.of(
             "ASISTENCIAS_TOMA_ACTUALIZADAS", "ASISTENCIAS_SESION_ACTUALIZADAS", "TOMA_CERRADA", "SESION_CANCELADA",
-            "SESION_MANUAL_CREADA", "ESTUDIANTE_MATRICULADO", "FALTA_SESION_AVISADA");
-    /** Eventos dirigidos a estudiantes cuyo portal cambia (porcentaje de inasistencia). */
-    static final Set<String> TIPOS_ESTUDIANTE = Set.of("ALERTA_INASISTENCIA");
+            "SESION_MANUAL_CREADA", "ESTUDIANTE_MATRICULADO", "FALTA_SESION_AVISADA", "ESTUDIANTE_RETIRADO");
+    /** Eventos dirigidos a estudiantes cuyo portal cambia (porcentaje de inasistencia; H-39: el retiro de una matricula). */
+    static final Set<String> TIPOS_ESTUDIANTE = Set.of("ALERTA_INASISTENCIA", "ESTUDIANTE_RETIRADO");
 
     private final Supplier<CacheConsultas> cache;
 

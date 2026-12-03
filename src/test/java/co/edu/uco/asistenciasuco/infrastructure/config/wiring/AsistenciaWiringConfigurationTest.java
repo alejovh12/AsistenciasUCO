@@ -38,12 +38,12 @@ class AsistenciaWiringConfigurationTest {
         assertInstanceOf(RegistrarAsistenciasSesionInteractor.class,
                 config.registrarAsistenciasSesionInputPort(registrarAsistenciasSesionUseCase));
 
-        final var solicitarRevisionAsistenciaUseCase = config.solicitarRevisionAsistenciaUseCase(asistenciaRepositoryPort, scopePort, providerVacio(), providerVacio());
+        final var solicitarRevisionAsistenciaUseCase = config.solicitarRevisionAsistenciaUseCase(asistenciaRepositoryPort, scopePort, providerVacio(), providerVacio(), realtimePublisherPort);
         assertInstanceOf(SolicitarRevisionAsistenciaUseCaseImpl.class, solicitarRevisionAsistenciaUseCase);
         assertInstanceOf(SolicitarRevisionAsistenciaInteractor.class,
                 config.solicitarRevisionAsistenciaInputPort(solicitarRevisionAsistenciaUseCase));
 
-        final var resolverSolicitudUseCase = config.resolverSolicitudRevisionAsistenciaUseCase(asistenciaRepositoryPort, scopePort, providerVacio(), providerVacio(), co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.EvaluadorAlertasInasistencia.NINGUNO);
+        final var resolverSolicitudUseCase = config.resolverSolicitudRevisionAsistenciaUseCase(asistenciaRepositoryPort, scopePort, providerVacio(), providerVacio(), co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.EvaluadorAlertasInasistencia.NINGUNO, realtimePublisherPort);
         assertInstanceOf(ResolverSolicitudRevisionAsistenciaUseCaseImpl.class, resolverSolicitudUseCase);
         assertInstanceOf(ResolverSolicitudRevisionAsistenciaInteractor.class,
                 config.resolverSolicitudRevisionAsistenciaInputPort(resolverSolicitudUseCase));

@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -97,6 +98,39 @@ class CancelarSesionUseCaseImplTest {
         assertEquals(Map.of("grupo", GRUPO.toString(), "sesion", SESION.toString(), "tipo", "DOCENTE",
                 "fechaHoraInicioUtc", "2026-11-10T13:00:00Z"), evento.getValue().payload());
         assertFalse(evento.getValue().payload().containsKey("motivo"));
+        // H-39: el evento llega ademas, por su canal de usuario, a cada estudiante activo (audiencia DESTINATARIO), sin viajar en el payload.
+        assertEquals(Set.of(aviso.destinatarios().get(0).idUsuario(), aviso.destinatarios().get(1).idUsuario()),
+                evento.getValue().destinatariosUsuario());
+    }
+
+    @Test
+    void h39_los_destinatarios_del_evento_son_los_estudiantes_activos_aunque_el_aviso_por_correo_falle() {
+        prepararSesion("UTC_V2");
+        when(repositorio.cancelar(SESION, MOTIVO, DOCENTE)).thenReturn(new SesionCancelada(SESION, GRUPO, CANCELADA_UTC, 2));
+        final DestinatarioSesionCancelada ana = destinatario("Ana Perez", "ana@uco.edu.co", MOTIVO);
+        final DestinatarioSesionCancelada sinUsuario = new DestinatarioSesionCancelada(UUID.randomUUID(), null, "Sin usuario", null,
+                null, null, null, null, null, null);
+        when(repositorio.consultarDestinatarios(SESION, DOCENTE)).thenReturn(List.of(ana, sinUsuario));
+        doThrow(new IllegalStateException("smtp")).when(notificaciones).notificar(any());
+
+        useCase.execute(new CancelarSesionInputPort.Comando(SESION, MOTIVO, DOCENTE));
+
+        final ArgumentCaptor<RealtimeEvent> evento = ArgumentCaptor.forClass(RealtimeEvent.class);
+        verify(realtime).publish(evento.capture());
+        assertEquals(Set.of(ana.idUsuario()), evento.getValue().destinatariosUsuario());
+    }
+
+    @Test
+    void h39_si_no_se_pueden_consultar_los_destinatarios_el_evento_se_publica_sin_destinatarios() {
+        prepararSesion("UTC_V2");
+        when(repositorio.cancelar(SESION, MOTIVO, DOCENTE)).thenReturn(new SesionCancelada(SESION, GRUPO, CANCELADA_UTC, 2));
+        when(repositorio.consultarDestinatarios(SESION, DOCENTE)).thenThrow(new IllegalStateException("db"));
+
+        useCase.execute(new CancelarSesionInputPort.Comando(SESION, MOTIVO, DOCENTE));
+
+        final ArgumentCaptor<RealtimeEvent> evento = ArgumentCaptor.forClass(RealtimeEvent.class);
+        verify(realtime).publish(evento.capture());
+        assertEquals(Set.of(), evento.getValue().destinatariosUsuario());
     }
 
     @Test

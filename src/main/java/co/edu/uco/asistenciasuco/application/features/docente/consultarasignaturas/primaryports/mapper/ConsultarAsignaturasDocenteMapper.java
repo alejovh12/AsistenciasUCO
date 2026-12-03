@@ -12,6 +12,6 @@ public final class ConsultarAsignaturasDocenteMapper {
         return new AsignaturaDocenteDTO(domain.idAsignatura(), domain.nombreAsignatura(), domain.idGrupo(),
                 domain.nombreGrupo(), domain.idPrograma(), domain.nombrePrograma(), domain.idTipoPrograma(),
                 domain.nombreTipoPrograma(), domain.estudiantesActivos(), domain.capacidadMaximaPermitida(),
-                domain.nombreDocente());
+                domain.nombreDocente(), domain.idPeriodoAcademico(), domain.nombrePeriodoAcademico());
     }
 }

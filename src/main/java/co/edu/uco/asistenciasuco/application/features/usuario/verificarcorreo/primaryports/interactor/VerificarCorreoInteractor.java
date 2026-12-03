@@ -1,7 +1,10 @@
 package co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.interactor;
 
 import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.VerificarCorreoInputPort;
+import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.dto.VerificacionCorreoResultadoDTO;
 import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.VerificarCorreoUseCase;
+
+import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.domain.VerificacionCorreoResultado;
 
 import java.util.Objects;
 
@@ -14,8 +17,9 @@ public final class VerificarCorreoInteractor implements VerificarCorreoInputPort
     }
 
     @Override
-    public String execute(final String token, final String contrasena) {
-        return useCase.execute(token, contrasena);
+    public VerificacionCorreoResultadoDTO execute(final String token, final String contrasena) {
+        final VerificacionCorreoResultado resultado = useCase.execute(token, contrasena);
+        return new VerificacionCorreoResultadoDTO(resultado.mensaje(), resultado.correoAcceso());
     }
 
     @Override

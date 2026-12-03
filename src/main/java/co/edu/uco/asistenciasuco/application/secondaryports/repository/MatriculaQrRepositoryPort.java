@@ -2,6 +2,7 @@ package co.edu.uco.asistenciasuco.application.secondaryports.repository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -62,6 +63,16 @@ public interface MatriculaQrRepositoryPort {
         }
     }
 
+    /** H-52: datos del curso y del estudiante para el correo de matricula confirmada (cadenas vacias si la base no los trae). */
+    record DatosConfirmacionMatricula(
+            String nombreEstudiante,
+            String nombreAsignatura,
+            String nombreGrupo,
+            String nombreDocente,
+            String nombrePeriodo
+    ) {
+    }
+
     record RegistroPublico(
             CredencialMatricula credencial,
             UUID tipoIdentificacionId,
@@ -119,4 +130,10 @@ public interface MatriculaQrRepositoryPort {
      * {@link CursoMatricula#programasElegibles()}); {@code null} equivale a {@link #matricularAutenticado(CredencialMatricula, UUID)}.
      */
     MatriculaRealizada matricularAutenticado(CredencialMatricula credencial, UUID usuarioEjecutor, UUID programaId);
+
+    /**
+     * H-52: lectura de solo consulta (vistas {@code uv_*}) de la asignatura, el grupo, el docente titular y el periodo del grupo, y del
+     * nombre del estudiante, para armar el aviso de matricula confirmada. Vacio si el grupo o el usuario no existen.
+     */
+    Optional<DatosConfirmacionMatricula> consultarDatosConfirmacion(UUID idGrupo, UUID idUsuario);
 }

@@ -30,6 +30,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * CULM-001 B.1 (HU047): el docente titular cancela una sesion con un motivo. La titularidad se valida aqui (403) y de
@@ -84,8 +87,9 @@ public final class CancelarSesionUseCaseImpl implements CancelarSesionUseCase {
 
         final SesionCancelada cancelada = repositorio.cancelar(comando.sesionId(), motivo, comando.usuarioEjecutor());
 
-        final int notificados = avisarEstudiantes(comando, motivo);
-        publicarEvento(cancelada, sesion);
+        final List<DestinatarioSesionCancelada> destinatarios = consultarDestinatarios(comando);
+        final int notificados = avisarEstudiantes(comando, motivo, destinatarios);
+        publicarEvento(cancelada, sesion, destinatarios);
         return new Resultado(
                 cancelada.idSesion(),
                 cancelada.idGrupo(),
@@ -95,16 +99,19 @@ public final class CancelarSesionUseCaseImpl implements CancelarSesionUseCase {
                 notificados);
     }
 
-    /** DEC-065 (3): UNA notificacion con todos los estudiantes activos (el canal los reparte en bloques BCC). */
-    private int avisarEstudiantes(final Comando comando, final String motivo) {
-        final List<DestinatarioSesionCancelada> destinatarios;
+    /** Estudiantes activos del grupo; un fallo se registra y devuelve una lista vacia (ni aviso ni destinatarios del evento). */
+    private List<DestinatarioSesionCancelada> consultarDestinatarios(final Comando comando) {
         try {
-            destinatarios = repositorio.consultarDestinatarios(comando.sesionId(), comando.usuarioEjecutor());
+            return repositorio.consultarDestinatarios(comando.sesionId(), comando.usuarioEjecutor());
         } catch (final RuntimeException exception) {
             LOGGER.warn("No fue posible consultar los destinatarios del aviso de la sesion cancelada {}: {}",
                     comando.sesionId(), exception.getClass().getSimpleName());
-            return 0;
+            return List.of();
         }
+    }
+
+    /** DEC-065 (3): UNA notificacion con todos los estudiantes activos (el canal los reparte en bloques BCC). */
+    private int avisarEstudiantes(final Comando comando, final String motivo, final List<DestinatarioSesionCancelada> destinatarios) {
         if (destinatarios.isEmpty()) {
             return 0;
         }
@@ -149,7 +156,9 @@ public final class CancelarSesionUseCaseImpl implements CancelarSesionUseCase {
                 datos);
     }
 
-    private void publicarEvento(final SesionCancelada cancelada, final SesionProcedenciaRepositoryProjection sesion) {
+    /** H-39: los estudiantes activos van como destinatarios (metadato interno, no serializado) para que lo reciban por su canal de usuario. */
+    private void publicarEvento(final SesionCancelada cancelada, final SesionProcedenciaRepositoryProjection sesion,
+                                final List<DestinatarioSesionCancelada> destinatarios) {
         final Map<String, Object> payload = new HashMap<>();
         payload.put("grupo", cancelada.idGrupo().toString());
         payload.put("sesion", cancelada.idSesion().toString());
@@ -160,7 +169,11 @@ public final class CancelarSesionUseCaseImpl implements CancelarSesionUseCase {
             payload.put("fechaHoraInicioUtc", sesion.fechaHoraInicio().toInstant(ZoneOffset.UTC).toString());
         }
         try {
-            realtime.publish(RealtimeEvent.of(EVENTO_SESION_CANCELADA, payload));
+            final Set<UUID> usuarios = destinatarios.stream()
+                    .map(DestinatarioSesionCancelada::idUsuario)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toUnmodifiableSet());
+            realtime.publish(RealtimeEvent.paraDestinatarios(EVENTO_SESION_CANCELADA, payload, usuarios));
         } catch (final RuntimeException exception) {
             LOGGER.warn("No fue posible publicar el evento de la sesion cancelada {}: {}", cancelada.idSesion(),
                     exception.getClass().getSimpleName());

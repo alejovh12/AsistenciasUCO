@@ -191,6 +191,45 @@ class AlertaInasistenciaUseCasesTest {
                 useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null)).filas().getFirst().mensaje());
     }
 
+    @Test
+    void h16_el_texto_de_la_alerta_usa_el_porcentaje_vigente_de_la_columna_y_no_la_fotografia_del_cruce() {
+        final ConsultarAlertasEstudianteUseCaseImpl useCase = new ConsultarAlertasEstudianteUseCaseImpl(repositorio, mensajes);
+        // ADVERTENCIA cruzada con 15,50 % y hoy en 16,00 %: la columna muestra 16,00, el texto tambien.
+        final var riesgo = fila("ADVERTENCIA", "ALR_010", "15.50", "16.00");
+        when(repositorio.consultarAlertasEstudiante(USUARIO_EST, 1, 20, false, false, null)).thenReturn(new PaginaAlertas(List.of(riesgo), 1));
+        when(mensajes.getUserMessage("ALR_010", "16.00", "Bases", "20.00")).thenReturn("Llevas 16.00 % (vigente).");
+
+        assertEquals("Llevas 16.00 % (vigente).",
+                useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null)).filas().getFirst().mensaje());
+    }
+
+    @Test
+    void h16_con_la_matricula_ya_en_perdida_el_texto_dice_perdida_con_la_cifra_vigente_y_el_umbral_de_perdida() {
+        final ConsultarAlertasEstudianteUseCaseImpl useCase = new ConsultarAlertasEstudianteUseCaseImpl(repositorio, mensajes);
+        // La base entrega, para la ADVERTENCIA de una matricula en perdida, el codigo de mensaje del tipo que crea la revision (ALR_011).
+        final var advertenciaEnPerdida = fila("ADVERTENCIA", "ALR_011", "21.05", "22.22");
+        final var perdida = fila("PERDIDA", "ALR_011", "21.05", "22.22");
+        when(repositorio.consultarAlertasEstudiante(USUARIO_EST, 1, 20, false, false, null))
+                .thenReturn(new PaginaAlertas(List.of(advertenciaEnPerdida, perdida), 2));
+        when(mensajes.getUserMessage("ALR_011", "22.22", "Bases", "20.00")).thenReturn("Alcanzaste 22.22 % (limite 20.00 %).");
+
+        final PaginaAlertas pagina = useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null));
+        assertEquals("Alcanzaste 22.22 % (limite 20.00 %).", pagina.filas().get(0).mensaje());
+        assertEquals("Alcanzaste 22.22 % (limite 20.00 %).", pagina.filas().get(1).mensaje());
+
+        // Ante la caida del catalogo, el respaldo tampoco dice "si llegas": la ADVERTENCIA en perdida usa el texto de perdida.
+        when(mensajes.getUserMessage("ALR_011", "22.22", "Bases", "20.00")).thenThrow(new IllegalStateException("catalogo"));
+        assertEquals("Alcanzaste 22.22% de inasistencia en Bases (límite 20.00%). Tu docente revisará tu caso.",
+                useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null)).filas().getFirst().mensaje());
+    }
+
+    private static co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.AlertaFila fila(final String tipo, final String codigo,
+                                                                                                          final String porcentajeCruce, final String porcentajeActual) {
+        return new co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.AlertaFila(UUID.randomUUID(), tipo, tipo, "VIGENTE", codigo,
+                new BigDecimal(porcentajeCruce), new BigDecimal(porcentajeActual), "PERDIDA".equals(tipo) ? new BigDecimal("20.00") : new BigDecimal("15.00"),
+                new BigDecimal("20.00"), null, null, null, false, null, GRUPO, 1, "G01", UUID.randomUUID(), "Bases", "A", null, null);
+    }
+
     private static co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.AlertaFila fila(final String tipo, final String codigo) {
         return new co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.AlertaFila(UUID.randomUUID(), tipo, tipo, "VIGENTE", codigo,
                 new BigDecimal("16.00"), new BigDecimal("16.00"), new BigDecimal("15.00"), new BigDecimal("20.00"), null, null, null, false, null, GRUPO, 1,

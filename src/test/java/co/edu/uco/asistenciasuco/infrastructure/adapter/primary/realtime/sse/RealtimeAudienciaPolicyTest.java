@@ -33,8 +33,10 @@ class RealtimeAudienciaPolicyTest {
     @Test
     void los_tipos_de_negocio_se_entregan_al_titular_por_igualdad_exacta() {
         // CULM-001 C.1 (contrato 3.6.3): SESION_CANCELADA se abre al estudiante del grupo y al ambito de lectura, ademas del titular.
+        // H-39 (contrato de eventos 1.1.0): suma DESTINATARIO para que el estudiante la reciba por su canal de usuario.
         assertEquals(Set.of(RealtimeAudienciaPolicy.Audiencia.DOCENTE_TITULAR, RealtimeAudienciaPolicy.Audiencia.ESTUDIANTE_GRUPO,
-                RealtimeAudienciaPolicy.Audiencia.AMBITO_GRUPO), policy.audienciasDe("SESION_CANCELADA"));
+                RealtimeAudienciaPolicy.Audiencia.AMBITO_GRUPO, RealtimeAudienciaPolicy.Audiencia.DESTINATARIO),
+                policy.audienciasDe("SESION_CANCELADA"));
         assertTrue(policy.entregaA("ASISTENCIAS_SESION_ACTUALIZADAS", RealtimeAudienciaPolicy.Audiencia.DOCENTE_TITULAR));
         // Un tipo de /realtime/emit (topic.action) o un prefijo nunca coincide con un tipo de negocio: va solo al titular.
         assertEquals(Set.of(RealtimeAudienciaPolicy.Audiencia.DOCENTE_TITULAR), policy.audienciasDe("sesion_cancelada.emit"));

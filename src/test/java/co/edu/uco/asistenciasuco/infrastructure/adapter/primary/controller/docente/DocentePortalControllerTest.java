@@ -352,7 +352,7 @@ class DocentePortalControllerTest {
     void consultarAsignaturas_usa_actor_autenticado() throws Exception {
         when(asignaturas.execute(ACTOR)).thenReturn(List.of(new AsignaturaDocenteDTO(
                 UUID.randomUUID(), "Calculo", UUID.randomUUID(), "Grupo 1", UUID.randomUUID(), "Ingenieria",
-                UUID.randomUUID(), "pregrado", 7, 30, "Adriana Vargas")));
+                UUID.randomUUID(), "pregrado", 7, 30, "Adriana Vargas", UUID.fromString("44444444-4444-4444-4444-444444444444"), "2026-2")));
 
         mvc.perform(get("/api/v1/docente/asignaturas"))
                 .andExpect(status().isOk())
@@ -360,7 +360,10 @@ class DocentePortalControllerTest {
                 .andExpect(jsonPath("$.datos[0].nombreTipoPrograma").value("pregrado"))
                 .andExpect(jsonPath("$.datos[0].estudiantesActivos").value(7))
                 // E2E H-56: nombre completo del docente titular del grupo
-                .andExpect(jsonPath("$.datos[0].nombreDocente").value("Adriana Vargas"));
+                .andExpect(jsonPath("$.datos[0].nombreDocente").value("Adriana Vargas"))
+                // E2E H-32: el periodo de cada grupo, para distinguir grupos del mismo nombre de periodos distintos
+                .andExpect(jsonPath("$.datos[0].idPeriodoAcademico").value("44444444-4444-4444-4444-444444444444"))
+                .andExpect(jsonPath("$.datos[0].nombrePeriodoAcademico").value("2026-2"));
         verify(asignaturas).execute(ACTOR);
     }
 

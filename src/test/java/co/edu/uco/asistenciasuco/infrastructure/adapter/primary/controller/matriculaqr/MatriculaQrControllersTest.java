@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -348,7 +349,7 @@ class MatriculaQrControllersTest {
         final var intentos = config.matriculaQrIntentosPolicy(catalogo, config.bloqueoIntentosMatriculaQrPort(100));
         assertNotNull(config.validarTokenMatriculaInputPort(acceso, repo, intentos));
         assertNotNull(config.registrarEstudiantePorTokenInputPort(acceso, correoPolicy, repo, idp, notif, realtime, "https://asistencia.uco.test"));
-        assertNotNull(config.matricularEstudianteAutenticadoInputPort(acceso, repo, realtime, intentos));
+        assertNotNull(config.matricularEstudianteAutenticadoInputPort(acceso, repo, realtime, mock(NotificacionPort.class), intentos));
         final var rotarAuto = config.rotarTokensMatriculaAutomaticoInputPort(acceso, emisor, presentador, repo, realtime);
         assertNotNull(config.rotacionTokenMatriculaScheduler(rotarAuto, Duration.ofSeconds(5)));
 

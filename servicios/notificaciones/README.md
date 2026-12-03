@@ -39,7 +39,7 @@ POST /api/v1/notificaciones ─► GestionNotificaciones ─► NotificacionRepo
   transporte SMTP, filtros `X-Correlation-Id` y `X-Api-Key` (comparación en tiempo constante), Actuator + Prometheus, OTLP listo.
 - **BD propia** `notificacionesdb` (Flyway: `V1` esquema, `V2` siembra de los 22 tipos (`V4` agrega `SESION_REPROGRAMADA`) con sus marcadores y la versión 1 activa de
   cada plantilla, tomadas de los recursos del backend y del catálogo de la BD de Asistencias; `V3` corrige la ortografía de las
-  descripciones de los tipos; `V5` añade el tipo `REGISTRO_CUENTA_EXISTENTE`, el aviso al titular de una cuenta que ya existe, E2E-C H-40).
+  descripciones de los tipos; `V5` añade el tipo `REGISTRO_CUENTA_EXISTENTE`, el aviso al titular de una cuenta que ya existe, E2E-C H-40; `V6` añade `MATRICULA_CONFIRMADA_ESTUDIANTE`, el aviso de matrícula confirmada por token o PIN, H-52).
 - **Lease**: el despachador corta el ciclo si al lote reservado le queda menos margen del necesario (mayor entre 5 s acotado a
   lease/4 y el doble del envío más lento) y libera las reservas no procesadas sin contar el intento (corrección del outbox de
   noviembre: una reserva vencida no se reenvía por otra instancia mientras la primera sigue enviando).

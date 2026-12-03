@@ -69,6 +69,7 @@ class MatriculaQrPublicoUseCasesTest {
     private MatriculaQrRepositoryPort repositorio;
     private RealtimePublisherPort realtime;
     private MatriculaQrAccesoPolicy acceso;
+    private NotificacionPort avisos;
 
     @BeforeEach
     void preparar() {
@@ -76,6 +77,7 @@ class MatriculaQrPublicoUseCasesTest {
         red = mock(RedInstitucionalPort.class);
         repositorio = mock(MatriculaQrRepositoryPort.class);
         realtime = mock(RealtimePublisherPort.class);
+        avisos = mock(NotificacionPort.class);
         when(parametros.getParameter("MATRICULA_QR", "HABILITADA")).thenReturn(Optional.of("true"));
         when(red.perteneceACampus(IP_CAMPUS)).thenReturn(true);
         acceso = new MatriculaQrAccesoPolicy(parametros, red);
@@ -165,7 +167,7 @@ class MatriculaQrPublicoUseCasesTest {
         when(repositorio.matricularAutenticado(new MatriculaQrRepositoryPort.CredencialMatricula(null, "123456"), USUARIO, programa))
                 .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(ESTUDIANTE, USUARIO, GRUPO));
 
-        final var resultado = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime)
+        final var resultado = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos)
                 .execute(new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", IP_CAMPUS, USUARIO, programa));
 
         assertEquals(GRUPO, resultado.idGrupo());
@@ -190,7 +192,7 @@ class MatriculaQrPublicoUseCasesTest {
         when(repositorio.matricularAutenticado(new MatriculaQrRepositoryPort.CredencialMatricula(null, "123456"), USUARIO, null))
                 .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(ESTUDIANTE, USUARIO, GRUPO));
 
-        final var resultado = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime)
+        final var resultado = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos)
                 .execute(new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", IP_CAMPUS, USUARIO));
 
         assertEquals(GRUPO, resultado.idGrupo());
@@ -202,7 +204,7 @@ class MatriculaQrPublicoUseCasesTest {
 
     @Test
     void T18_matricula_autenticada_fuera_del_campus_recibe_403_y_no_escribe() {
-        final var useCase = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime);
+        final var useCase = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos);
         final var comando = new MatricularEstudianteAutenticadoInputPort.Comando(TOKEN, null, "8.8.8.8", USUARIO);
 
         assertThrows(ForbiddenException.class, () -> useCase.execute(comando));
@@ -214,12 +216,123 @@ class MatriculaQrPublicoUseCasesTest {
     @Test
     void T12_un_conflicto_de_la_db_no_publica_ningun_evento() {
         when(repositorio.matricularAutenticado(any(), eq(USUARIO), isNull())).thenThrow(new ConflictException(MatriculaQrErrorCode.MQR_004));
-        final var useCase = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime);
+        final var useCase = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos);
         final var comando = new MatricularEstudianteAutenticadoInputPort.Comando(TOKEN, null, IP_CAMPUS, USUARIO);
 
         assertThrows(ConflictException.class, () -> useCase.execute(comando));
 
         verifyNoInteractions(realtime);
+    }
+
+    // ------------------------------------------- H-52: correo de matricula confirmada
+
+    private static final MatriculaQrRepositoryPort.DatosConfirmacionMatricula DATOS_CONFIRMACION =
+            new MatriculaQrRepositoryPort.DatosConfirmacionMatricula(
+                    "Ana Maria Gomez", "Calculo Diferencial", "G01", "Maria Rostagno", "2026-2");
+
+    @Test
+    void H52_la_matricula_nueva_por_pin_avisa_al_estudiante_con_asignatura_grupo_docente_y_periodo() {
+        when(repositorio.matricularAutenticado(new MatriculaQrRepositoryPort.CredencialMatricula(null, "123456"), USUARIO, null))
+                .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(ESTUDIANTE, USUARIO, GRUPO));
+        when(repositorio.consultarDatosConfirmacion(GRUPO, USUARIO)).thenReturn(Optional.of(DATOS_CONFIRMACION));
+
+        new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos)
+                .execute(new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", IP_CAMPUS, USUARIO));
+
+        final ArgumentCaptor<co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion> aviso =
+                ArgumentCaptor.forClass(co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion.class);
+        verify(avisos).notificar(aviso.capture());
+        final var notificacion = aviso.getValue();
+        assertEquals("MATRICULA_CONFIRMADA_ESTUDIANTE", notificacion.tipo());
+        assertEquals(1, notificacion.destinatarios().size());
+        assertEquals("ESTUDIANTE", notificacion.destinatarios().getFirst().rol());
+        assertEquals(USUARIO, notificacion.destinatarios().getFirst().idUsuario());
+        assertEquals("Ana Maria Gomez", notificacion.datos().get("estudiante"));
+        assertEquals("Calculo Diferencial", notificacion.datos().get("asignatura"));
+        assertEquals("G01", notificacion.datos().get("grupo"));
+        assertEquals("Maria Rostagno", notificacion.datos().get("docente"));
+        assertEquals("2026-2", notificacion.datos().get("periodo"));
+        assertEquals(GRUPO.toString(), notificacion.datos().get("idGrupo"));
+        assertFalse(notificacion.asunto().isBlank());
+        assertTrue(notificacion.mensaje().contains("Calculo Diferencial"));
+    }
+
+    @Test
+    void H52_la_matricula_nueva_por_token_tambien_avisa() {
+        when(repositorio.matricularAutenticado(any(), eq(USUARIO), isNull()))
+                .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(ESTUDIANTE, USUARIO, GRUPO));
+        when(repositorio.consultarDatosConfirmacion(GRUPO, USUARIO)).thenReturn(Optional.of(DATOS_CONFIRMACION));
+
+        new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos)
+                .execute(new MatricularEstudianteAutenticadoInputPort.Comando(TOKEN, null, IP_CAMPUS, USUARIO));
+
+        verify(avisos).notificar(any());
+    }
+
+    @Test
+    void H52_repetir_el_pin_es_idempotente_y_no_duplica_el_correo() {
+        when(repositorio.matricularAutenticado(any(), eq(USUARIO), isNull())).thenThrow(new ConflictException(MatriculaQrErrorCode.MQR_004));
+        final var useCase = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos);
+        final var comando = new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", IP_CAMPUS, USUARIO);
+
+        assertThrows(ConflictException.class, () -> useCase.execute(comando));
+
+        verifyNoInteractions(avisos);
+        verify(repositorio, never()).consultarDatosConfirmacion(any(), any());
+    }
+
+    @Test
+    void H52_fuera_del_campus_no_avisa() {
+        final var useCase = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos);
+        final var comando = new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", "8.8.8.8", USUARIO);
+
+        assertThrows(ForbiddenException.class, () -> useCase.execute(comando));
+
+        verifyNoInteractions(avisos);
+    }
+
+    @Test
+    void H52_un_fallo_del_aviso_no_revierte_la_matricula_ni_el_evento() {
+        when(repositorio.matricularAutenticado(any(), eq(USUARIO), isNull()))
+                .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(ESTUDIANTE, USUARIO, GRUPO));
+        when(repositorio.consultarDatosConfirmacion(GRUPO, USUARIO)).thenReturn(Optional.of(DATOS_CONFIRMACION));
+        doThrow(new IllegalStateException("cola caida")).when(avisos).notificar(any());
+
+        final var resultado = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos)
+                .execute(new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", IP_CAMPUS, USUARIO));
+
+        assertEquals(GRUPO, resultado.idGrupo());
+        verify(realtime).publish(any());
+    }
+
+    @Test
+    void H52_un_fallo_al_consultar_los_datos_no_revierte_la_matricula() {
+        when(repositorio.matricularAutenticado(any(), eq(USUARIO), isNull()))
+                .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(ESTUDIANTE, USUARIO, GRUPO));
+        when(repositorio.consultarDatosConfirmacion(GRUPO, USUARIO)).thenThrow(new IllegalStateException("db"));
+
+        final var resultado = new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos)
+                .execute(new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", IP_CAMPUS, USUARIO));
+
+        assertEquals(GRUPO, resultado.idGrupo());
+        verifyNoInteractions(avisos);
+    }
+
+    @Test
+    void H52_sin_datos_del_curso_no_se_envia_un_correo_incompleto() {
+        when(repositorio.matricularAutenticado(any(), eq(USUARIO), isNull()))
+                .thenReturn(new MatriculaQrRepositoryPort.MatriculaRealizada(ESTUDIANTE, USUARIO, GRUPO));
+        when(repositorio.consultarDatosConfirmacion(GRUPO, USUARIO)).thenReturn(Optional.empty());
+
+        new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, avisos)
+                .execute(new MatricularEstudianteAutenticadoInputPort.Comando(null, "123456", IP_CAMPUS, USUARIO));
+
+        verifyNoInteractions(avisos);
+    }
+
+    @Test
+    void H52_el_aviso_es_obligatorio_en_el_constructor() {
+        assertThrows(NullPointerException.class, () -> new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtime, null));
     }
 
     // ---------------------------------------------------------------- registro publico

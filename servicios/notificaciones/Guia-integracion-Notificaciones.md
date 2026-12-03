@@ -128,6 +128,7 @@ respaldo si la versión activa no puede renderizarse con los datos recibidos (po
 | `CANCELACION_RECHAZADA` | Propuesta de cancelación rechazada: aviso al docente titular; el estudiante sigue activo. | `docente*`, `estudiante*`, `grupo*`, `motivo*`, `resolutor*` |
 | `CIERRE_MASIVO_PERIODO_EJECUTADO` | Cierre masivo del período académico ejecutado por el administrador institucional. | `periodo*`, `totalEstudiantes`, `totalAprobados`, `totalReprobados` |
 | `FALTA_ASISTENCIA_SESION_ESTUDIANTE` | Aviso al estudiante de las tomas en falta de una sesión terminada, con el plazo para reclamar. | `estudiante*`, `asignatura*`, `grupo*`, `fecha*`, `horaInicio*`, `horaFin*`, `detalleFaltas*`, `fechaLimiteReclamo*`, `enlaceReclamo*` |
+| `MATRICULA_CONFIRMADA_ESTUDIANTE` | Matrícula confirmada: aviso al estudiante que se matriculó con el token o el PIN del docente, con la asignatura, el grupo, el docente y el periodo. | `estudiante*`, `asignatura*`, `grupo*`, `docente*`, `periodo*` |
 | `PROPUESTA_CANCELACION` | Propuesta de cancelación por inasistencia: aviso al coordinador (o al decano por escalamiento). | `resolutor*`, `estudiante*`, `grupo*`, `docente*`, `porcentaje*`, `motivo*`, `limite`, `escalamiento` |
 | `RECESO_CLASES_CANCELADAS_DOCENTE` | Receso académico: resumen al docente titular de sus clases canceladas ese día. | `docente*`, `fecha*`, `motivo*`, `clases*` |
 | `RECESO_CLASES_CANCELADAS_ESTUDIANTE` | Receso académico: resumen al estudiante de las clases canceladas ese día. | `estudiante*`, `fecha*`, `motivo*`, `clases*` |

@@ -15,8 +15,16 @@ public record AsignaturaDocenteProjection(
         /** Cupo máximo del grupo (uv_grupo); nulo si no se conoce. */
         Integer capacidadMaximaPermitida,
         /** E2E H-56: nombre completo del docente titular del grupo (uv_docente.nombreCompleto); nulo si no se conoce. */
-        String nombreDocente
+        String nombreDocente,
+        /** E2E H-32: periodo academico del grupo (uv_grupo / uv_periodo_academico); nulo si no se conoce. */
+        UUID idPeriodoAcademico,
+        String nombrePeriodoAcademico
 ) {
+    /** Compatibilidad: sin periodo academico del grupo. */
+    public AsignaturaDocenteProjection(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo, final UUID idPrograma, final String nombrePrograma, final UUID idTipoPrograma, final String nombreTipoPrograma, final Integer estudiantesActivos, final Integer capacidadMaximaPermitida, final String nombreDocente) {
+        this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, idPrograma, nombrePrograma, idTipoPrograma, nombreTipoPrograma, estudiantesActivos, capacidadMaximaPermitida, nombreDocente, null, null);
+    }
+
     /** Compatibilidad: sin nombre del docente titular. */
     public AsignaturaDocenteProjection(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo, final UUID idPrograma, final String nombrePrograma, final UUID idTipoPrograma, final String nombreTipoPrograma, final Integer estudiantesActivos, final Integer capacidadMaximaPermitida) {
         this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, idPrograma, nombrePrograma, idTipoPrograma, nombreTipoPrograma, estudiantesActivos, capacidadMaximaPermitida, null);

@@ -6,6 +6,7 @@ import co.edu.uco.asistenciasuco.application.exception.validation.ValidationExce
 import co.edu.uco.asistenciasuco.application.features.configuracion.consultarregistroestudiante.primaryports.ConsultarConfiguracionRegistroEstudianteInputPort;
 import co.edu.uco.asistenciasuco.application.features.grupo.reenviarverificacion.primaryports.ReenviarVerificacionCorreoInputPort;
 import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.VerificarCorreoInputPort;
+import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.dto.VerificacionCorreoResultadoDTO;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.error.GlobalExceptionHandler;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.security.contract.AuthenticatedUserResolver;
 import org.junit.jupiter.api.Test;
@@ -54,18 +55,19 @@ class VerificacionCorreoControllersTest {
 
     @Test
     void verificar_con_token_valido_responde_200_con_el_mensaje_del_catalogo() throws Exception {
-        when(verificar.execute(TOKEN, null)).thenReturn("Su correo fue verificado. Ya puede iniciar sesión.");
+        when(verificar.execute(TOKEN, null)).thenReturn(new VerificacionCorreoResultadoDTO("Su correo fue verificado. Ya puede iniciar sesión.", "ana.gomez@uco.edu.co"));
 
         mvc.perform(post("/api/v1/public/verificar-correo").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"token\":\"" + TOKEN + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.exitoso").value(true))
-                .andExpect(jsonPath("$.datos.mensaje").value("Su correo fue verificado. Ya puede iniciar sesión."));
+                .andExpect(jsonPath("$.datos.mensaje").value("Su correo fue verificado. Ya puede iniciar sesión."))
+                .andExpect(jsonPath("$.datos.correoAcceso").value("ana.gomez@uco.edu.co"));
     }
 
     @Test
     void IDENT002_activar_envia_la_contrasena_definida_por_el_titular() throws Exception {
-        when(verificar.execute(TOKEN, "Activa-2026x")).thenReturn("Su correo fue verificado. Ya puede iniciar sesión.");
+        when(verificar.execute(TOKEN, "Activa-2026x")).thenReturn(new VerificacionCorreoResultadoDTO("Su correo fue verificado. Ya puede iniciar sesión.", "ana.gomez@uco.edu.co"));
 
         mvc.perform(post("/api/v1/public/verificar-correo").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"token\":\"" + TOKEN + "\",\"password\":\"Activa-2026x\"}"))
@@ -91,7 +93,9 @@ class VerificacionCorreoControllersTest {
         mvc.perform(post("/api/v1/public/verificar-correo").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"token\":\"" + TOKEN + "\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("El enlace de verificación no es válido o ya venció."));
+                .andExpect(jsonPath("$.message").value("El enlace de verificación no es válido o ya venció."))
+                .andExpect(jsonPath("$.correoAcceso").doesNotExist())
+                .andExpect(jsonPath("$.datos.correoAcceso").doesNotExist());
     }
 
     @Test

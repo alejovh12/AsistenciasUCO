@@ -3,6 +3,7 @@ package co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.u
 import co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicationException;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.application.features.usuario.domain.rules.PasswordRegistroRule;
+import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.domain.VerificacionCorreoResultado;
 import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.VerificarCorreoUseCase;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
@@ -52,18 +53,22 @@ public final class VerificarCorreoUseCaseImpl implements VerificarCorreoUseCase 
     }
 
     @Override
-    public String execute(final String token, final String contrasena) {
+    public VerificacionCorreoResultado execute(final String token, final String contrasena) {
         if (!TokenHashHelper.esFormatoValido(token)) {
             throw tokenInvalido();
         }
         final UUID idUsuario = repositorio.consultarUsuarioPorToken(token).orElseThrow(this::tokenInvalido);
+        // H-55: el correo de acceso solo sale de aqui, con un token valido; se resuelve antes de consumirlo para no gastar el enlace.
+        final UsuarioIdentidadRepositoryProjection usuario = usuarioRepositoryPort.consultarUsuarioPorId(idUsuario)
+                .orElseThrow(() -> new InternalApplicationException(
+                        "No existe el usuario institucional que verifica su correo."));
         final CuentaIdentidadDTO cuenta = buscarCuenta(idUsuario);
         if (!tieneContrasena(cuenta)) {
-            establecerContrasena(idUsuario, cuenta, contrasena);
+            establecerContrasena(usuario, cuenta, contrasena);
         }
         habilitarCuenta(cuenta);
         repositorio.confirmar(token);
-        return mensajes.getUserMessage(CODIGO_EXITO);
+        return new VerificacionCorreoResultado(mensajes.getUserMessage(CODIGO_EXITO), usuario.correo());
     }
 
     @Override
@@ -92,15 +97,11 @@ public final class VerificarCorreoUseCaseImpl implements VerificarCorreoUseCase 
     }
 
     /** IDENT-002: la politica se valida antes de tocar el IdP; un rechazo no consume el token. */
-    private void establecerContrasena(final UUID idUsuario, final CuentaIdentidadDTO cuenta, final String contrasena) {
+    private void establecerContrasena(final UsuarioIdentidadRepositoryProjection usuario, final CuentaIdentidadDTO cuenta, final String contrasena) {
         if (contrasena == null || contrasena.isBlank()) {
             throw new ValidationException(CODIGO_REQUIERE_CONTRASENA, mensajes.getUserMessage(CODIGO_REQUIERE_CONTRASENA));
         }
-        final Integer numeroIdentificacion = usuarioRepositoryPort.consultarUsuarioPorId(idUsuario)
-                .map(UsuarioIdentidadRepositoryProjection::numeroIdentificacion)
-                .orElseThrow(() -> new InternalApplicationException(
-                        "No existe el usuario institucional que activa su cuenta."));
-        final String valida = PasswordRegistroRule.resolver(contrasena, numeroIdentificacion);
+        final String valida = PasswordRegistroRule.resolver(contrasena, usuario.numeroIdentificacion());
         try {
             identityProviderPort.establecerContrasena(cuenta.idExterno(), valida);
         } catch (final IdentityProviderPort.IdentityProviderException exception) {

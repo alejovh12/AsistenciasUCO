@@ -82,9 +82,10 @@ class AsistenciaProgramaJpaRepositoryTest {
                 Map.entry("grupoEstaHablitado", true),
                 Map.entry("fechaInicioPeriodoAcademico", LocalDate.of(2026, 1, 20)),
                 Map.entry("totalRegistros", 14), Map.entry("idProgramaResponsable", PERIODO),
-                Map.entry("nombreProgramaResponsable", "Sistemas"), Map.entry("esResponsable", true)))));
+                Map.entry("nombreProgramaResponsable", "Sistemas"), Map.entry("esResponsable", true),
+                Map.entry("idPeriodoAcademico", PERIODO), Map.entry("nombrePeriodoAcademico", "2026-2")))));
 
-        final var pagina = repository.consultarGrupos(EJECUTOR, PERIODO, "calc", 2, 5);
+        final var pagina = repository.consultarGrupos(EJECUTOR, PERIODO, "calc", "OPT", 2, 5);
 
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_consultar_grupos_paginado"),
                 eq(SpGrupoProgramaPaginadoEntity.class));
@@ -92,6 +93,8 @@ class AsistenciaProgramaJpaRepositoryTest {
         verify(query).setParameter("idCorrelacion", CORRELATION);
         verify(query).setParameter("idPeriodoAcademico", PERIODO);
         verify(query).setParameter("filtroTexto", "calc");
+        // E2E H-33: el caracter viaja al SP, que filtra en la base
+        verify(query).setParameter("codigoCaracter", "OPT");
         verify(query).setParameter("numeroPagina", 2);
         verify(query).setParameter("tamanoPagina", 5);
         assertEquals(14, pagina.total());
@@ -104,6 +107,9 @@ class AsistenciaProgramaJpaRepositoryTest {
         assertEquals(PERIODO, grupo.idProgramaResponsable());
         assertEquals("Sistemas", grupo.nombreProgramaResponsable());
         assertTrue(grupo.esResponsable());
+        // E2E H-32: el periodo de cada grupo
+        assertEquals(PERIODO, grupo.idPeriodoAcademico());
+        assertEquals("2026-2", grupo.nombrePeriodoAcademico());
     }
 
     @Test

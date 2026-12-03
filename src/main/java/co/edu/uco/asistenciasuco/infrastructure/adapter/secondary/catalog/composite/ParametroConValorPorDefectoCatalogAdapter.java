@@ -33,6 +33,10 @@ public final class ParametroConValorPorDefectoCatalogAdapter implements Paramete
         try {
             final Optional<String> valor = Objects.requireNonNullElse(delegado.getParameter(group, key), Optional.empty());
             if (valor.isPresent()) {
+                if (esNumericoInvalido(group, key, valor.get())) {
+                    avisar(group, key, "valor no numerico o fuera de rango");
+                    return porDefecto;
+                }
                 return valor;
             }
             porDefecto.ifPresent(ignorado -> avisar(group, key, "sin valor en el proveedor"));
@@ -71,6 +75,23 @@ public final class ParametroConValorPorDefectoCatalogAdapter implements Paramete
             return (T) Double.valueOf(valor);
         }
         throw new IllegalArgumentException("Tipo destino no soportado para conversion directa: " + targetType.getName());
+    }
+
+    /**
+     * H-36: unico punto de validacion de los parametros numericos que lee el backend. El Catalogo de Parametros externo guarda
+     * cualquier texto; un parametro con valor numerico por defecto cuyo valor no es un entero dentro de su rango rige el valor
+     * por defecto (el aviso no repite el valor leido).
+     */
+    private static boolean esNumericoInvalido(final String group, final String key, final String valor) {
+        return ParametrosPorDefecto.rangoEntero(group, key)
+                .map(rango -> {
+                    try {
+                        return !rango.contiene(Long.parseLong(valor.strip()));
+                    } catch (final NumberFormatException _) {
+                        return true;
+                    }
+                })
+                .orElse(false);
     }
 
     /** El proveedor real (para invalidaciones de cache que dependen de su tipo concreto). */

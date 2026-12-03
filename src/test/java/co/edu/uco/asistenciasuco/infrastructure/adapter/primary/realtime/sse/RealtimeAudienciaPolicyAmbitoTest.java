@@ -38,9 +38,12 @@ class RealtimeAudienciaPolicyAmbitoTest {
 
     @Test
     void la_tabla_del_contrato_se_cumple_por_tipo_exacto() {
-        for (final String tipo : new String[]{"ASISTENCIAS_SESION_ACTUALIZADAS", "ASISTENCIAS_TOMA_ACTUALIZADAS", "SESION_CANCELADA"}) {
+        for (final String tipo : new String[]{"ASISTENCIAS_SESION_ACTUALIZADAS", "ASISTENCIAS_TOMA_ACTUALIZADAS"}) {
             assertEquals(EnumSet.of(Audiencia.DOCENTE_TITULAR, Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO), politica.audienciasDe(tipo), tipo);
         }
+        // H-39 (contrato de eventos 1.1.0): SESION_CANCELADA suma DESTINATARIO a las audiencias del grupo completo.
+        assertEquals(EnumSet.of(Audiencia.DOCENTE_TITULAR, Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO, Audiencia.DESTINATARIO),
+                politica.audienciasDe("SESION_CANCELADA"));
         for (final String tipo : new String[]{"ALERTA_INASISTENCIA", "REVISION_CANCELACION_CREADA", "REVISION_CANCELACION_DECIDIDA",
                 "REVISION_CANCELACION_RESUELTA", "REVISION_CANCELACION_REASIGNADA"}) {
             assertEquals(EnumSet.of(Audiencia.DOCENTE_TITULAR, Audiencia.DESTINATARIO), politica.audienciasDe(tipo), tipo);

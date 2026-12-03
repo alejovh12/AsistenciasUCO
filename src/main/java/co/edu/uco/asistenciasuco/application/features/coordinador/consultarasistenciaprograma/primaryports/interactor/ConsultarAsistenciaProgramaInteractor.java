@@ -25,14 +25,15 @@ public final class ConsultarAsistenciaProgramaInteractor implements ConsultarAsi
 
     @Override
     public PaginaDTO<GrupoProgramaDTO> consultarGrupos(final UUID usuario, final UUID idPeriodoAcademico,
-                                                        final String busqueda, final Integer pagina,
-                                                        final Integer tamano) {
-        return aDTO(useCase.consultarGrupos(usuario, idPeriodoAcademico, busqueda, pagina, tamano), pagina, tamano,
+                                                        final String busqueda, final String codigoCaracter,
+                                                        final Integer pagina, final Integer tamano) {
+        return aDTO(useCase.consultarGrupos(usuario, idPeriodoAcademico, busqueda, codigoCaracter, pagina, tamano), pagina, tamano,
                 g -> new GrupoProgramaDTO(g.id(), g.codigo(), g.nombre(), g.idAsignatura(), g.nombreAsignatura(),
                         g.idDocente(), g.capacidadMaxima(), g.estudiantesActivos(), g.cuposDisponibles(),
                         g.habilitado(), g.inicioPeriodo(), g.finPeriodo(),
                         FranjaHorarioMapper.toDTOs(FranjaHorarioMapper.fromProjections(g.franjas())),
-                        g.idProgramaResponsable(), g.nombreProgramaResponsable(), g.esResponsable(), g.nombreDocente()));
+                        g.idProgramaResponsable(), g.nombreProgramaResponsable(), g.esResponsable(), g.nombreDocente(),
+                        g.idPeriodoAcademico(), g.nombrePeriodoAcademico()));
     }
 
     @Override

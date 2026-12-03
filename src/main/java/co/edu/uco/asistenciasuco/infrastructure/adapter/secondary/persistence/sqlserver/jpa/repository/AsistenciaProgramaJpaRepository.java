@@ -37,7 +37,8 @@ public class AsistenciaProgramaJpaRepository implements AsistenciaProgramaQueryP
                  @idAsignatura = NULL,
                  @filtroTexto = :filtroTexto,
                  @numeroPagina = :numeroPagina,
-                 @tamanoPagina = :tamanoPagina
+                 @tamanoPagina = :tamanoPagina,
+                 @codigoCaracter = :codigoCaracter
             """;
     static final String SQL_SESIONES = """
             EXEC dbo.usp_consultar_sesiones_grupo_paginado
@@ -68,16 +69,19 @@ public class AsistenciaProgramaJpaRepository implements AsistenciaProgramaQueryP
 
     @Override
     public Pagina<GrupoProgramaProjection> consultarGrupos(final UUID idUsuarioEjecutor, final UUID idPeriodoAcademico,
-                                                            final String busqueda, final int pagina, final int tamano) {
+                                                            final String busqueda, final String codigoCaracter,
+                                                            final int pagina, final int tamano) {
         return conFranjas(consultar("consultarGruposPrograma", "No fue posible consultar los grupos del programa.",
                 SQL_GRUPOS, SpGrupoProgramaPaginadoEntity.class, idUsuarioEjecutor, pagina, tamano,
-                q -> q.setParameter("idPeriodoAcademico", idPeriodoAcademico).setParameter("filtroTexto", busqueda),
+                q -> q.setParameter("idPeriodoAcademico", idPeriodoAcademico).setParameter("filtroTexto", busqueda)
+                        .setParameter("codigoCaracter", codigoCaracter),
                 SpGrupoProgramaPaginadoEntity::totalRegistros,
                 e -> new GrupoProgramaProjection(e.id(), e.codigo(), e.nombre(), e.idAsignatura(), e.nombreAsignatura(),
                         e.idDocente(), e.capacidadMaximaPermitida(), e.estudiantesActivos(), e.cuposDisponibles(),
                         Boolean.TRUE.equals(e.grupoEstaHablitado()), e.fechaInicioPeriodoAcademico(),
                         e.fechaFinPeriodoAcademico(), List.of(), e.idProgramaResponsable(),
-                        e.nombreProgramaResponsable(), Boolean.TRUE.equals(e.esResponsable()), e.nombreDocente())));
+                        e.nombreProgramaResponsable(), Boolean.TRUE.equals(e.esResponsable()), e.nombreDocente(),
+                        e.idPeriodoAcademico(), e.nombrePeriodoAcademico())));
     }
 
     /** CIERRE-W2A: agrega a cada grupo de la pagina su horario semanal (una sola consulta para toda la pagina). */
@@ -93,7 +97,8 @@ public class AsistenciaProgramaJpaRepository implements AsistenciaProgramaQueryP
                 .map(g -> new GrupoProgramaProjection(g.id(), g.codigo(), g.nombre(), g.idAsignatura(), g.nombreAsignatura(),
                         g.idDocente(), g.capacidadMaxima(), g.estudiantesActivos(), g.cuposDisponibles(), g.habilitado(),
                         g.inicioPeriodo(), g.finPeriodo(), porGrupo.getOrDefault(g.id(), List.of()),
-                        g.idProgramaResponsable(), g.nombreProgramaResponsable(), g.esResponsable(), g.nombreDocente()))
+                        g.idProgramaResponsable(), g.nombreProgramaResponsable(), g.esResponsable(), g.nombreDocente(),
+                        g.idPeriodoAcademico(), g.nombrePeriodoAcademico()))
                 .toList(), grupos.total());
     }
 

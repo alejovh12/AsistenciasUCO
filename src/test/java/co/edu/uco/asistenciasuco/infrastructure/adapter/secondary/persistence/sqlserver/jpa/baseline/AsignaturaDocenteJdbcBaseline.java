@@ -23,10 +23,11 @@ public final class AsignaturaDocenteJdbcBaseline implements AsignaturaDocenteQue
         return jdbcOperations.query("""
                 SELECT DISTINCT d.idAsignatura, d.nombreAsignatura, d.idGrupo, d.nombreGrupo, d.idPrograma, d.nombrePrograma,
                        p.idTipoPrograma, p.nombreTipoPrograma, g.estudiantesActivos, g.capacidadMaximaPermitida,
-                       d.nombreCompleto AS nombreDocente
+                       d.nombreCompleto AS nombreDocente, g.idPeriodoAcademico, pa.nombre AS nombrePeriodoAcademico
                 FROM dbo.uv_docente d
                 LEFT JOIN dbo.uv_programa p ON p.id = d.idPrograma
                  LEFT JOIN dbo.uv_grupo g ON g.id = d.idGrupo
+                 LEFT JOIN dbo.uv_periodo_academico pa ON pa.id = g.idPeriodoAcademico
                 WHERE d.id = :idDocente
                 ORDER BY d.nombreAsignatura, d.nombreGrupo
                 """, new MapSqlParameterSource("idDocente", idDocente), (rs, rowNum) -> new AsignaturaDocenteProjection(
@@ -42,7 +43,10 @@ public final class AsignaturaDocenteJdbcBaseline implements AsignaturaDocenteQue
                 // VAL-PRU-04: la proyeccion productiva agrego el cupo del grupo (APP-04); el oraculo lo lee de uv_grupo.
                 JdbcBaselineValueMapper.toInteger(rs.getObject("capacidadMaximaPermitida")),
                 // E2E H-56: nombre completo del docente titular (uv_docente.nombreCompleto)
-                JdbcBaselineValueMapper.toString(rs.getObject("nombreDocente"))
+                JdbcBaselineValueMapper.toString(rs.getObject("nombreDocente")),
+                // E2E H-32/H-33: la proyeccion productiva agrego el periodo del grupo; el oraculo lo lee de uv_grupo y uv_periodo_academico.
+                JdbcBaselineValueMapper.toUuid(rs.getObject("idPeriodoAcademico")),
+                JdbcBaselineValueMapper.toString(rs.getObject("nombrePeriodoAcademico"))
         ));
     }
 }

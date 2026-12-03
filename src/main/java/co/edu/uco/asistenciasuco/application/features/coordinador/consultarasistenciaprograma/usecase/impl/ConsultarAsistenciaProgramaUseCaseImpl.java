@@ -51,11 +51,15 @@ public final class ConsultarAsistenciaProgramaUseCaseImpl implements ConsultarAs
 
     @Override
     public Pagina<GrupoProgramaProjection> consultarGrupos(final UUID usuario, final UUID idPeriodoAcademico,
-                                                            final String busqueda, final Integer pagina,
-                                                            final Integer tamano) {
+                                                            final String busqueda, final String codigoCaracter,
+                                                            final Integer pagina, final Integer tamano) {
         exigirCoordinador(usuario);
-        final String filtro = ObjectHelper.isNull(busqueda) || busqueda.isBlank() ? null : busqueda.trim();
-        return queryPort.consultarGrupos(usuario, idPeriodoAcademico, filtro, pagina(pagina), tamano(tamano));
+        return queryPort.consultarGrupos(usuario, idPeriodoAcademico, filtroTexto(busqueda), filtroTexto(codigoCaracter),
+                pagina(pagina), tamano(tamano));
+    }
+
+    private static String filtroTexto(final String texto) {
+        return ObjectHelper.isNull(texto) || texto.isBlank() ? null : texto.trim();
     }
 
     @Override

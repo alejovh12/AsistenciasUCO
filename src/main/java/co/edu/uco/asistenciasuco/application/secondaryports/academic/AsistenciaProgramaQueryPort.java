@@ -13,8 +13,18 @@ import java.util.UUID;
  */
 public interface AsistenciaProgramaQueryPort {
 
+    /** Sin filtro por caracter de la asignatura. */
+    default Pagina<GrupoProgramaProjection> consultarGrupos(UUID idUsuarioEjecutor, UUID idPeriodoAcademico, String busqueda,
+                                                            int pagina, int tamano) {
+        return consultarGrupos(idUsuarioEjecutor, idPeriodoAcademico, busqueda, null, pagina, tamano);
+    }
+
+    /**
+     * E2E H-32/H-33: {@code codigoCaracter} (OBL, OPT, ...) filtra en la base por el caracter de la asignatura en los planes de
+     * los programas que coordina el ejecutor; nulo = sin filtro.
+     */
     Pagina<GrupoProgramaProjection> consultarGrupos(UUID idUsuarioEjecutor, UUID idPeriodoAcademico, String busqueda,
-                                                     int pagina, int tamano);
+                                                     String codigoCaracter, int pagina, int tamano);
 
     Pagina<SesionGrupoProjection> consultarSesionesGrupo(UUID idUsuarioEjecutor, UUID idGrupo, LocalDate desde,
                                                           LocalDate hasta, int pagina, int tamano);
@@ -30,7 +40,19 @@ public interface AsistenciaProgramaQueryPort {
                                    Integer cuposDisponibles, boolean habilitado, LocalDate inicioPeriodo,
                                    LocalDate finPeriodo, List<FranjaHorarioRepositoryProjection> franjas,
                                    UUID idProgramaResponsable, String nombreProgramaResponsable, boolean esResponsable,
-                                   String nombreDocente) {
+                                   String nombreDocente, UUID idPeriodoAcademico, String nombrePeriodoAcademico) {
+
+        /** Forma previa a E2E H-32 (migracion 92): sin el periodo del grupo (nulo). */
+        public GrupoProgramaProjection(UUID id, Integer codigo, String nombre, UUID idAsignatura, String nombreAsignatura,
+                                       UUID idDocente, Integer capacidadMaxima, Integer estudiantesActivos,
+                                       Integer cuposDisponibles, boolean habilitado, LocalDate inicioPeriodo,
+                                       LocalDate finPeriodo, List<FranjaHorarioRepositoryProjection> franjas,
+                                       UUID idProgramaResponsable, String nombreProgramaResponsable, boolean esResponsable,
+                                       String nombreDocente) {
+            this(id, codigo, nombre, idAsignatura, nombreAsignatura, idDocente, capacidadMaxima, estudiantesActivos,
+                    cuposDisponibles, habilitado, inicioPeriodo, finPeriodo, franjas, idProgramaResponsable,
+                    nombreProgramaResponsable, esResponsable, nombreDocente, null, null);
+        }
 
         /** Forma previa a la revision final P3 (BD-9): sin nombreDocente (nulo). */
         public GrupoProgramaProjection(UUID id, Integer codigo, String nombre, UUID idAsignatura, String nombreAsignatura,

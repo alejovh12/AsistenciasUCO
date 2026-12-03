@@ -33,6 +33,9 @@ public final class RealtimeAudienciaPolicy {
 
     private static final Set<Audiencia> SOLO_TITULAR = EnumSet.of(Audiencia.DOCENTE_TITULAR);
     private static final Set<Audiencia> GRUPO_COMPLETO = EnumSet.of(Audiencia.DOCENTE_TITULAR, Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO);
+    /** H-39: el grupo completo y, ademas, los estudiantes nombrados, que la reciben por su canal de usuario (p. ej. «Mi horario»). */
+    private static final Set<Audiencia> GRUPO_COMPLETO_Y_DESTINATARIO =
+            EnumSet.of(Audiencia.DOCENTE_TITULAR, Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO, Audiencia.DESTINATARIO);
     private static final Set<Audiencia> AMBITO_Y_TITULAR = EnumSet.of(Audiencia.AMBITO_GRUPO, Audiencia.DOCENTE_TITULAR);
     private static final Set<Audiencia> ESTUDIANTES_AMBITO_Y_TITULAR =
             EnumSet.of(Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO, Audiencia.DOCENTE_TITULAR);
@@ -50,9 +53,11 @@ public final class RealtimeAudienciaPolicy {
     public static RealtimeAudienciaPolicy porDefecto() {
         final Map<String, Set<Audiencia>> tabla = new HashMap<>();
         // Conteos y avisos sin identidad: todo el grupo (titular, estudiantes activos y ambito de lectura).
-        for (final String tipo : new String[]{"ASISTENCIAS_SESION_ACTUALIZADAS", "ASISTENCIAS_TOMA_ACTUALIZADAS", "SESION_CANCELADA"}) {
+        for (final String tipo : new String[]{"ASISTENCIAS_SESION_ACTUALIZADAS", "ASISTENCIAS_TOMA_ACTUALIZADAS"}) {
             tabla.put(tipo, GRUPO_COMPLETO);
         }
+        // H-39: la cancelacion tambien llega por DESTINATARIO (los estudiantes activos que fija el caso de uso) para refrescar su horario.
+        tabla.put("SESION_CANCELADA", GRUPO_COMPLETO_Y_DESTINATARIO);
         // CULM-001 / DEC-064: sesion creada manualmente. Estudiantes del grupo y ambito de lectura (coordinador del programa).
         // DEC-065 (2): ademas el docente titular, que ve aprobada su solicitud al instante.
         tabla.put("SESION_MANUAL_CREADA", ESTUDIANTES_AMBITO_Y_TITULAR);
@@ -67,6 +72,11 @@ public final class RealtimeAudienciaPolicy {
         }
         // ATA D10: aviso de falta por sesion. Solo los estudiantes avisados (destinatarios que fija el caso de uso); ni el titular ni el ambito.
         tabla.put("FALTA_SESION_AVISADA", SOLO_DESTINATARIO);
+        // H-39: reclamos de asistencia y retiro de matricula. Solo los usuarios nombrados (el estudiante y el docente titular).
+        for (final String tipo : new String[]{"RECLAMO_ASISTENCIA_RADICADO", "RECLAMO_ASISTENCIA_RETIRADO", "RECLAMO_ASISTENCIA_RESUELTO",
+                "ESTUDIANTE_RETIRADO"}) {
+            tabla.put(tipo, SOLO_DESTINATARIO);
+        }
         // Operacion del docente (algunos llevan token o identidad): solo el titular.
         for (final String tipo : new String[]{"ASISTENCIA_REGISTRADA", "MATRICULA_QR_ROTADO", "ESTUDIANTE_MATRICULADO", "TOMA_ABIERTA", "TOMA_CERRADA",
                 "ASISTENCIA_QR_ROTADO", "ASISTENCIA_QR_REGISTRADA"}) {

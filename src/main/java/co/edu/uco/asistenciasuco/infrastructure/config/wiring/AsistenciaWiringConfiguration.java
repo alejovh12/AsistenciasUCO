@@ -79,13 +79,15 @@ public class AsistenciaWiringConfiguration {
             final AsistenciaRepositoryPort asistenciaRepositoryPort,
             final InstitutionalScopePort institutionalScopePort,
             final org.springframework.beans.factory.ObjectProvider<co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort> notificacionPortProvider,
-            final org.springframework.beans.factory.ObjectProvider<co.edu.uco.asistenciasuco.application.secondaryports.academic.DestinatariosReclamoPort> destinatariosPortProvider
+            final org.springframework.beans.factory.ObjectProvider<co.edu.uco.asistenciasuco.application.secondaryports.academic.DestinatariosReclamoPort> destinatariosPortProvider,
+            final RealtimePublisherPort realtimePublisherPort
     ) {
         return new SolicitarRevisionAsistenciaUseCaseImpl(
                 asistenciaRepositoryPort,
                 institutionalScopePort,
                 notificacionPortProvider.getIfAvailable(() -> notificacion -> {}),
-                destinatariosPortProvider.getIfAvailable(() -> null)
+                destinatariosPortProvider.getIfAvailable(() -> null),
+                realtimePublisherPort
         );
     }
 
@@ -117,14 +119,16 @@ public class AsistenciaWiringConfiguration {
             final InstitutionalScopePort institutionalScopePort,
             final org.springframework.beans.factory.ObjectProvider<co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort> notificacionPortProvider,
             final org.springframework.beans.factory.ObjectProvider<co.edu.uco.asistenciasuco.application.secondaryports.academic.DestinatariosReclamoPort> destinatariosPortProvider,
-            final EvaluadorAlertasInasistencia evaluadorAlertasInasistencia
+            final EvaluadorAlertasInasistencia evaluadorAlertasInasistencia,
+            final RealtimePublisherPort realtimePublisherPort
     ) {
         return new ResolverSolicitudRevisionAsistenciaUseCaseImpl(
                 asistenciaRepositoryPort,
                 institutionalScopePort,
                 notificacionPortProvider.getIfAvailable(() -> notificacion -> {}),
                 destinatariosPortProvider.getIfAvailable(() -> null),
-                evaluadorAlertasInasistencia
+                evaluadorAlertasInasistencia,
+                realtimePublisherPort
         );
     }
 

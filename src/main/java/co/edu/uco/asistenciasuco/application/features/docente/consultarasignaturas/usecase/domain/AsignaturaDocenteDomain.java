@@ -8,7 +8,13 @@ import java.util.UUID;
 public record AsignaturaDocenteDomain(UUID idAsignatura, String nombreAsignatura, UUID idGrupo,
                                       String nombreGrupo, UUID idPrograma, String nombrePrograma,
                                       UUID idTipoPrograma, String nombreTipoPrograma, Integer estudiantesActivos,
-                                      Integer capacidadMaximaPermitida, String nombreDocente) {
+                                      Integer capacidadMaximaPermitida, String nombreDocente,
+                                      UUID idPeriodoAcademico, String nombrePeriodoAcademico) {
+    /** Compatibilidad: sin periodo academico del grupo. */
+    public AsignaturaDocenteDomain(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo, final UUID idPrograma, final String nombrePrograma, final UUID idTipoPrograma, final String nombreTipoPrograma, final Integer estudiantesActivos, final Integer capacidadMaximaPermitida, final String nombreDocente) {
+        this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, idPrograma, nombrePrograma, idTipoPrograma, nombreTipoPrograma, estudiantesActivos, capacidadMaximaPermitida, nombreDocente, null, null);
+    }
+
     /** Compatibilidad: sin nombre del docente titular. */
     public AsignaturaDocenteDomain(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo, final UUID idPrograma, final String nombrePrograma, final UUID idTipoPrograma, final String nombreTipoPrograma, final Integer estudiantesActivos, final Integer capacidadMaximaPermitida) {
         this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, idPrograma, nombrePrograma, idTipoPrograma, nombreTipoPrograma, estudiantesActivos, capacidadMaximaPermitida, null);

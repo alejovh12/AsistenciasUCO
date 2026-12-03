@@ -10,8 +10,14 @@ import java.util.UUID;
 
 public interface ConsultarAsistenciaProgramaUseCase {
 
+    /** Sin filtro por caracter de la asignatura. */
+    default Pagina<GrupoProgramaProjection> consultarGrupos(UUID usuario, UUID idPeriodoAcademico, String busqueda,
+                                                            Integer pagina, Integer tamano) {
+        return consultarGrupos(usuario, idPeriodoAcademico, busqueda, null, pagina, tamano);
+    }
+
     Pagina<GrupoProgramaProjection> consultarGrupos(UUID usuario, UUID idPeriodoAcademico, String busqueda,
-                                                     Integer pagina, Integer tamano);
+                                                     String codigoCaracter, Integer pagina, Integer tamano);
 
     Pagina<SesionGrupoHorarioDomain> consultarSesionesGrupo(UUID usuario, UUID idGrupo, LocalDate desde,
                                                              LocalDate hasta, Integer pagina, Integer tamano);

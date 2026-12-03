@@ -106,6 +106,23 @@ class CanalUsuarioRealtimeTest {
     }
 
     @Test
+    void h39_el_estudiante_recibe_por_su_canal_de_usuario_la_cancelacion_los_reclamos_y_el_retiro_cuando_es_destinatario() {
+        final List<String> llegaron = recibidos(gateway.subscribeUsuario(USUARIO, false),
+                RealtimeEvent.paraDestinatarios("SESION_CANCELADA", Map.of("grupo", "g1"), Set.of(USUARIO, OTRO)),
+                RealtimeEvent.paraDestinatarios("SESION_CANCELADA", Map.of("grupo", "g2"), Set.of(OTRO)),
+                RealtimeEvent.of("SESION_CANCELADA", Map.of("grupo", "g3")),
+                RealtimeEvent.paraDestinatarios("RECLAMO_ASISTENCIA_RESUELTO", Map.of("grupo", "g4"), Set.of(USUARIO)),
+                RealtimeEvent.paraDestinatarios("RECLAMO_ASISTENCIA_RADICADO", Map.of("grupo", "g5"), Set.of(USUARIO)),
+                RealtimeEvent.paraDestinatarios("RECLAMO_ASISTENCIA_RETIRADO", Map.of("grupo", "g6"), Set.of(USUARIO)),
+                RealtimeEvent.paraDestinatarios("ESTUDIANTE_RETIRADO", Map.of("grupo", "g7"), Set.of(USUARIO)),
+                RealtimeEvent.paraDestinatarios("ESTUDIANTE_RETIRADO", Map.of("grupo", "g8"), Set.of(OTRO)));
+
+        assertEquals(List.of("SESION_CANCELADA:g1", "RECLAMO_ASISTENCIA_RESUELTO:g4", "RECLAMO_ASISTENCIA_RADICADO:g5",
+                "RECLAMO_ASISTENCIA_RETIRADO:g6", "ESTUDIANTE_RETIRADO:g7"), llegaron);
+        verify(resolver, never()).execute(any());
+    }
+
+    @Test
     void un_tipo_sin_audiencia_destinatario_no_se_entrega_aunque_nombre_al_usuario() {
         final List<String> llegaron = recibidos(gateway.subscribeUsuario(USUARIO, true),
                 RealtimeEvent.paraDestinatarios("ASISTENCIA_QR_REGISTRADA", Map.of("grupo", GRUPO_PROPIO.toString()), Set.of(USUARIO)));

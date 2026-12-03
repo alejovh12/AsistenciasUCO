@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase;
 
+import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.domain.VerificacionCorreoResultado;
+
 /**
  * IDENT-001: verifica el correo de un usuario con el token de un solo uso recibido por correo. IDENT-002: si la cuenta
  * fue registrada por otra persona (sin contrasena), la activacion exige la contrasena que define su titular.
@@ -7,11 +9,11 @@ package co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.u
 public interface VerificarCorreoUseCase {
 
     /**
-     * @return el mensaje institucional de exito que se muestra al usuario.
+     * @return el mensaje institucional de exito que se muestra al usuario y, H-55, el correo de acceso de la cuenta activada.
      * @throws co.edu.uco.asistenciasuco.application.exception.validation.ValidationException con el mismo mensaje para
      *         cualquier token invalido.
      */
-    String execute(String token, String contrasena);
+    VerificacionCorreoResultado execute(String token, String contrasena);
 
     /**
      * H-27: indica si el enlace sigue siendo utilizable, sin consumir el token ni tocar el proveedor de identidad. Un token

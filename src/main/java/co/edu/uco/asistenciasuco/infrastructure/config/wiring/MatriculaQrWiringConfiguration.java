@@ -191,10 +191,11 @@ public class MatriculaQrWiringConfiguration {
             final MatriculaQrAccesoPolicy acceso,
             final MatriculaQrRepositoryPort repositorio,
             final RealtimePublisherPort realtimePublisherPort,
+            final NotificacionPort notificacionPort,
             final MatriculaQrIntentosPolicy intentos
     ) {
         return MatriculaQrConBloqueo.matricular(
-                new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtimePublisherPort), intentos);
+                new MatricularEstudianteAutenticadoUseCaseImpl(acceso, repositorio, realtimePublisherPort, notificacionPort), intentos);
     }
 
     @Bean
