@@ -6,10 +6,12 @@ import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.CommonErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * H-29 (E2E 2026-11-30): los conflictos 409 de negocio (periodo con grupos, nombre o codigo repetido, semestre con asignaturas,
@@ -30,6 +32,27 @@ class DbExceptionTranslatorConflictoNegocioTest {
 
         assertEquals(MENSAJE_BD, exception.getMessage());
         assertEquals("CONFLICT", exception.getCode());
+    }
+
+    /**
+     * Los tres conflictos que el E2E 2026-12-02 aun no habia probado, con la operacion real del adaptador y el texto literal de la
+     * semilla de mensajes de la BD (con sus tildes): el usuario recibe el mensaje de negocio, no el generico del 409.
+     */
+    @ParameterizedTest(name = "{0} {1}")
+    @CsvSource(delimiter = '|', value = {
+            "eliminarPeriodoAcademico|PER_004|El período académico tiene grupos o sesiones asociados y no se puede eliminar.",
+            "crearAsignatura|ASI_002|Ya existe una asignatura con ese código. Usa \"Asociar asignatura existente\" para agregarla a este plan.",
+            "actualizarAsignatura|ASI_002|Ya existe una asignatura con ese código. Usa \"Asociar asignatura existente\" para agregarla a este plan.",
+            "quitarSemestrePlanEstudio|PLA_006|El semestre tiene asignaturas asociadas. Reubíquelas o elimínelas primero."
+    })
+    void H29_los_conflictos_de_periodo_asignatura_y_semestre_dicen_su_motivo(
+            final String operacion, final String dbCode, final String mensajeDeLaBd) {
+        final ConflictException exception = assertThrows(ConflictException.class, () -> DbExceptionTranslator.throwIfFailed(
+                false, mensajeDeLaBd, "DBCODE=" + dbCode + "|Regla de negocio. Correlacion: 7f1c", "corr", operacion));
+
+        assertEquals(mensajeDeLaBd, exception.getMessage());
+        assertEquals("CONFLICT", exception.getCode());
+        assertTrue(!exception.getMessage().equals(CommonErrorCode.CONFLICT.defaultMessage()));
     }
 
     @Test
