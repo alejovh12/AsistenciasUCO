@@ -1,6 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase;
 
-import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.dto.VerificacionCorreoResultadoDTO;
+import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.domain.VerificacionCorreoResultado;
 
 /**
  * IDENT-001: verifica el correo de un usuario con el token de un solo uso recibido por correo. IDENT-002: si la cuenta
@@ -13,7 +13,7 @@ public interface VerificarCorreoUseCase {
      * @throws co.edu.uco.asistenciasuco.application.exception.validation.ValidationException con el mismo mensaje para
      *         cualquier token invalido.
      */
-    VerificacionCorreoResultadoDTO execute(String token, String contrasena);
+    VerificacionCorreoResultado execute(String token, String contrasena);
 
     /**
      * H-27: indica si el enlace sigue siendo utilizable, sin consumir el token ni tocar el proveedor de identidad. Un token

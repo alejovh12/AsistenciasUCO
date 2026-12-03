@@ -166,11 +166,13 @@ class InteractoresConsultaDelegacionTest {
     @Test
     void verificar_correo_delega_token_y_contrasena_y_devuelve_el_mensaje() {
         final var useCase = mock(VerificarCorreoUseCase.class);
-        final var esperado = new co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.dto
-                .VerificacionCorreoResultadoDTO("Correo verificado.", "ana@uco.edu.co");
-        when(useCase.execute("token", "Clave123!")).thenReturn(esperado);
+        when(useCase.execute("token", "Clave123!")).thenReturn(new co.edu.uco.asistenciasuco.application.features.usuario
+                .verificarcorreo.usecase.domain.VerificacionCorreoResultado("Correo verificado.", "ana@uco.edu.co"));
 
-        assertEquals(esperado, new VerificarCorreoInteractor(useCase).execute("token", "Clave123!"));
+        final var resultado = new VerificarCorreoInteractor(useCase).execute("token", "Clave123!");
+
+        assertEquals("Correo verificado.", resultado.mensaje());
+        assertEquals("ana@uco.edu.co", resultado.correoAcceso());
     }
 
     @Test

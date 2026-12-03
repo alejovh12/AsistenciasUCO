@@ -3,7 +3,7 @@ package co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.u
 import co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicationException;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.application.features.usuario.domain.rules.PasswordRegistroRule;
-import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.dto.VerificacionCorreoResultadoDTO;
+import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.domain.VerificacionCorreoResultado;
 import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.usecase.VerificarCorreoUseCase;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
@@ -53,7 +53,7 @@ public final class VerificarCorreoUseCaseImpl implements VerificarCorreoUseCase 
     }
 
     @Override
-    public VerificacionCorreoResultadoDTO execute(final String token, final String contrasena) {
+    public VerificacionCorreoResultado execute(final String token, final String contrasena) {
         if (!TokenHashHelper.esFormatoValido(token)) {
             throw tokenInvalido();
         }
@@ -68,7 +68,7 @@ public final class VerificarCorreoUseCaseImpl implements VerificarCorreoUseCase 
         }
         habilitarCuenta(cuenta);
         repositorio.confirmar(token);
-        return new VerificacionCorreoResultadoDTO(mensajes.getUserMessage(CODIGO_EXITO), usuario.correo());
+        return new VerificacionCorreoResultado(mensajes.getUserMessage(CODIGO_EXITO), usuario.correo());
     }
 
     @Override
