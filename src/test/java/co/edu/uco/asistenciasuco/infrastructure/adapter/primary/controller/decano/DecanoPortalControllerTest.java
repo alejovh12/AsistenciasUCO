@@ -140,6 +140,26 @@ class DecanoPortalControllerTest {
     }
 
     @Test
+    void h63_crearCoordinador_con_idPrograma_null_explicito_y_programaNuevo_crea_el_programa() throws Exception {
+        final UUID idCoordinador = UUID.randomUUID();
+        final UUID idPrograma = UUID.randomUUID();
+        when(crearCoordinador.execute(any())).thenReturn(new CrearCoordinadorResultadoDTO(idCoordinador, idPrograma, "Ingenieria Civil"));
+        final String body = "{\"numeroIdentificacion\":\"123456789\",\"primerNombre\":\"Ana\",\"primerApellido\":\"Perez\","
+                + "\"correo\":\"ana@uco.edu.co\",\"idPrograma\":null,\"programaNuevo\":{\"nombre\":\"Ingenieria Civil\","
+                + "\"idTipoPrograma\":\"" + UUID.randomUUID() + "\"}}";
+
+        mvc.perform(post("/api/v1/decano/coordinadores").contentType("application/json").content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos.idPrograma").value(idPrograma.toString()))
+                .andExpect(jsonPath("$.datos.nombrePrograma").value("Ingenieria Civil"));
+
+        final ArgumentCaptor<CrearCoordinadorDTO> captor = ArgumentCaptor.forClass(CrearCoordinadorDTO.class);
+        verify(crearCoordinador).execute(captor.capture());
+        assertNull(captor.getValue().idPrograma());
+        assertEquals("Ingenieria Civil", captor.getValue().programaNuevo().nombre());
+    }
+
+    @Test
     void dec065_crearCoordinador_con_programa_nuevo_mapea_el_bloque_y_devuelve_el_programa_creado() throws Exception {
         final UUID tipoPrograma = UUID.randomUUID();
         final UUID modalidad = UUID.randomUUID();
