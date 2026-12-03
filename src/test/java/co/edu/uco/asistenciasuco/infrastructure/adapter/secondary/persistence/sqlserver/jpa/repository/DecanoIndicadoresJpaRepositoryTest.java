@@ -87,6 +87,7 @@ class DecanoIndicadoresJpaRepositoryTest {
         when(fila.umbralPerdida()).thenReturn(new BigDecimal("20.00"));
         when(fila.totalCoordinadores()).thenReturn(4);
         when(fila.totalDocentes()).thenReturn(37);
+        when(fila.estudiantesCanceladosInasistencia()).thenReturn(2);
         when(query.getResultList()).thenReturn(List.of(fila));
 
         final KpisDecanoProjection k = repository.consultarKpis(ACTOR, PERIODO);
@@ -108,6 +109,8 @@ class DecanoIndicadoresJpaRepositoryTest {
         // CIERRE-W3I: totales de la facultad calculados por la base (coordinadores activos y docentes sin repetir)
         assertEquals(4, k.totalCoordinadores());
         assertEquals(37, k.totalDocentes());
+        // E2E H-17: cancelados por inasistencia aparte de los perdidos por faltas
+        assertEquals(2, k.estudiantesCanceladosInasistencia());
     }
 
     @Test
@@ -125,6 +128,7 @@ class DecanoIndicadoresJpaRepositoryTest {
         assertNull(k.tasaAforo());
         assertEquals(0, k.totalEstudiantes());
         assertEquals(0, k.gruposActivos());
+        assertEquals(0, k.estudiantesCanceladosInasistencia());
         verify(query).setParameter("idPeriodoAcademico", null);
     }
 
@@ -150,6 +154,7 @@ class DecanoIndicadoresJpaRepositoryTest {
         when(p1.porcentajeAusentismo()).thenReturn(new BigDecimal("15.15"));
         when(p1.horasDictadas()).thenReturn(new BigDecimal("120.00"));
         when(p1.horasFalta()).thenReturn(new BigDecimal("18.00"));
+        when(p1.estudiantesCanceladosInasistencia()).thenReturn(3);
         final SpComparativaProgramaEntity p4 = mock(SpComparativaProgramaEntity.class);
         when(p4.idPrograma()).thenReturn(UUID.randomUUID());
         when(p4.nombrePrograma()).thenReturn("Programa 4");
@@ -165,6 +170,8 @@ class DecanoIndicadoresJpaRepositoryTest {
         assertEquals(new BigDecimal("120.00"), r.get(0).horasDictadas());
         assertEquals(new BigDecimal("18.00"), r.get(0).horasFalta());
         assertEquals(33, r.get(0).sesionesEjecutadas());
+        assertEquals(3, r.get(0).estudiantesCanceladosInasistencia());
+        assertEquals(0, r.get(1).estudiantesCanceladosInasistencia());
         assertTrue(r.get(0).estaActivoPrograma());
         assertNull(r.get(1).tasaRetencion());
         assertNull(r.get(1).porcentajeAusentismo());
