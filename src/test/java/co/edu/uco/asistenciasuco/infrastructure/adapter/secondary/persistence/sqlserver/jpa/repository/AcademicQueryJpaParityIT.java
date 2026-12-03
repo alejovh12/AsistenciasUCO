@@ -169,10 +169,9 @@ class AcademicQueryJpaParityIT {
     void materias_y_asignaturas_de_docente_conservan_distinct_y_orden() {
         final UUID idEstudiante = uuidDe("SELECT TOP 1 idEstudiante FROM dbo.uv_estudiante_grupo ORDER BY id");
         assumeTrue(idEstudiante != null, "No hay estudiantes en grupo vivos.");
-        // CULM-001 A.2-11: el SP recibe el usuario del estudiante y solo cuenta la matricula inscrita (A).
-        final List<UUID> inscritos = gruposInscritos(idEstudiante);
+        // E2E H-18: el oraculo ya aplica la regla del SP (inscrita, mas cancelada y retirada del periodo vigente), sin filtro previo.
         final List<MateriaEstudianteProjection> materiasBefore = new MateriaEstudianteJdbcBaseline(named)
-                .consultarMateriasEstudiante(idEstudiante).stream().filter(m -> inscritos.contains(m.idGrupo())).toList();
+                .consultarMateriasEstudiante(idEstudiante);
         co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext.set(UUID.randomUUID());
         assertEquals(materiasBefore, new MateriaEstudianteJpaRepository(entityManager)
                 .consultarMateriasEstudiante(usuarioDe(idEstudiante)));

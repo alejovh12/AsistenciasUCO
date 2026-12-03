@@ -66,6 +66,21 @@ class EstudiantePortalControllerTest {
         verify(materias).execute(ACTOR);
     }
 
+    /** E2E H-18: el JSON de materias trae el estado de la matricula con los nombres que espera el frontend. */
+    @Test
+    void H18_consultarMaterias_serializa_el_estado_de_la_matricula() throws Exception {
+        when(materias.execute(ACTOR)).thenReturn(List.of(new MateriaEstudianteDTO(
+                UUID.randomUUID(), "Fisica", UUID.randomUUID(), "G2",
+                co.edu.uco.asistenciasuco.application.features.asistencia.common.dto.IndicadoresAsistenciaDTO.sinSesiones(null, null),
+                4, null, null, "CI", "Cancelada por inasistencia", false)));
+
+        mvc.perform(get("/api/v1/estudiante/materias"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos[0].codigoEstadoMatricula").value("CI"))
+                .andExpect(jsonPath("$.datos[0].nombreEstadoMatricula").value("Cancelada por inasistencia"))
+                .andExpect(jsonPath("$.datos[0].esMatriculaActiva").value(false));
+    }
+
     @Test
     void consultarHorarios_usa_actor_autenticado() throws Exception {
         when(horarios.execute(ACTOR)).thenReturn(List.of(new HorarioEstudianteDTO(

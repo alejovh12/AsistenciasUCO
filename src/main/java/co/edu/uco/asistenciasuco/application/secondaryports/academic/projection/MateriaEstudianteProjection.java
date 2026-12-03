@@ -7,8 +7,17 @@ public record MateriaEstudianteProjection(
         String nombreAsignatura,
         UUID idGrupo,
         String nombreGrupo,
-        Integer creditos
+        Integer creditos,
+        String codigoEstadoMatricula,
+        String nombreEstadoMatricula,
+        boolean esMatriculaActiva
 ) {
+
+    /** Forma previa a E2E H-18: sin estado de matricula (la consulta solo traia matriculas activas). */
+    public MateriaEstudianteProjection(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo, final Integer creditos) {
+        this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, creditos, null, null, true);
+    }
+
 
     /** Sin creditos (consultas que no los traen). */
     public MateriaEstudianteProjection(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo) {

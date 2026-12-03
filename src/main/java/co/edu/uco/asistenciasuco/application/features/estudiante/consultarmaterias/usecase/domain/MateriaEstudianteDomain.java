@@ -12,7 +12,15 @@ import java.util.UUID;
  */
 public record MateriaEstudianteDomain(UUID idAsignatura, String nombreAsignatura, UUID idGrupo, String nombreGrupo,
                                       IndicadoresAsistenciaDTO indicadores, Integer creditos,
-                                      BigDecimal horasProgramadas, Integer sesionesProgramadas) {
+                                      BigDecimal horasProgramadas, Integer sesionesProgramadas,
+                                      String codigoEstadoMatricula, String nombreEstadoMatricula, boolean esMatriculaActiva) {
+
+    /** Forma previa a E2E H-18: sin estado de matricula (activa por defecto). */
+    public MateriaEstudianteDomain(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo,
+                                   final String nombreGrupo, final IndicadoresAsistenciaDTO indicadores, final Integer creditos,
+                                   final BigDecimal horasProgramadas, final Integer sesionesProgramadas) {
+        this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, indicadores, creditos, horasProgramadas, sesionesProgramadas, null, null, true);
+    }
 
     /** Sin carga horaria programada (consultas que no la traen). */
     public MateriaEstudianteDomain(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo,

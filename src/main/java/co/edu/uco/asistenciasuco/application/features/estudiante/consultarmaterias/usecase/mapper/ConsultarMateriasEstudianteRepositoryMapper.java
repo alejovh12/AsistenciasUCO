@@ -12,6 +12,7 @@ public final class ConsultarMateriasEstudianteRepositoryMapper {
         return new MateriaEstudianteDomain(projection.idAsignatura(), projection.nombreAsignatura(),
                 projection.idGrupo(), projection.nombreGrupo(),
                 co.edu.uco.asistenciasuco.application.features.asistencia.common.dto.IndicadoresAsistenciaDTO.sinSesiones(null, null),
-                projection.creditos());
+                projection.creditos(), null, null, projection.codigoEstadoMatricula(), projection.nombreEstadoMatricula(),
+                projection.esMatriculaActiva());
     }
 }

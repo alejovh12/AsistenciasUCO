@@ -85,6 +85,7 @@ public final class ConsultarMateriasEstudianteUseCaseImpl implements ConsultarMa
         return new MateriaEstudianteDomain(materia.idAsignatura(), materia.nombreAsignatura(), materia.idGrupo(),
                 materia.nombreGrupo(), indicadores, materia.creditos(),
                 carga == null ? null : carga.horasProgramadas(),
-                carga == null ? null : carga.sesionesProgramadas());
+                carga == null ? null : carga.sesionesProgramadas(),
+                materia.codigoEstadoMatricula(), materia.nombreEstadoMatricula(), materia.esMatriculaActiva());
     }
 }
