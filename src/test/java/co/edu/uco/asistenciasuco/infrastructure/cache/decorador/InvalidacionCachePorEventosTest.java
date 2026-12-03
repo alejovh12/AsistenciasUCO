@@ -144,6 +144,17 @@ class InvalidacionCachePorEventosTest {
     }
 
     @Test
+    void h39_un_retiro_de_matricula_recarga_el_portal_del_estudiante_destinatario_aunque_el_payload_no_traiga_grupo() {
+        consultarTodo();
+        invalidacion.accept(RealtimeEvent.paraDestinatarios("ESTUDIANTE_RETIRADO", Map.of(), Set.of(ESTUDIANTE)));
+        consultarTodo();
+
+        assertEquals(2, cargasMaterias.get());
+        assertEquals(2, cargasResumen.get());
+        assertEquals(1, cargasDocente.get());
+    }
+
+    @Test
     void matricularse_por_qr_recarga_el_portal_del_estudiante() {
         consultarTodo();
         final MatricularEstudianteAutenticadoInputPort matricula = envolver(

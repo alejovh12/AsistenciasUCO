@@ -3,6 +3,7 @@ package co.edu.uco.asistenciasuco.application.features.asistencia.resolversolici
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.EvaluadorAlertasInasistencia;
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
+import co.edu.uco.asistenciasuco.application.features.asistencia.common.ReclamoEventoSupport;
 import co.edu.uco.asistenciasuco.application.features.asistencia.resolversolicitudrevisionasistencia.usecase.ResolverSolicitudRevisionAsistenciaUseCase;
 import co.edu.uco.asistenciasuco.application.features.asistencia.resolversolicitudrevisionasistencia.usecase.domain.ResolverSolicitudRevisionAsistenciaDomain;
 import co.edu.uco.asistenciasuco.application.features.asistencia.resolversolicitudrevisionasistencia.usecase.mapper.ResolverSolicitudRevisionAsistenciaRepositoryMapper;
@@ -10,6 +11,7 @@ import co.edu.uco.asistenciasuco.application.secondaryports.academic.Destinatari
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.DestinatarioReclamoProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.AsistenciaRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
 import co.edu.uco.asistenciasuco.crosscutting.exception.CrosscuttingException;
@@ -24,6 +26,8 @@ import java.util.Objects;
 
 public final class ResolverSolicitudRevisionAsistenciaUseCaseImpl implements ResolverSolicitudRevisionAsistenciaUseCase {
 
+    /** H-39: payload {@code {grupo, reclamo, decision}}; audiencia DESTINATARIO (estudiante y docente titular). */
+    public static final String EVENTO_RECLAMO_RESUELTO = "RECLAMO_ASISTENCIA_RESUELTO";
     private static final Logger LOGGER = LoggerFactory.getLogger(ResolverSolicitudRevisionAsistenciaUseCaseImpl.class);
 
     private final AsistenciaRepositoryPort asistenciaRepositoryPort;
@@ -31,6 +35,7 @@ public final class ResolverSolicitudRevisionAsistenciaUseCaseImpl implements Res
     private final NotificacionPort notificacionPort;
     private final DestinatariosReclamoPort destinatariosPort;
     private final EvaluadorAlertasInasistencia evaluador;
+    private final RealtimePublisherPort realtime;
 
     public ResolverSolicitudRevisionAsistenciaUseCaseImpl(
             final AsistenciaRepositoryPort asistenciaRepositoryPort,
@@ -56,6 +61,19 @@ public final class ResolverSolicitudRevisionAsistenciaUseCaseImpl implements Res
             final DestinatariosReclamoPort destinatariosPort,
             final EvaluadorAlertasInasistencia evaluador
     ) {
+        this(asistenciaRepositoryPort, institutionalScopePort, notificacionPort, destinatariosPort, evaluador, evento -> {});
+    }
+
+    /** H-39: ademas del correo, publica {@code RECLAMO_ASISTENCIA_RESUELTO} al estudiante y al docente titular. */
+    public ResolverSolicitudRevisionAsistenciaUseCaseImpl(
+            final AsistenciaRepositoryPort asistenciaRepositoryPort,
+            final InstitutionalScopePort institutionalScopePort,
+            final NotificacionPort notificacionPort,
+            final DestinatariosReclamoPort destinatariosPort,
+            final EvaluadorAlertasInasistencia evaluador,
+            final RealtimePublisherPort realtime
+    ) {
+        this.realtime = Objects.requireNonNull(realtime, "RealtimePublisherPort es obligatorio.");
         this.evaluador = Objects.requireNonNull(evaluador, "EvaluadorAlertasInasistencia es obligatorio.");
         this.asistenciaRepositoryPort = Objects.requireNonNull(asistenciaRepositoryPort, "AsistenciaRepositoryPort es obligatorio.");
         this.institutionalScopePort = Objects.requireNonNull(institutionalScopePort, "InstitutionalScopePort es obligatorio.");
@@ -92,6 +110,19 @@ public final class ResolverSolicitudRevisionAsistenciaUseCaseImpl implements Res
         }
     }
 
+    /** H-39: payload {@code {grupo, reclamo, decision}} sin datos personales; mejor esfuerzo. */
+    private void publicarEvento(final ResolverSolicitudRevisionAsistenciaDomain domain, final List<DestinatarioReclamoProjection> destinatarios) {
+        try {
+            final Map<String, String> extras = new LinkedHashMap<>();
+            extras.put("reclamo", domain.getSolicitud().toString());
+            extras.put("decision", domain.getAccion());
+            ReclamoEventoSupport.publicar(realtime, EVENTO_RECLAMO_RESUELTO, destinatarios, extras);
+        } catch (final RuntimeException exception) {
+            LOGGER.warn("No fue posible publicar el evento de resolucion del reclamo {}: {}",
+                    domain.getSolicitud(), exception.getClass().getSimpleName());
+        }
+    }
+
     private void avisar(final ResolverSolicitudRevisionAsistenciaDomain domain) {
         if (destinatariosPort == null) {
             return;
@@ -102,6 +133,7 @@ public final class ResolverSolicitudRevisionAsistenciaUseCaseImpl implements Res
             if (destinatarios == null || destinatarios.isEmpty()) {
                 return;
             }
+            publicarEvento(domain, destinatarios);
             final DestinatarioReclamoProjection contexto = destinatarios.getFirst();
             final String grupo = contexto.nombreGrupo() != null && !contexto.nombreGrupo().isBlank()
                     ? contexto.nombreGrupo() : "el grupo";

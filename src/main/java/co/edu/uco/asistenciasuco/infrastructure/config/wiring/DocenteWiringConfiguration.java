@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.config.wiring;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
 import co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.primaryports.ConsultarAsignaturasDocenteInputPort;
 import co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.primaryports.interactor.ConsultarAsignaturasDocenteInteractor;
 import co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.usecase.ConsultarAsignaturasDocenteUseCase;
@@ -116,8 +117,9 @@ public class DocenteWiringConfiguration {
     }
 
     @Bean
-    RetirarEstudianteGrupoUseCase retirarEstudianteGrupoUseCase(final InstitutionalScopePort scopePort, final RetiroEstudianteGrupoPort retiroPort, final NotificacionPort notificacionPort) {
-        return new RetirarEstudianteGrupoUseCaseImpl(scopePort, retiroPort, notificacionPort);
+    RetirarEstudianteGrupoUseCase retirarEstudianteGrupoUseCase(final InstitutionalScopePort scopePort, final RetiroEstudianteGrupoPort retiroPort, final NotificacionPort notificacionPort,
+                                                         final RealtimePublisherPort realtimePublisherPort) {
+        return new RetirarEstudianteGrupoUseCaseImpl(scopePort, retiroPort, notificacionPort, realtimePublisherPort);
     }
 
     @Bean

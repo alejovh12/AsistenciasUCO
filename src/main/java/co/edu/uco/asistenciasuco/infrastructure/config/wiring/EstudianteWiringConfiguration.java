@@ -1,5 +1,8 @@
 package co.edu.uco.asistenciasuco.infrastructure.config.wiring;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.DestinatariosReclamoPort;
+import org.springframework.beans.factory.ObjectProvider;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.AsistenciaRepositoryPort;
 import co.edu.uco.asistenciasuco.application.features.estudiante.retirarreclamo.usecase.impl.RetirarReclamoUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.estudiante.retirarreclamo.usecase.RetirarReclamoUseCase;
@@ -149,8 +152,14 @@ public class EstudianteWiringConfiguration {
 
     /** CULM-001 A.2-7: retiro del reclamo propio pendiente. */
     @Bean
-    RetirarReclamoUseCase retirarReclamoUseCase(final InstitutionalScopePort scopePort, final AsistenciaRepositoryPort asistenciaRepositoryPort) {
-        return new RetirarReclamoUseCaseImpl(scopePort, asistenciaRepositoryPort);
+    RetirarReclamoUseCase retirarReclamoUseCase(final InstitutionalScopePort scopePort, final AsistenciaRepositoryPort asistenciaRepositoryPort,
+                                                final ObjectProvider<DestinatariosReclamoPort> destinatariosPortProvider,
+                                                final RealtimePublisherPort realtimePublisherPort) {
+        final DestinatariosReclamoPort destinatariosPort = destinatariosPortProvider.getIfAvailable();
+        // H-39: sin el puerto de destinatarios no hay a quien dirigir el evento y el caso de uso conserva el comportamiento anterior.
+        return destinatariosPort == null
+                ? new RetirarReclamoUseCaseImpl(scopePort, asistenciaRepositoryPort)
+                : new RetirarReclamoUseCaseImpl(scopePort, asistenciaRepositoryPort, destinatariosPort, realtimePublisherPort);
     }
 
     @Bean
