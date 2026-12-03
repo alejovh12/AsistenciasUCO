@@ -59,7 +59,7 @@ class Culm001WiringConfigurationsTest {
         final NotificacionPort notificaciones = mock(NotificacionPort.class);
         final RealtimePublisherPort realtime = mock(RealtimePublisherPort.class);
 
-        final EvaluadorAlertasInasistencia evaluador = config.evaluadorAlertasInasistencia(repositorio, notificaciones, realtime);
+        final EvaluadorAlertasInasistencia evaluador = config.evaluadorAlertasInasistencia(repositorio, mock(RevisionCancelacionRepositoryPort.class), notificaciones, realtime);
         final AvisoRevisionCancelacionService avisos = config.avisoRevisionCancelacionService(mock(RevisionCancelacionRepositoryPort.class), notificaciones, realtime);
         final ConsultarAlertasEstudianteInputPort consulta = config.consultarAlertasEstudianteInputPort(repositorio, mock(MessageCatalogPort.class));
         final EvaluarAlertasInasistenciaAutomaticoInputPort automatico = config.evaluarAlertasInasistenciaAutomaticoInputPort(repositorio, evaluador, avisos);
@@ -73,7 +73,7 @@ class Culm001WiringConfigurationsTest {
         assertNotNull(scheduler);
         assertInstanceOf(ResolverAudienciaRealtimeUseCaseImpl.class, audiencias);
         assertThrows(IllegalArgumentException.class, () -> config.evaluacionAlertasInasistenciaScheduler(automatico, Duration.ZERO));
-        assertThrows(NullPointerException.class, () -> config.evaluadorAlertasInasistencia(null, notificaciones, realtime));
+        assertThrows(NullPointerException.class, () -> config.evaluadorAlertasInasistencia(null, mock(RevisionCancelacionRepositoryPort.class), notificaciones, realtime));
     }
 
     @Test
