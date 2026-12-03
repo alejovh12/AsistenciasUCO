@@ -24,7 +24,7 @@ class ParametrosAdminWiringConfigurationTest {
 
         assertTrue(capacidad.admiteEdicion());
         assertFalse(config.parametroEdicionCapacidadPort("azure_appconfig").admiteEdicion());
-        assertInstanceOf(ConsultarParametrosUseCaseImpl.class, config.consultarParametrosInputPort(repositorio));
+        assertInstanceOf(ConsultarParametrosUseCaseImpl.class, config.consultarParametrosInputPort(repositorio, capacidad));
         assertInstanceOf(ActualizarParametroUseCaseImpl.class,
                 config.actualizarParametroInputPort(repositorio, capacidad, mock(CatalogInvalidationPort.class),
                         mock(RealtimePublisherPort.class)));
