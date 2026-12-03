@@ -32,11 +32,18 @@ public final class ConsultarAlertasEstudianteUseCaseImpl implements ConsultarAle
         return new PaginaAlertas(pagina.filas().stream().map(fila -> fila.conMensaje(mensaje(fila))).toList(), pagina.total());
     }
 
-    /** {@code mensaje} sale del catalogo (ALR_010/ALR_011); si el catalogo no responde se usa el texto de respaldo del mismo contrato. */
+    /**
+     * {@code mensaje} sale del catalogo (ALR_010/ALR_011); si el catalogo no responde se usa el texto de respaldo del mismo contrato.
+     * H-16: la cifra es el porcentaje vigente (el mismo de la columna y de la planilla, sobre las horas programadas del periodo) y no la
+     * fotografia del cruce, que puede haberse tomado con otra base de horas. Con la matricula ya en perdida (porcentaje vigente >= umbral
+     * de perdida) el texto es el de perdida: la base entrega para esa alerta el codigo de mensaje del tipo que crea la revision.
+     */
     String mensaje(final AlertaFila f) {
-        final boolean perdida = "PERDIDA".equals(f.codigoTipo());
-        final var umbralLimite = perdida ? f.umbral() : f.umbralPerdida();
-        final String porcentaje = f.porcentajeCruce() == null ? "" : f.porcentajeCruce().toPlainString();
+        final boolean enPerdida = f.porcentajeActual() != null && f.umbralPerdida() != null && f.porcentajeActual().compareTo(f.umbralPerdida()) >= 0;
+        final boolean perdida = enPerdida || "PERDIDA".equals(f.codigoTipo());
+        final var umbralLimite = enPerdida ? f.umbralPerdida() : perdida ? f.umbral() : f.umbralPerdida();
+        final var cifra = enPerdida || (!perdida && f.porcentajeActual() != null) ? f.porcentajeActual() : f.porcentajeCruce();
+        final String porcentaje = cifra == null ? "" : cifra.toPlainString();
         final String limite = umbralLimite == null ? "" : umbralLimite.toPlainString();
         try {
             return mensajes.getUserMessage(f.codigoMensajeUsuario(), porcentaje, f.nombreAsignatura(), limite);
