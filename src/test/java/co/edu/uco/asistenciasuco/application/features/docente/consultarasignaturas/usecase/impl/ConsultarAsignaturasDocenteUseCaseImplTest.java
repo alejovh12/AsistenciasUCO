@@ -87,4 +87,28 @@ class ConsultarAsignaturasDocenteUseCaseImplTest {
         assertNull(result.get(1).idTipoPrograma());
         assertNull(result.get(1).estudiantesActivos());
     }
+
+    @Test
+    void E2E_H32_el_periodo_del_grupo_llega_al_dominio_y_al_dto() {
+        final UUID actor = UUID.randomUUID();
+        final UUID docente = UUID.randomUUID();
+        final UUID periodo = UUID.randomUUID();
+        when(scopePort.findDocenteIdByUsuario(actor)).thenReturn(Optional.of(docente));
+        when(queryPort.consultarAsignaturasDocente(docente)).thenReturn(List.of(
+                new AsignaturaDocenteProjection(UUID.randomUUID(), "Programacion I", UUID.randomUUID(), "Grupo 01",
+                        UUID.randomUUID(), "Sistemas", null, null, 7, 30, "Adriana Vargas", periodo, "2026-2"),
+                new AsignaturaDocenteProjection(UUID.randomUUID(), "Programacion I", UUID.randomUUID(), "Grupo 01",
+                        UUID.randomUUID(), "Sistemas", null, null, 7, 30, "Adriana Vargas")));
+
+        final List<AsignaturaDocenteDomain> result = useCase.execute(actor);
+        final var dto = co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.primaryports.mapper
+                .ConsultarAsignaturasDocenteMapper.toDTO(result.getFirst());
+
+        assertEquals(periodo, result.getFirst().idPeriodoAcademico());
+        assertEquals("2026-2", result.getFirst().nombrePeriodoAcademico());
+        assertEquals(periodo, dto.idPeriodoAcademico());
+        assertEquals("2026-2", dto.nombrePeriodoAcademico());
+        assertNull(result.get(1).idPeriodoAcademico());
+        assertNull(result.get(1).nombrePeriodoAcademico());
+    }
 }

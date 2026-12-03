@@ -68,18 +68,62 @@ class ConsultarAsistenciaProgramaUseCaseImplTest {
     @Test
     void T_064_01_grupos_aplica_valores_por_defecto_y_normaliza_busqueda() {
         final Pagina<GrupoProgramaProjection> pagina = new Pagina<>(List.of(grupo()), 1);
-        when(queryPort.consultarGrupos(COORDINADOR, PERIODO, "sis", 1, 10)).thenReturn(pagina);
+        when(queryPort.consultarGrupos(COORDINADOR, PERIODO, "sis", null, 1, 10)).thenReturn(pagina);
 
         assertEquals(pagina, useCase.consultarGrupos(COORDINADOR, PERIODO, "  sis ", null, null));
     }
 
     @Test
     void T_064_02_grupos_busqueda_en_blanco_se_envia_nula() {
-        when(queryPort.consultarGrupos(COORDINADOR, null, null, 2, 5)).thenReturn(new Pagina<>(List.of(), 0));
+        when(queryPort.consultarGrupos(COORDINADOR, null, null, null, 2, 5)).thenReturn(new Pagina<>(List.of(), 0));
 
         useCase.consultarGrupos(COORDINADOR, null, "   ", 2, 5);
 
-        verify(queryPort).consultarGrupos(COORDINADOR, null, null, 2, 5);
+        verify(queryPort).consultarGrupos(COORDINADOR, null, null, null, 2, 5);
+    }
+
+    @Test
+    void E2E_H33_01_el_caracter_se_recorta_y_se_envia_a_la_consulta() {
+        when(queryPort.consultarGrupos(COORDINADOR, PERIODO, "sis", "OPT", 1, 10)).thenReturn(new Pagina<>(List.of(grupo()), 1));
+
+        assertEquals(1, useCase.consultarGrupos(COORDINADOR, PERIODO, " sis ", "  OPT ", null, null).total());
+        verify(queryPort).consultarGrupos(COORDINADOR, PERIODO, "sis", "OPT", 1, 10);
+    }
+
+    @Test
+    void E2E_H33_02_un_caracter_en_blanco_o_nulo_equivale_a_sin_filtro() {
+        when(queryPort.consultarGrupos(COORDINADOR, null, null, null, 1, 10)).thenReturn(new Pagina<>(List.of(), 0));
+
+        useCase.consultarGrupos(COORDINADOR, null, null, "   ", 1, 10);
+        useCase.consultarGrupos(COORDINADOR, null, null, null, 1, 10);
+
+        verify(queryPort, org.mockito.Mockito.times(2)).consultarGrupos(COORDINADOR, null, null, null, 1, 10);
+    }
+
+    @Test
+    void E2E_H33_03_sin_caracter_la_forma_corta_delega_en_la_consulta_con_caracter_nulo() {
+        final AsistenciaProgramaQueryPort real = new AsistenciaProgramaQueryPort() {
+            @Override
+            public Pagina<GrupoProgramaProjection> consultarGrupos(final UUID idUsuarioEjecutor, final UUID idPeriodoAcademico,
+                                                                   final String busqueda, final String codigoCaracter,
+                                                                   final int pagina, final int tamano) {
+                return new Pagina<>(List.of(), codigoCaracter == null && pagina == 3 && tamano == 7 ? 1 : -1);
+            }
+
+            @Override
+            public Pagina<SesionGrupoProjection> consultarSesionesGrupo(final UUID u, final UUID g, final LocalDate d,
+                                                                        final LocalDate h, final int p, final int t) {
+                return null;
+            }
+
+            @Override
+            public Pagina<AsistenciaSesionProjection> consultarAsistenciasSesion(final UUID u, final UUID s,
+                                                                                  final Boolean a, final int p, final int t) {
+                return null;
+            }
+        };
+
+        assertEquals(1, real.consultarGrupos(COORDINADOR, null, null, 3, 7).total());
     }
 
     @Test
@@ -231,7 +275,7 @@ class ConsultarAsistenciaProgramaUseCaseImplTest {
         final ConsultarAsistenciaProgramaInteractor interactor = new ConsultarAsistenciaProgramaInteractor(useCase);
         when(procedenciaPort.consultarSesionesPorIds(any())).thenReturn(List.of(procedencia(SESION, GRUPO,
                 LocalDateTime.of(2026, 2, 3, 12, 0), LocalDateTime.of(2026, 2, 3, 14, 0), "UTC_GENERADOR")));
-        when(queryPort.consultarGrupos(COORDINADOR, null, null, 1, 10)).thenReturn(new Pagina<>(List.of(grupo()), 7));
+        when(queryPort.consultarGrupos(COORDINADOR, null, null, null, 1, 10)).thenReturn(new Pagina<>(List.of(grupo()), 7));
         when(queryPort.consultarSesionesGrupo(COORDINADOR, GRUPO, null, null, 2, 5))
                 .thenReturn(new Pagina<>(List.of(sesion()), 6));
         when(queryPort.consultarAsistenciasSesion(any(), any(), any(), anyInt(), anyInt()))

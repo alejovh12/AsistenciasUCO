@@ -31,6 +31,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sq
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.projection.ReporteAsistenciaQueryRow;
 
 import java.time.LocalTime;
+import java.util.UUID;
 
 /**
  * Conversion de filas JPA-05 a proyecciones de aplicacion (LB-008 JPA-05).
@@ -69,10 +70,19 @@ public final class AcademicViewJpaProjectionMapper {
     public static AsignaturaDocenteProjection toAsignaturaDocente(final UvDocenteEntity row, final UvProgramaEntity programa,
                                                                   final Integer estudiantesActivos,
                                                                   final Integer capacidadMaximaPermitida) {
+        return toAsignaturaDocente(row, programa, estudiantesActivos, capacidadMaximaPermitida, null, null);
+    }
+
+    /** E2E H-32: ademas el periodo academico del grupo, para que el docente distinga los grupos de periodos distintos. */
+    public static AsignaturaDocenteProjection toAsignaturaDocente(final UvDocenteEntity row, final UvProgramaEntity programa,
+                                                                  final Integer estudiantesActivos,
+                                                                  final Integer capacidadMaximaPermitida,
+                                                                  final UUID idPeriodoAcademico,
+                                                                  final String nombrePeriodoAcademico) {
         return new AsignaturaDocenteProjection(row.idAsignatura(), row.nombreAsignatura(), row.idGrupo(),
                 row.nombreGrupo(), row.idPrograma(), row.nombrePrograma(),
                 programa == null ? null : programa.idTipoPrograma(), programa == null ? null : programa.nombreTipoPrograma(),
-                estudiantesActivos, capacidadMaximaPermitida, row.nombreCompleto());
+                estudiantesActivos, capacidadMaximaPermitida, row.nombreCompleto(), idPeriodoAcademico, nombrePeriodoAcademico);
     }
 
     public static MateriaEstudianteProjection toMateriaEstudiante(final MateriaEstudianteQueryRow row) {

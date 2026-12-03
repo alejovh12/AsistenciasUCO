@@ -32,7 +32,7 @@ class GruposProgramaFranjasW2ATest {
 
     @Test
     void las_franjas_salen_como_dto_con_hora_hh_mm_y_la_pagina_conserva_sus_metadatos() {
-        when(useCase.consultarGrupos(USUARIO, null, "calc", 2, 5)).thenReturn(new Pagina<>(List.of(grupo(GRUPO, List.of(
+        when(useCase.consultarGrupos(USUARIO, null, "calc", null, 2, 5)).thenReturn(new Pagina<>(List.of(grupo(GRUPO, List.of(
                 new FranjaHorarioRepositoryProjection(GRUPO, "LU", "Lunes", LocalTime.of(8, 0), LocalTime.of(10, 30))))), 11));
 
         final var pagina = interactor.consultarGrupos(USUARIO, null, "calc", 2, 5);
@@ -52,7 +52,7 @@ class GruposProgramaFranjasW2ATest {
         final UUID programa = UUID.randomUUID();
         final var responsable = new GrupoProgramaProjection(GRUPO, 1, "G1", UUID.randomUUID(), "Calculo", UUID.randomUUID(), 30,
                 20, 10, true, LocalDate.of(2026, 1, 20), LocalDate.of(2026, 6, 5), List.of(), programa, "Sistemas", true);
-        when(useCase.consultarGrupos(USUARIO, null, null, null, null))
+        when(useCase.consultarGrupos(USUARIO, null, null, null, null, null))
                 .thenReturn(new Pagina<>(List.of(responsable, grupo(UUID.randomUUID(), List.of())), 2));
 
         final var elementos = interactor.consultarGrupos(USUARIO, null, null, null, null).elementos();
@@ -66,7 +66,7 @@ class GruposProgramaFranjasW2ATest {
 
     @Test
     void un_grupo_sin_horario_entrega_lista_vacia_y_los_valores_por_defecto_de_pagina() {
-        when(useCase.consultarGrupos(USUARIO, null, null, null, null)).thenReturn(new Pagina<>(List.of(grupo(GRUPO, null)), 1));
+        when(useCase.consultarGrupos(USUARIO, null, null, null, null, null)).thenReturn(new Pagina<>(List.of(grupo(GRUPO, null)), 1));
 
         final var pagina = interactor.consultarGrupos(USUARIO, null, null, null, null);
 

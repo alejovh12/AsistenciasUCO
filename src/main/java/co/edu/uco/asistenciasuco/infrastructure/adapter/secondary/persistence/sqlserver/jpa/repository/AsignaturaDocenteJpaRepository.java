@@ -11,6 +11,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sq
 import jakarta.persistence.EntityManager;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,7 +31,7 @@ public class AsignaturaDocenteJpaRepository implements AsignaturaDocenteQueryPor
             select distinct d
             from UvDocenteEntity d
             where d.id = :idDocente
-            order by d.nombreAsignatura, d.nombreGrupo
+            order by d.nombreAsignatura, d.nombreGrupo, d.nombrePrograma
             """;
 
     /** HU058: tipo de programa (nivel formativo) de los programas de los grupos del docente. */
@@ -40,10 +41,14 @@ public class AsignaturaDocenteJpaRepository implements AsignaturaDocenteQueryPor
             where p.id in :ids
             """;
 
-    /** APP-04: conteo real de matriculas activas, independiente del horario del docente. */
+    /**
+     * APP-04: conteo real de matriculas activas, independiente del horario del docente. E2E H-32: y el periodo academico del grupo
+     * (id y nombre), porque dos grupos con el mismo nombre de periodos distintos no se distinguen sin el.
+     */
     static final String HQL_ESTUDIANTES_ACTIVOS = """
-            select g.id, g.estudiantesActivos, g.capacidadMaximaPermitida
+            select g.id, g.estudiantesActivos, g.capacidadMaximaPermitida, g.idPeriodoAcademico, p.nombre
             from UvGrupoEntity g
+            left join UvPeriodoAcademicoEntity p on p.id = g.idPeriodoAcademico
             where g.id in :idsGrupo
             """;
 
@@ -63,11 +68,16 @@ public class AsignaturaDocenteJpaRepository implements AsignaturaDocenteQueryPor
                             .setParameter("idDocente", idDocente)
                             .getResultList();
                     final Map<UUID, UvProgramaEntity> programas = programas(filas);
-                    final Map<UUID, Integer[]> grupos = datosGrupo(filas);
+                    final Map<UUID, Object[]> grupos = datosGrupo(filas);
+                    // E2E H-32: uv_docente repite el grupo una vez por cada programa que lo tiene (grano docente-grupo-programa); el docente
+                    // ve un grupo una sola vez (el de su primer programa por nombre) y no tantas filas como programas.
+                    final Set<UUID> vistos = new HashSet<>();
                     return filas.stream()
+                            .filter(fila -> fila.idGrupo() == null || vistos.add(fila.idGrupo()))
                             .map(fila -> AcademicViewJpaProjectionMapper.toAsignaturaDocente(fila,
                                     fila.idPrograma() == null ? null : programas.get(fila.idPrograma()),
-                                    dato(grupos, fila.idGrupo(), 0), dato(grupos, fila.idGrupo(), 1)))
+                                    (Integer) dato(grupos, fila.idGrupo(), 0), (Integer) dato(grupos, fila.idGrupo(), 1),
+                                    (UUID) dato(grupos, fila.idGrupo(), 2), (String) dato(grupos, fila.idGrupo(), 3)))
                             .toList();
                 }
         );
@@ -85,22 +95,22 @@ public class AsignaturaDocenteJpaRepository implements AsignaturaDocenteQueryPor
                 .collect(Collectors.toMap(UvProgramaEntity::id, Function.identity(), (a, b) -> a));
     }
 
-    private static Integer dato(final Map<UUID, Integer[]> grupos, final UUID idGrupo, final int indice) {
-        final Integer[] datos = idGrupo == null ? null : grupos.get(idGrupo);
+    private static Object dato(final Map<UUID, Object[]> grupos, final UUID idGrupo, final int indice) {
+        final Object[] datos = idGrupo == null ? null : grupos.get(idGrupo);
         return datos == null ? null : datos[indice];
     }
 
-    /** Por grupo: {estudiantesActivos, capacidadMaximaPermitida}. */
-    private Map<UUID, Integer[]> datosGrupo(final List<UvDocenteEntity> filas) {
+    /** Por grupo: {estudiantesActivos, capacidadMaximaPermitida, idPeriodoAcademico, nombrePeriodoAcademico}. */
+    private Map<UUID, Object[]> datosGrupo(final List<UvDocenteEntity> filas) {
         final List<UUID> idsGrupo = filas.stream().map(UvDocenteEntity::idGrupo).filter(Objects::nonNull).distinct().toList();
         if (idsGrupo.isEmpty()) {
             return Map.of();
         }
-        final Map<UUID, Integer[]> datos = new HashMap<>();
+        final Map<UUID, Object[]> datos = new HashMap<>();
         for (final Object[] fila : entityManager.createQuery(HQL_ESTUDIANTES_ACTIVOS, Object[].class)
                 .setParameter("idsGrupo", idsGrupo)
                 .getResultList()) {
-            datos.put((UUID) fila[0], new Integer[] {(Integer) fila[1], (Integer) fila[2]});
+            datos.put((UUID) fila[0], new Object[] {fila[1], fila[2], fila[3], fila[4]});
         }
         return datos;
     }

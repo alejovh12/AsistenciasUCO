@@ -47,13 +47,14 @@ class CoordinadorAsistenciaProgramaControllerTest {
 
     @Test
     void T_064_01_get_grupos_usa_actor_y_filtros() throws Exception {
-        when(inputPort.consultarGrupos(ACTOR, PERIODO, "calc", 2, 5)).thenReturn(new PaginaDTO<>(List.of(
+        when(inputPort.consultarGrupos(ACTOR, PERIODO, "calc", "OPT", 2, 5)).thenReturn(new PaginaDTO<>(List.of(
                 new GrupoProgramaDTO(GRUPO, 1, "Grupo 1", UUID.randomUUID(), "Calculo", UUID.randomUUID(), 30, 20, 10,
                         true, LocalDate.of(2026, 1, 20), LocalDate.of(2026, 6, 5),
-                        List.of(new FranjaHorarioDTO("LU", "Lunes", "08:00", "10:00")))), 9, 2, 5));
+                        List.of(new FranjaHorarioDTO("LU", "Lunes", "08:00", "10:00")), null, null, false, null,
+                        PERIODO, "2026-2")), 9, 2, 5));
 
         mvc.perform(get("/api/v1/coordinador/grupos").param("idPeriodo", PERIODO.toString())
-                        .param("busqueda", "calc").param("pagina", "2").param("tamano", "5"))
+                        .param("busqueda", "calc").param("codigoCaracter", "OPT").param("pagina", "2").param("tamano", "5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.exitoso").value(true))
                 .andExpect(jsonPath("$.totalElementos").value(9))
@@ -63,13 +64,16 @@ class CoordinadorAsistenciaProgramaControllerTest {
                 .andExpect(jsonPath("$.elementos[0].nombreAsignatura").value("Calculo"))
                 .andExpect(jsonPath("$.elementos[0].cuposDisponibles").value(10))
                 .andExpect(jsonPath("$.elementos[0].franjas[0].codigoDia").value("LU"))
-                .andExpect(jsonPath("$.elementos[0].franjas[0].horaInicio").value("08:00"));
+                .andExpect(jsonPath("$.elementos[0].franjas[0].horaInicio").value("08:00"))
+                // E2E H-32: el periodo de cada grupo (id y nombre) llega al cliente
+                .andExpect(jsonPath("$.elementos[0].idPeriodoAcademico").value(PERIODO.toString()))
+                .andExpect(jsonPath("$.elementos[0].nombrePeriodoAcademico").value("2026-2"));
     }
 
     @Test
     void DEC077_get_grupos_expone_programa_responsable_y_es_responsable() throws Exception {
         final UUID programa = UUID.randomUUID();
-        when(inputPort.consultarGrupos(ACTOR, null, null, null, null)).thenReturn(new PaginaDTO<>(List.of(
+        when(inputPort.consultarGrupos(ACTOR, null, null, null, null, null)).thenReturn(new PaginaDTO<>(List.of(
                 new GrupoProgramaDTO(GRUPO, 1, "Grupo 1", UUID.randomUUID(), "Calculo", UUID.randomUUID(), 30, 20, 10,
                         true, LocalDate.of(2026, 1, 20), LocalDate.of(2026, 6, 5), List.of(),
                         programa, "Ingenieria de Sistemas", true),
@@ -86,7 +90,7 @@ class CoordinadorAsistenciaProgramaControllerTest {
 
     @Test
     void T_064_02_get_grupos_sin_parametros_delega_nulos() throws Exception {
-        when(inputPort.consultarGrupos(eq(ACTOR), isNull(), isNull(), isNull(), isNull()))
+        when(inputPort.consultarGrupos(eq(ACTOR), isNull(), isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(new PaginaDTO<>(List.of(), 0, 1, 10));
 
         mvc.perform(get("/api/v1/coordinador/grupos")).andExpect(status().isOk())
@@ -96,7 +100,7 @@ class CoordinadorAsistenciaProgramaControllerTest {
 
     @Test
     void T_064_03_sin_programa_es_403() throws Exception {
-        when(inputPort.consultarGrupos(any(), any(), any(), any(), any()))
+        when(inputPort.consultarGrupos(any(), any(), any(), any(), any(), any()))
                 .thenThrow(new ForbiddenException("No fue posible resolver el programa del coordinador autenticado."));
 
         mvc.perform(get("/api/v1/coordinador/grupos")).andExpect(status().isForbidden());

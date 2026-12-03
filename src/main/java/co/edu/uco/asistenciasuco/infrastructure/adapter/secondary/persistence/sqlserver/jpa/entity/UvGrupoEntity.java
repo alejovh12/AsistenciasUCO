@@ -25,6 +25,7 @@ public class UvGrupoEntity {
     @Column(name = "grupoEstaHablitado") private Integer grupoEstaHablitado;
     @Column(name = "fechaInicioPeriodoAcademico") private LocalDate fechaInicioPeriodoAcademico;
     @Column(name = "fechaFinPeriodoAcademico") private LocalDate fechaFinPeriodoAcademico;
+    @Column(name = "idPeriodoAcademico") private UUID idPeriodoAcademico;
     protected UvGrupoEntity() { }
 
     public UUID id() {
@@ -69,6 +70,10 @@ public class UvGrupoEntity {
 
     public LocalDate fechaInicioPeriodoAcademico() {
         return fechaInicioPeriodoAcademico;
+    }
+
+    public UUID idPeriodoAcademico() {
+        return idPeriodoAcademico;
     }
 
     public LocalDate fechaFinPeriodoAcademico() {

@@ -30,7 +30,7 @@ class GruposProgramaNombreDocenteTest {
         final var conDocente = new GrupoProgramaProjection(UUID.randomUUID(), 1, "G1", UUID.randomUUID(), "Calculo", UUID.randomUUID(), 30,
                 20, 10, true, LocalDate.of(2026, 1, 20), LocalDate.of(2026, 6, 5), List.of(), UUID.randomUUID(), "Sistemas", false,
                 "Ana Perez");
-        when(useCase.consultarGrupos(USUARIO, null, null, null, null)).thenReturn(new Pagina<>(List.of(conDocente), 1));
+        when(useCase.consultarGrupos(USUARIO, null, null, null, null, null)).thenReturn(new Pagina<>(List.of(conDocente), 1));
 
         final var grupo = interactor.consultarGrupos(USUARIO, null, null, null, null).elementos().getFirst();
 

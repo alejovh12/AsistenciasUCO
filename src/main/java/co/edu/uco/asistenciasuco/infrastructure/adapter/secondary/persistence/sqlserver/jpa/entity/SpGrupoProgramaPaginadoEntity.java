@@ -27,6 +27,9 @@ public class SpGrupoProgramaPaginadoEntity {
     @Column(name = "esResponsable") private Boolean esResponsable;
     // Revision final P3 (BD-9): nombreDocente AL FINAL = nombre completo del titular (se lee por nombre).
     @Column(name = "nombreDocente") private String nombreDocente;
+    // E2E H-32 (migracion 92): periodo del grupo, AL FINAL (se leen por nombre).
+    @Column(name = "idPeriodoAcademico") private UUID idPeriodoAcademico;
+    @Column(name = "nombrePeriodoAcademico") private String nombrePeriodoAcademico;
 
     protected SpGrupoProgramaPaginadoEntity() {
     }
@@ -97,5 +100,13 @@ public class SpGrupoProgramaPaginadoEntity {
 
     public String nombreDocente() {
         return nombreDocente;
+    }
+
+    public UUID idPeriodoAcademico() {
+        return idPeriodoAcademico;
+    }
+
+    public String nombrePeriodoAcademico() {
+        return nombrePeriodoAcademico;
     }
 }

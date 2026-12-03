@@ -41,10 +41,12 @@ public final class CoordinadorAsistenciaProgramaController {
     public ResponseEntity<ApiPageResponse<GrupoProgramaDTO>> consultarGrupos(
             @RequestParam(name = "idPeriodo", required = false) final UUID idPeriodo,
             @RequestParam(name = "busqueda", required = false) final String busqueda,
+            @RequestParam(name = "codigoCaracter", required = false) final String codigoCaracter,
             @RequestParam(name = "pagina", required = false) final Integer pagina,
             @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
-        final PaginaDTO<GrupoProgramaDTO> grupos = inputPort.consultarGrupos(usuario(), idPeriodo, busqueda, pagina, tamano);
+        final PaginaDTO<GrupoProgramaDTO> grupos =
+                inputPort.consultarGrupos(usuario(), idPeriodo, busqueda, codigoCaracter, pagina, tamano);
         return ResponseEntity.ok(ApiPageResponse.of(grupos.elementos(), grupos.pagina(), grupos.tamano(), grupos.total()));
     }
 
