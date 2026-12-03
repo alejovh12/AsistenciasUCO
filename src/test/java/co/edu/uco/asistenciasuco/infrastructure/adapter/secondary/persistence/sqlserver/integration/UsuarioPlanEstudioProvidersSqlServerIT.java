@@ -82,7 +82,7 @@ class UsuarioPlanEstudioProvidersSqlServerIT {
     @Test
     void plan_alta_actualizacion_e_idempotencia_se_reflejan_en_la_vista() {
         final UUID plan = UUID.randomUUID();
-        final int inp = 31000 + ThreadLocalRandom.current().nextInt(4000);
+        final int inp = inpValido();
         transactionTemplate.executeWithoutResult(status -> {
             planEstudioCommandPort.registrarOActualizarPlanEstudio(plan, programa, inp, coordinador);
             assertEquals(String.valueOf(inp), inpDelPlan(plan));
@@ -104,7 +104,7 @@ class UsuarioPlanEstudioProvidersSqlServerIT {
     void plan_duplicado_de_programa_e_inp_se_rechaza_como_conflicto_sin_crear_el_duplicado() {
         final UUID primero = UUID.randomUUID();
         final UUID duplicado = UUID.randomUUID();
-        final int inp = 35000 + ThreadLocalRandom.current().nextInt(4000);
+        final int inp = inpValido();
         transactionTemplate.executeWithoutResult(status -> {
             planEstudioCommandPort.registrarOActualizarPlanEstudio(primero, programa, inp, coordinador);
 
@@ -143,6 +143,11 @@ class UsuarioPlanEstudioProvidersSqlServerIT {
             assertEquals(0, planesConId(plan));
             status.setRollbackOnly();
         });
+    }
+
+    /** INP con formato YYYYP, periodo 1 y anio entre 2000 y 2019: dentro del rango del SP (E2E H-31, 1990 a anio actual + 5) y sin planes reales. */
+    private static int inpValido() {
+        return (2000 + ThreadLocalRandom.current().nextInt(20)) * 10 + 1;
     }
 
     private String inpDelPlan(final UUID plan) {
