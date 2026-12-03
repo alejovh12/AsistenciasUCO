@@ -76,6 +76,12 @@ public record Notificacion(
      */
     public static final String TIPO_REGISTRO_CUENTA_EXISTENTE = "REGISTRO_CUENTA_EXISTENTE";
 
+    /**
+     * H-52: el estudiante se matriculo en un grupo con el token o el PIN del docente (aviso de matricula confirmada con asignatura,
+     * grupo, docente y periodo). Solo sale con una matricula nueva: repetir el PIN responde MQR_004 y no envia nada.
+     */
+    public static final String TIPO_MATRICULA_CONFIRMADA_ESTUDIANTE = "MATRICULA_CONFIRMADA_ESTUDIANTE";
+
     public Notificacion {
         Objects.requireNonNull(tipo, "El tipo de notificacion es obligatorio.");
         destinatarios = destinatarios == null ? List.of() : List.copyOf(destinatarios);

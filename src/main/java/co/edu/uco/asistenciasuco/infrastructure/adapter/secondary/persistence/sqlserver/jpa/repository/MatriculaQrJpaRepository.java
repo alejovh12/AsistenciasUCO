@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -90,6 +91,15 @@ public class MatriculaQrJpaRepository implements MatriculaQrRepositoryPort {
             EXEC dbo.usp_matricular_estudiante_por_token
                  @pin = :pin, @idCorrelacion = :idCorrelacion, @idUsuarioEjecutor = :idUsuarioEjecutor,
                  @idPrograma = :idPrograma
+            """;
+    /** H-52: solo vistas uv_* (lectura). El docente es opcional: un grupo sin titular igual se confirma. */
+    static final String SQL_DATOS_CONFIRMACION = """
+            SELECT TOP 1 u.nombreCompleto, g.nombreAsignatura, g.nombre, d.nombreCompleto, pa.nombre
+            FROM dbo.uv_grupo g
+            INNER JOIN dbo.uv_periodo_academico pa ON pa.id = g.idPeriodoAcademico
+            INNER JOIN dbo.uv_usuario u ON u.id = :idUsuario
+            LEFT JOIN dbo.uv_docente_identidad d ON d.id = g.idDocente
+            WHERE g.id = :idGrupo
             """;
     private static final String SQL_REGISTRAR_BASE = """
             EXEC dbo.usp_registrar_estudiante_por_token_publico
@@ -275,6 +285,30 @@ public class MatriculaQrJpaRepository implements MatriculaQrRepositoryPort {
                 "matricularEstudiantePorToken",
                 porToken ? SQL_MATRICULAR_TOKEN : SQL_MATRICULAR_PIN,
                 parametros, correlationId, 3));
+    }
+
+    @Override
+    public Optional<DatosConfirmacionMatricula> consultarDatosConfirmacion(final UUID idGrupo, final UUID idUsuario) {
+        return JpaQueryExecutor.execute(
+                "consultarDatosConfirmacionMatricula",
+                "No fue posible consultar los datos de la matricula confirmada desde base de datos.",
+                () -> {
+                    final List<?> filas = entityManager.createNativeQuery(SQL_DATOS_CONFIRMACION)
+                            .setParameter(P_ID_GRUPO, idGrupo)
+                            .setParameter("idUsuario", idUsuario)
+                            .getResultList();
+                    if (filas.isEmpty()) {
+                        return Optional.<DatosConfirmacionMatricula>empty();
+                    }
+                    final Object[] c = (Object[]) filas.getFirst();
+                    return Optional.of(new DatosConfirmacionMatricula(
+                            texto(c[0]), texto(c[1]), texto(c[2]), texto(c[3]), texto(c[4])));
+                }
+        );
+    }
+
+    private static String texto(final Object valor) {
+        return valor == null ? "" : String.valueOf(valor).strip();
     }
 
     /** DEC-078: NULL o vacio = el estudiante no elige programa. */
