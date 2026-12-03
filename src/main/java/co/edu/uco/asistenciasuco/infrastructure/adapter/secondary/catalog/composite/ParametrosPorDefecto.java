@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * CULM-001 A.2-6 (DEC-018): unica fuente de valores por defecto en codigo de los parametros que lee el backend.
@@ -19,6 +20,9 @@ public final class ParametrosPorDefecto {
     private static final String GRUPO_MATRICULA_QR = "MATRICULA_QR";
     private static final String GRUPO_ASISTENCIA_QR = "ASISTENCIA_QR";
     private static final String CLAVE_LIMITE_IP_POR_MINUTO = "LIMITE_IP_POR_MINUTO";
+    /** H-36: tope de los parametros numericos (limites por minuto, segundos, intentos); un valor mayor es un error de captura. */
+    static final int MAXIMO_NUMERICO = 100_000;
+    private static final Set<String> BANDERAS_BINARIAS = Set.of(clave("IDENTIDAD", "PERMITIR_CORREGIR_DOCUMENTO"));
     private static final Map<String, String> VALORES;
 
     static {
@@ -70,6 +74,28 @@ public final class ParametrosPorDefecto {
     public static int entero(final String grupo, final String clave) {
         return Integer.parseInt(valor(grupo, clave)
                 .orElseThrow(() -> new IllegalArgumentException("Sin valor por defecto para " + grupo + ":" + clave)));
+    }
+
+    /**
+     * H-36: rango entero valido de un parametro numerico. Es numerico el que tiene un valor por defecto de solo digitos; los
+     * demas (texto, listas, banderas booleanas) no se validan. Todos admiten de 1 a {@value #MAXIMO_NUMERICO} salvo las
+     * banderas 0/1 de {@link #BANDERAS_BINARIAS}; el valor por defecto siempre cae dentro de su rango.
+     */
+    public static Optional<RangoEntero> rangoEntero(final String grupo, final String clave) {
+        final Optional<String> porDefecto = valor(grupo, clave);
+        if (porDefecto.isEmpty() || !porDefecto.get().matches("[0-9]+")) {
+            return Optional.empty();
+        }
+        return Optional.of(BANDERAS_BINARIAS.contains(clave(grupo.strip(), clave.strip()))
+                ? new RangoEntero(0, 1)
+                : new RangoEntero(1, MAXIMO_NUMERICO));
+    }
+
+    /** Intervalo cerrado de enteros validos de un parametro numerico. */
+    public record RangoEntero(int minimo, int maximo) {
+        public boolean contiene(final long valor) {
+            return valor >= minimo && valor <= maximo;
+        }
     }
 
     /** Copia de la tabla completa (grupo:clave -> valor) para pruebas de paridad con la semilla. */
