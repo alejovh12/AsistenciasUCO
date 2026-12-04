@@ -5,6 +5,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.con
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.localsse.LocalSseRealtimeStreamGateway;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.realtime.localsse.ReactorRealtimeAdapter;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,8 +34,10 @@ public class LocalSseRealtimeAdapterConfiguration {
     @Bean
     public RealtimeStreamGateway realtimeStreamGateway(
             final ReactorRealtimeAdapter realtimeAdapter,
-            final ResolverAudienciaRealtimeInputPort resolverAudiencia
+            final ResolverAudienciaRealtimeInputPort resolverAudiencia,
+            @Value("${app.adapters.realtime.max-conexiones-por-usuario:10}") final int maximoConexionesPorUsuario
     ) {
-        return new LocalSseRealtimeStreamGateway(realtimeAdapter, resolverAudiencia);
+        // TD-104: tope de streams SSE abiertos por usuario (429 RTM_001 al excederlo)
+        return new LocalSseRealtimeStreamGateway(realtimeAdapter, resolverAudiencia).conMaximoConexionesPorUsuario(maximoConexionesPorUsuario);
     }
 }

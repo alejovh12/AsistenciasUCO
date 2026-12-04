@@ -34,7 +34,7 @@ class RedisSseRealtimeAdapterConfigurationTest {
         final RealtimePublisherPort relevo = config.redisRealtimeRelayAdapter(redis, "canal", codec, local, registry);
         final RedisMessageListenerContainer contenedor = config.redisRealtimeListenerContainer(
                 mock(RedisConnectionFactory.class), "canal", codec, local);
-        final RealtimeStreamGateway gateway = config.realtimeStreamGateway(local, mock(ResolverAudienciaRealtimeInputPort.class), relevo);
+        final RealtimeStreamGateway gateway = config.realtimeStreamGateway(local, mock(ResolverAudienciaRealtimeInputPort.class), relevo, 10);
 
         assertInstanceOf(RedisRealtimeRelayAdapter.class, relevo);
         assertNotNull(contenedor);
