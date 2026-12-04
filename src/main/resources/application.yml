@@ -286,6 +286,8 @@ app:
       # local-sse (predeterminado: SSE en memoria de cada replica) | redis-sse (REDIS-001: mismo SSE + relevo de eventos
       # entre replicas por Redis Pub/Sub; requiere spring.data.redis.*). Guia: docs/architecture/cache-y-tiempo-real.md
       provider: ${APP_ADAPTERS_REALTIME_PROVIDER:local-sse}
+      # TD-104: streams SSE abiertos a la vez por usuario (canal del grupo + canal del usuario); el siguiente recibe 429 RTM_001
+      max-conexiones-por-usuario: ${APP_ADAPTERS_REALTIME_MAX_CONEXIONES_POR_USUARIO:10}
       redis:
         canal: ${APP_ADAPTERS_REALTIME_REDIS_CANAL:asistencias-uco:realtime:v1}
     cache:

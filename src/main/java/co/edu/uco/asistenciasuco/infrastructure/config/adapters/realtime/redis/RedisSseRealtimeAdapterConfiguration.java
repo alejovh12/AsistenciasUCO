@@ -68,8 +68,11 @@ public class RedisSseRealtimeAdapterConfiguration {
     public RealtimeStreamGateway realtimeStreamGateway(
             final ReactorRealtimeAdapter reactorRealtimeAdapter,
             final ResolverAudienciaRealtimeInputPort resolverAudiencia,
-            final RealtimePublisherPort realtimePublisherPort
+            final RealtimePublisherPort realtimePublisherPort,
+            @Value("${app.adapters.realtime.max-conexiones-por-usuario:10}") final int maximoConexionesPorUsuario
     ) {
-        return LocalSseRealtimeStreamGateway.conRelevo(reactorRealtimeAdapter, resolverAudiencia, realtimePublisherPort);
+        // TD-104: el tope es por replica (cada una cuenta sus propios streams)
+        return LocalSseRealtimeStreamGateway.conRelevo(reactorRealtimeAdapter, resolverAudiencia, realtimePublisherPort)
+                .conMaximoConexionesPorUsuario(maximoConexionesPorUsuario);
     }
 }

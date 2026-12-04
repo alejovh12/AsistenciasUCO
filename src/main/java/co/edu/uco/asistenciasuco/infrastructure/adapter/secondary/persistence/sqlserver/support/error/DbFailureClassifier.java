@@ -216,6 +216,10 @@ final class DbFailureClassifier {
             case "DEC_002" -> DecanoErrorCode.DEC_002;
             // CULM-001 D.9-a (F-ADM-024): alta repetida de un decano activo. 409 con su codigo de catalogo.
             case "DEC_020" -> DecanoErrorCode.DEC_020;
+            // TD-093: alta de una persona que ya tiene el rol (decano inactivo, coordinador activo o inactivo). 409 con su codigo.
+            case "DEC_021" -> DecanoErrorCode.DEC_021;
+            case "COO_004" -> CoordinadorErrorCode.COO_004;
+            case "COO_005" -> CoordinadorErrorCode.COO_005;
             // CULM-001 A.2-10: sesion solapada en el grupo o con otro grupo del docente. 400 como SES_004: el OpenAPI de
             // POST/PATCH/PUT /api/v1/sesiones y POST /api/v2/sesiones declara 400 y no 409 (§8.1 del contrato). Con su
             // codigo de catalogo para que el formulario muestre el texto del solape (A2-F-09, N11, F-A-S04).
@@ -352,6 +356,7 @@ final class DbFailureClassifier {
             case "PRM_009" -> ParametroErrorCode.PRM_009;
             case "PRM_010" -> ParametroErrorCode.PRM_010;
             case "PRM_012" -> ParametroErrorCode.PRM_012;
+            case "PRM_017" -> ParametroErrorCode.PRM_017;
             case "AUD_001" -> ParametroErrorCode.AUD_001;
             case "AUD_002" -> ParametroErrorCode.AUD_002;
             // ATA D7: rango invalido del calendario de sesiones (400).

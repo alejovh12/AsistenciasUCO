@@ -1,6 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.localsse;
 
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
+import co.edu.uco.asistenciasuco.application.exception.business.TooManyRequestsException;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.features.realtime.resolveraudiencia.AudienciaRealtimeGrupo;
 import co.edu.uco.asistenciasuco.application.features.realtime.resolveraudiencia.primaryports.ResolverAudienciaRealtimeInputPort;
@@ -27,6 +28,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 
 /**
@@ -40,6 +44,11 @@ import java.util.function.LongSupplier;
  * establecer la suscripcion (instantanea) y antes de construir el {@link Flux}; sin ninguna audiencia responde 403. Despues, el stream
  * se filtra EN MEMORIA: solo eventos cuyo {@code payload.grupo} coincide con el grupo solicitado y que
  * {@link RealtimeAudienciaPolicy#entrega} autoriza para las audiencias del suscriptor y los destinatarios del evento.</p>
+ *
+ * <p>TD-104: las audiencias del canal del grupo se recuerdan {@link #VIGENCIA_AMBITO}; vencida la vigencia, el siguiente evento
+ * del grupo las vuelve a resolver y, si el usuario ya no tiene ninguna (o la consulta falla), el stream se cierra: el cliente
+ * reconecta y la nueva suscripcion responde 403 si perdio el acceso. Cada usuario puede tener a lo sumo
+ * {@code maximoConexionesPorUsuario} streams abiertos entre los dos canales; el siguiente recibe 429 ({@code RTM_001}).</p>
  */
 public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGateway {
 
@@ -60,6 +69,8 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
     static final Duration VIGENCIA_AMBITO = Duration.ofSeconds(60);
     /** Maximo de grupos recordados por conexion (al superarlo se olvidan todos y se vuelven a resolver). */
     static final int MAXIMO_AMBITOS_POR_CONEXION = 256;
+    /** TD-104: streams abiertos por usuario entre el canal del grupo y el del usuario (app.adapters.realtime.max-conexiones-por-usuario). */
+    public static final int MAXIMO_CONEXIONES_POR_USUARIO_DEFECTO = 10;
 
     private record AmbitoRecordado(Set<Audiencia> audiencias, long venceNanos) {
     }
@@ -69,6 +80,8 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
     private final RealtimeAudienciaPolicy audienciaPolicy;
     private final RealtimePublisherPort publicador;
     private LongSupplier relojNanos = System::nanoTime;
+    private final Map<UUID, AtomicInteger> conexionesPorUsuario = new ConcurrentHashMap<>();
+    private int maximoConexionesPorUsuario = MAXIMO_CONEXIONES_POR_USUARIO_DEFECTO;
 
     public LocalSseRealtimeStreamGateway(
             final ReactorRealtimeAdapter realtimeAdapter,
@@ -109,30 +122,108 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
         return new LocalSseRealtimeStreamGateway(realtimeAdapter, resolverAudiencia, RealtimeAudienciaPolicy.porDefecto(), publicador);
     }
 
+    /** TD-104: fija el tope de streams abiertos por usuario (entre ambos canales). */
+    public LocalSseRealtimeStreamGateway conMaximoConexionesPorUsuario(final int maximo) {
+        if (maximo < 1) {
+            throw new IllegalArgumentException("El maximo de conexiones realtime por usuario debe ser positivo.");
+        }
+        this.maximoConexionesPorUsuario = maximo;
+        return this;
+    }
+
     @Override
     public Flux<RealtimeEventResponse> subscribe(final UUID usuarioId, final UUID grupoId) {
         Objects.requireNonNull(usuarioId, "El usuario autenticado es obligatorio para suscribirse a realtime.");
         Objects.requireNonNull(grupoId, "El grupoId es obligatorio para suscribirse a realtime.");
-        final AudienciaRealtimeGrupo audiencia = resolverAudiencia.execute(new ResolverAudienciaRealtimeInputPort.Comando(usuarioId, grupoId));
-        if (audiencia == null || !audiencia.tieneAlguna()) {
+        final Set<Audiencia> delSuscriptor = audienciasDelGrupo(resolverAudiencia.execute(new ResolverAudienciaRealtimeInputPort.Comando(usuarioId, grupoId)));
+        if (delSuscriptor.isEmpty()) {
             throw new ForbiddenException(MensajeUsuarioErrorCode.ACC_APP_017);
         }
-        final Set<Audiencia> delSuscriptor = EnumSet.noneOf(Audiencia.class);
+        final AtomicReference<AmbitoRecordado> vigente =
+                new AtomicReference<>(new AmbitoRecordado(delSuscriptor, relojNanos.getAsLong() + VIGENCIA_AMBITO.toNanos()));
+        final String grupoIdTexto = grupoId.toString();
+        return conCupo(usuarioId, realtimeAdapter.events()
+                .filter(event -> grupoIdTexto.equals(event.payload().get("grupo")))
+                .publishOn(Schedulers.boundedElastic())
+                .takeWhile(event -> !audienciasVigentes(usuarioId, grupoId, vigente).isEmpty())
+                .filter(event -> audienciaPolicy.entrega(event.type(), vigente.get().audiencias(), usuarioId, event.destinatariosUsuario()))
+                .map(RealtimeEventResponse::from));
+    }
+
+    private static Set<Audiencia> audienciasDelGrupo(final AudienciaRealtimeGrupo audiencia) {
+        final Set<Audiencia> resultado = EnumSet.noneOf(Audiencia.class);
+        if (audiencia == null) {
+            return resultado;
+        }
         if (audiencia.docenteTitular()) {
-            delSuscriptor.add(Audiencia.DOCENTE_TITULAR);
+            resultado.add(Audiencia.DOCENTE_TITULAR);
         }
         if (audiencia.estudianteGrupo()) {
-            delSuscriptor.add(Audiencia.ESTUDIANTE_GRUPO);
+            resultado.add(Audiencia.ESTUDIANTE_GRUPO);
         }
         if (audiencia.ambitoGrupo()) {
-            delSuscriptor.add(Audiencia.AMBITO_GRUPO);
+            resultado.add(Audiencia.AMBITO_GRUPO);
         }
+        return resultado;
+    }
 
-        final String grupoIdTexto = grupoId.toString();
-        return realtimeAdapter.events()
-                .filter(event -> grupoIdTexto.equals(event.payload().get("grupo")))
-                .filter(event -> audienciaPolicy.entrega(event.type(), delSuscriptor, usuarioId, event.destinatariosUsuario()))
-                .map(RealtimeEventResponse::from);
+    /** TD-104: audiencias vigentes del canal del grupo; vencida la vigencia, las vuelve a resolver (vacio si falla). */
+    private Set<Audiencia> audienciasVigentes(final UUID usuarioId, final UUID grupoId, final AtomicReference<AmbitoRecordado> vigente) {
+        final long ahora = relojNanos.getAsLong();
+        final AmbitoRecordado recordado = vigente.get();
+        if (ahora - recordado.venceNanos() < 0) {
+            return recordado.audiencias();
+        }
+        final Set<Audiencia> resueltas = resolverEnHiloPropio(usuarioId, grupoId, LocalSseRealtimeStreamGateway::audienciasDelGrupo, "canal del grupo");
+        final Set<Audiencia> audiencias = resueltas == null ? EnumSet.noneOf(Audiencia.class) : resueltas;
+        vigente.set(new AmbitoRecordado(audiencias, ahora + VIGENCIA_AMBITO.toNanos()));
+        return audiencias;
+    }
+
+    /**
+     * Resuelve las audiencias fuera del hilo del request: la consulta de ambito exige un correlationId, asi que lleva uno
+     * propio y lo retira al terminar para no dejarlo en un hilo reutilizado. Si falla devuelve {@code null}.
+     */
+    private Set<Audiencia> resolverEnHiloPropio(final UUID usuarioId, final UUID grupo,
+                                                final Function<AudienciaRealtimeGrupo, Set<Audiencia>> traducir,
+                                                final String canal) {
+        final boolean correlacionPropia = CorrelationIdContext.get() == null;
+        if (correlacionPropia) {
+            CorrelationIdContext.set(UUID.randomUUID());
+        }
+        try {
+            return traducir.apply(resolverAudiencia.execute(new ResolverAudienciaRealtimeInputPort.Comando(usuarioId, grupo)));
+        } catch (final RuntimeException exception) {
+            LOGGER.warn("No se pudo resolver el ambito realtime del usuario sobre el grupo ({}). causa={}",
+                    canal, exception.getClass().getSimpleName());
+            return null;
+        } finally {
+            if (correlacionPropia) {
+                CorrelationIdContext.clear();
+            }
+        }
+    }
+
+    /** TD-104: toma un cupo del usuario (429 RTM_001 si ya tiene el maximo) y lo devuelve al terminar o cancelar el stream. */
+    private Flux<RealtimeEventResponse> conCupo(final UUID usuarioId, final Flux<RealtimeEventResponse> flujo) {
+        final AtomicInteger abiertas = conexionesPorUsuario.computeIfAbsent(usuarioId, id -> new AtomicInteger());
+        if (abiertas.incrementAndGet() > maximoConexionesPorUsuario) {
+            liberarCupo(usuarioId, abiertas);
+            throw new TooManyRequestsException(MensajeUsuarioErrorCode.RTM_001);
+        }
+        return flujo.doFinally(senal -> liberarCupo(usuarioId, abiertas));
+    }
+
+    private void liberarCupo(final UUID usuarioId, final AtomicInteger abiertas) {
+        if (abiertas.decrementAndGet() <= 0) {
+            conexionesPorUsuario.remove(usuarioId, abiertas);
+        }
+    }
+
+    /** Streams abiertos del usuario (diagnostico y pruebas). */
+    int conexionesActivas(final UUID usuarioId) {
+        final AtomicInteger abiertas = conexionesPorUsuario.get(usuarioId);
+        return abiertas == null ? 0 : Math.max(0, abiertas.get());
     }
 
     @Override
@@ -148,11 +239,11 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
     Flux<RealtimeEventResponse> subscribeUsuario(final UUID usuarioId, final boolean porGrupo) {
         Objects.requireNonNull(usuarioId, "El usuario autenticado es obligatorio para suscribirse a realtime.");
         final Map<UUID, AmbitoRecordado> ambitos = new ConcurrentHashMap<>();
-        return realtimeAdapter.events()
+        return conCupo(usuarioId, realtimeAdapter.events()
                 .filter(event -> esDestinatario(event, usuarioId) || (porGrupo && grupoParaCanalUsuario(event) != null))
                 .publishOn(Schedulers.boundedElastic())
                 .filter(event -> esDestinatario(event, usuarioId) || entregaPorGrupo(event, usuarioId, ambitos))
-                .map(RealtimeEventResponse::from);
+                .map(RealtimeEventResponse::from));
     }
 
     private boolean esDestinatario(final RealtimeEvent event, final UUID usuarioId) {
@@ -185,22 +276,10 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
         if (recordado != null && ahora - recordado.venceNanos() < 0) {
             delSuscriptor = recordado.audiencias();
         } else {
-            // Este hilo (boundedElastic) no es el del request: la consulta de ambito exige un correlationId, asi que la
-            // resolucion lleva uno propio y lo retira al terminar para no dejarlo en un hilo reutilizado.
-            final boolean correlacionPropia = CorrelationIdContext.get() == null;
-            if (correlacionPropia) {
-                CorrelationIdContext.set(UUID.randomUUID());
-            }
-            try {
-                delSuscriptor = audienciasCanalUsuario(resolverAudiencia.execute(new ResolverAudienciaRealtimeInputPort.Comando(usuarioId, grupo)));
-            } catch (final RuntimeException exception) {
-                LOGGER.warn("No se pudo resolver el ambito realtime del usuario sobre el grupo; evento {} no entregado. causa={}",
-                        event.type(), exception.getClass().getSimpleName());
+            delSuscriptor = resolverEnHiloPropio(usuarioId, grupo, LocalSseRealtimeStreamGateway::audienciasCanalUsuario, "canal del usuario");
+            if (delSuscriptor == null) {
+                // evento no entregado; se reintenta con el siguiente (sin recordar el fallo)
                 return false;
-            } finally {
-                if (correlacionPropia) {
-                    CorrelationIdContext.clear();
-                }
             }
             if (ambitos.size() >= MAXIMO_AMBITOS_POR_CONEXION) {
                 ambitos.clear();

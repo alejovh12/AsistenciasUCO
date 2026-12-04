@@ -120,6 +120,8 @@ public enum MensajeUsuarioErrorCode implements ErrorDefinition {
     ACC_APP_015(SecurityErrorCode.FORBIDDEN, "El usuario autenticado no tiene relación institucional con la sesión consultada."),
     ACC_APP_016(SecurityErrorCode.FORBIDDEN, "El docente autenticado no tiene titularidad sobre la sesión consultada."),
     ACC_APP_017(SecurityErrorCode.FORBIDDEN, "El usuario autenticado no tiene acceso al grupo solicitado."),
+    // TD-104: tope de conexiones de tiempo real abiertas por usuario (429; el cliente reintenta con espera progresiva).
+    RTM_001("RTM_001", ErrorKind.TOO_MANY_REQUESTS, "Tienes demasiadas pestañas abiertas con actualizaciones en tiempo real. Cierra alguna y vuelve a intentar."),
     NOF_APP_001(CommonErrorCode.RESOURCE_NOT_FOUND, "El decano especificado no existe en el sistema."),
     NOF_APP_002(CommonErrorCode.RESOURCE_NOT_FOUND, "La facultad indicada para crear decano no existe."),
     PER_001(CommonErrorCode.RESOURCE_NOT_FOUND, "El período académico indicado no existe."),
