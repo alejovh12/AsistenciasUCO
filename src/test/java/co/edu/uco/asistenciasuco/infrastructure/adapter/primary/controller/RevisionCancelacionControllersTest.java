@@ -191,9 +191,11 @@ class RevisionCancelacionControllersTest {
                 .andExpect(jsonPath("$.elementos[0].perfilResolutorActual").value("DECANO"))
                 .andExpect(jsonPath("$.elementos[0].programa.nombre").value("Ingeniería"))
                 .andExpect(jsonPath("$.elementos[0].resolutor").doesNotExist())
+                .andExpect(jsonPath("$.elementos[0].esResolutorActual").value(true))
                 .andExpect(jsonPath("$.elementos[0].docente.nombreCompleto").value("Doc Uno"));
         mvc().perform(get("/api/v1/decano/revisiones-cancelacion"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.elementos[0].esResolutorActual").value(true))
                 .andExpect(jsonPath("$.elementos[0].programa").doesNotExist())
                 .andExpect(jsonPath("$.elementos[0].resolutor.perfil").value("DECANO"));
         mvc().perform(patch("/api/v1/coordinador/revisiones-cancelacion/" + REVISION).contentType(MediaType.APPLICATION_JSON)
@@ -226,6 +228,9 @@ class RevisionCancelacionControllersTest {
                 .andExpect(jsonPath("$.elementos[0].accionesPermitidas[0]").value("APROBAR"))
                 .andExpect(jsonPath("$.elementos[0].programa.nombre").value("Ingeniería"))
                 .andExpect(jsonPath("$.elementos[0].docente.nombreCompleto").value("Doc Uno"))
+                // TD-118: el docente nunca resuelve (DEC-065); su contrato no publica esResolutorActual
+                .andExpect(jsonPath("$.elementos[0].esResolutorActual").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.elementos[0].requiereAccionDocente").value(false))
                 .andExpect(jsonPath("$.totalElementos").value(1));
         mvc().perform(get("/api/v1/docente/revisiones-cancelacion").param("soloPendientes", "false").param("estado", "PROPUESTA")
                         .param("grupoId", GRUPO.toString()).param("pagina", "2").param("tamano", "1"))
