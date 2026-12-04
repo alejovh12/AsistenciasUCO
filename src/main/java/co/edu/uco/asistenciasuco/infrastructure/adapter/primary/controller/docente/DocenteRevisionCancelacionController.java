@@ -59,7 +59,7 @@ public final class DocenteRevisionCancelacionController {
     ) {
         final var resultado = consultar.execute(new ConsultarRevisionesDocenteInputPort.Comando(
                 authenticatedUserResolver.requireAuthenticatedUserId(), pagina, tamano, soloPendientes, estado, grupoId));
-        return ResponseEntity.ok(ApiPageResponse.of(resultado.filas().stream().map(RevisionCancelacionHttpMapper::toResponse).toList(),
+        return ResponseEntity.ok(ApiPageResponse.of(resultado.filas().stream().map(RevisionCancelacionHttpMapper::toResponseDocente).toList(),
                 pagina, tamano, resultado.total()));
     }
 

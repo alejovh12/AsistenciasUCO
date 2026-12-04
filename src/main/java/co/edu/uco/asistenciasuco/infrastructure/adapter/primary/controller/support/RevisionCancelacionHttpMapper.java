@@ -15,8 +15,17 @@ public final class RevisionCancelacionHttpMapper {
     }
 
     public static RevisionCancelacionResponse toResponse(final RevisionFila f) {
+        return toResponse(f, f.esResolutorActual());
+    }
+
+    /** TD-118: la bandeja del docente no publica {@code esResolutorActual} (el docente nunca resuelve, DEC-065). */
+    public static RevisionCancelacionResponse toResponseDocente(final RevisionFila f) {
+        return toResponse(f, null);
+    }
+
+    private static RevisionCancelacionResponse toResponse(final RevisionFila f, final Boolean esResolutorActual) {
         return new RevisionCancelacionResponse(f.id(), f.estado(), f.nombreEstado(), f.requiereAccionDocente(), f.requiereAccionResolutor(),
-                f.esResolutorActual(), f.accionesPermitidas(), f.perfilResolutorActual(), f.fechaEscalamientoUtc(),
+                esResolutorActual, f.accionesPermitidas(), f.perfilResolutorActual(), f.fechaEscalamientoUtc(),
                 new RevisionCancelacionResponse.Persona(f.estudianteId(), f.nombreEstudiante()), f.estadoMatricula(),
                 new RevisionCancelacionResponse.Referencia(f.grupoId(), f.codigoGrupo(), f.nombreGrupo()),
                 new RevisionCancelacionResponse.Referencia(f.asignaturaId(), null, f.nombreAsignatura()),
