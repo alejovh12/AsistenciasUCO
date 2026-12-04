@@ -16,7 +16,8 @@ import java.util.UUID;
 /**
  * Materias del estudiante autenticado (LB-008 JPA-05) sobre {@code usp_consultar_materias_estudiante} (CULM-001 A.2-11):
  * el SP resuelve el estudiante desde el usuario ejecutor y solo cuenta la matricula inscrita
- * ({@code MATRICULA/ESTADO_INSCRITA}); {@code I}, {@code CI}, {@code CVP} y {@code F} no aparecen.
+ * ({@code MATRICULA/ESTADO_INSCRITA}) y, E2E H-18, las canceladas por inasistencia y las retiradas del periodo vigente, con su estado
+ * (columnas 6 a 8); {@code I}, {@code CVP} y {@code F} no aparecen. Quien cuente materias debe usar solo {@code esMatriculaActiva}.
  */
 @Repository
 public class MateriaEstudianteJpaRepository implements MateriaEstudianteQueryPort {
@@ -26,7 +27,7 @@ public class MateriaEstudianteJpaRepository implements MateriaEstudianteQueryPor
                  @idUsuarioEjecutor = :idUsuarioEjecutor,
                  @idCorrelacion = :idCorrelacion
             """;
-    static final int COLUMNAS_MATERIAS = 5;
+    static final int COLUMNAS_MATERIAS = 8;
 
     private final EntityManager entityManager;
 
@@ -60,7 +61,7 @@ public class MateriaEstudianteJpaRepository implements MateriaEstudianteQueryPor
                     + COLUMNAS_MATERIAS + ".");
         }
         return new MateriaEstudianteProjection(NativeRowValues.uuid(f[0]), texto(f[1]), NativeRowValues.uuid(f[2]), texto(f[3]),
-                f[4] == null ? null : NativeRowValues.entero(f[4]));
+                f[4] == null ? null : NativeRowValues.entero(f[4]), texto(f[5]), texto(f[6]), NativeRowValues.bit(f[7]));
     }
 
     private static String texto(final Object valor) {

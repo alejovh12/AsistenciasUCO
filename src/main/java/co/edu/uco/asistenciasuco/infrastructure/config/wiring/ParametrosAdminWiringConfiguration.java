@@ -26,8 +26,9 @@ public class ParametrosAdminWiringConfiguration {
     }
 
     @Bean
-    public ConsultarParametrosInputPort consultarParametrosInputPort(final ParametroAdminRepositoryPort repositorio) {
-        return new ConsultarParametrosUseCaseImpl(repositorio);
+    public ConsultarParametrosInputPort consultarParametrosInputPort(final ParametroAdminRepositoryPort repositorio,
+                                                                   final ParametroEdicionCapacidadPort capacidad) {
+        return new ConsultarParametrosUseCaseImpl(repositorio, capacidad);
     }
 
     @Bean

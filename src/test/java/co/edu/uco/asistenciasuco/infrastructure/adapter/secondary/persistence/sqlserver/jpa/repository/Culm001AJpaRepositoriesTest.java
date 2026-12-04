@@ -208,7 +208,9 @@ class Culm001AJpaRepositoriesTest {
     void materias_del_estudiante_por_sp_con_el_usuario_ejecutor() {
         final UUID asignatura = UUID.randomUUID();
         final UUID grupo = UUID.randomUUID();
-        when(query.getResultList()).thenReturn(java.util.Collections.<Object>singletonList(new Object[]{asignatura, "Algebra ", grupo.toString(), "G1", 3}));
+        when(query.getResultList()).thenReturn(List.<Object>of(
+                new Object[]{asignatura, "Algebra ", grupo.toString(), "G1", 3, "I", "Inscrito ", true},
+                new Object[]{UUID.randomUUID(), "Fisica", UUID.randomUUID().toString(), "G2", null, "CI", "Cancelada por inasistencia", 0}));
 
         final var materias = new MateriaEstudianteJpaRepository(manager).consultarMateriasEstudiante(ACTOR);
 
@@ -221,6 +223,14 @@ class Culm001AJpaRepositoriesTest {
         assertEquals("Algebra", materias.getFirst().nombreAsignatura());
         assertEquals(grupo, materias.getFirst().idGrupo());
         assertEquals(3, materias.getFirst().creditos());  // CULM-001 D.9-a F-EST-006 (CONTRACT §11.1): quinta columna
+        // E2E H-18: columnas 6 a 8 (estado de la matricula tal como lo entrega la BD)
+        assertEquals("I", materias.getFirst().codigoEstadoMatricula());
+        assertEquals("Inscrito", materias.getFirst().nombreEstadoMatricula());
+        assertTrue(materias.getFirst().esMatriculaActiva());
+        assertNull(materias.get(1).creditos());
+        assertEquals("CI", materias.get(1).codigoEstadoMatricula());
+        assertEquals("Cancelada por inasistencia", materias.get(1).nombreEstadoMatricula());
+        assertFalse(materias.get(1).esMatriculaActiva());
     }
 
     @Test

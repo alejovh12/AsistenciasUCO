@@ -1,14 +1,17 @@
 package co.edu.uco.asistenciasuco.application.features.alertainasistencia.common;
 
+import co.edu.uco.asistenciasuco.application.features.revisioncancelacion.common.DestinatarioRevision;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeEvent;
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.AlertaInasistenciaRepositoryPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.RevisionCancelacionRepositoryPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,6 +22,8 @@ import java.util.UUID;
  * CULM-001 C.1 (HU026C, contrato 3.4-3.6): ejecuta el motor de alertas de un grupo y avisa lo que la DB reporto como novedad.
  * Alerta principal -> correo al estudiante (plantilla del tipo); toda alerta nueva -> evento {@code ALERTA_INASISTENCIA} (destinatario
  * el estudiante); revision creada -> correo al docente titular y evento {@code REVISION_CANCELACION_CREADA} (destinatario el docente).
+ * E2E H-19: una revision rechazada que se reabre (misma fila, de vuelta a PENDIENTE_DOCENTE) no trae novedad; se detecta con el conteo
+ * {@code revisionesCreadas} y se avisa al docente con el mismo correo y evento que una revision nueva.
  * Mejor esfuerzo: cualquier fallo se registra (sin datos personales) y no se propaga. Los destinatarios viajan como metadato del evento, nunca
  * en el payload.
  */
@@ -36,15 +41,18 @@ public final class AvisoAlertasInasistenciaService implements EvaluadorAlertasIn
     private static final Logger LOGGER = LoggerFactory.getLogger(AvisoAlertasInasistenciaService.class);
 
     private final AlertaInasistenciaRepositoryPort repositorio;
+    private final RevisionCancelacionRepositoryPort revisiones;
     private final NotificacionPort notificaciones;
     private final RealtimePublisherPort realtime;
 
     public AvisoAlertasInasistenciaService(
             final AlertaInasistenciaRepositoryPort repositorio,
+            final RevisionCancelacionRepositoryPort revisiones,
             final NotificacionPort notificaciones,
             final RealtimePublisherPort realtime
     ) {
         this.repositorio = Objects.requireNonNull(repositorio, "AlertaInasistenciaRepositoryPort es obligatorio.");
+        this.revisiones = Objects.requireNonNull(revisiones, "RevisionCancelacionRepositoryPort es obligatorio.");
         this.notificaciones = Objects.requireNonNull(notificaciones, "NotificacionPort es obligatorio.");
         this.realtime = Objects.requireNonNull(realtime, "RealtimePublisherPort es obligatorio.");
     }
@@ -59,6 +67,7 @@ public final class AvisoAlertasInasistenciaService implements EvaluadorAlertasIn
             for (final NovedadAlerta novedad : resultado.novedades()) {
                 avisar(novedad);
             }
+            avisarReaperturas(grupoId, estudianteGrupoId, resultado);
         } catch (final RuntimeException exception) {
             LOGGER.warn("No fue posible evaluar las alertas de inasistencia del grupo {}: {}", grupoId, exception.getClass().getSimpleName());
         }
@@ -76,6 +85,48 @@ public final class AvisoAlertasInasistenciaService implements EvaluadorAlertasIn
         for (final UUID grupo : grupos) {
             evaluarYAvisar(grupo, null);
         }
+    }
+
+    /** H-19: revisiones reabiertas = las que cuenta el SP menos las que ya vinieron como novedad de una alerta nueva. */
+    private void avisarReaperturas(final UUID grupoId, final UUID estudianteGrupoId, final ResultadoEvaluacion resultado) {
+        final Set<UUID> conNovedad = new HashSet<>();
+        for (final NovedadAlerta novedad : resultado.novedades()) {
+            if (novedad.idRevisionCreada() != null) {
+                conNovedad.add(novedad.idRevisionCreada());
+            }
+        }
+        if (resultado.revisionesCreadas() <= conNovedad.size()) {
+            return;
+        }
+        ejecutarSeguro("aviso de reapertura de revisiones del grupo " + grupoId, () -> {
+            for (final RevisionPendienteDocente revision
+                    : repositorio.consultarRevisionesPendientesDocente(grupoId, estudianteGrupoId, resultado.revisionesCreadas())) {
+                if (!conNovedad.contains(revision.idRevision())) {
+                    avisarReapertura(revision);
+                }
+            }
+        });
+    }
+
+    private void avisarReapertura(final RevisionPendienteDocente revision) {
+        if (revision.idUsuarioDocente() == null) {
+            return;
+        }
+        ejecutarSeguro("aviso de revision reabierta " + revision.idRevision(), () -> {
+            for (final DestinatarioRevision d : revisiones.consultarDestinatarios(revision.idUsuarioDocente(), revision.idRevision())) {
+                if (ROL_DOCENTE.equals(d.rol())) {
+                    ejecutarSeguro("correo de revision reabierta " + revision.idRevision(), () -> notificaciones.notificar(avisoReapertura(d, revision)));
+                    break;
+                }
+            }
+        });
+        final Map<String, Object> payload = new HashMap<>();
+        payload.put(CLAVE_GRUPO, revision.idGrupo().toString());
+        payload.put("revision", revision.idRevision().toString());
+        payload.put("estudianteGrupo", revision.idEstudianteGrupo().toString());
+        payload.put("estado", "PENDIENTE_DOCENTE");
+        ejecutarSeguro("evento de revision reabierta " + revision.idRevision(),
+                () -> realtime.publish(RealtimeEvent.paraDestinatarios(EVENTO_REVISION_CREADA, payload, Set.of(revision.idUsuarioDocente()))));
     }
 
     private void avisar(final NovedadAlerta n) {
@@ -140,6 +191,22 @@ public final class AvisoAlertasInasistenciaService implements EvaluadorAlertasIn
         return new Notificacion(Notificacion.TIPO_REVISION_CANCELACION_PENDIENTE, asunto, mensaje,
                 List.of(new Notificacion.Destinatario(ROL_DOCENTE, n.docente().idUsuario(), n.docente().nombreCompleto(), n.docente().correo())),
                 datos);
+    }
+
+    private static Notificacion avisoReapertura(final DestinatarioRevision d, final RevisionPendienteDocente revision) {
+        final String grupo = texto(d.nombreGrupo()) + " de " + texto(d.nombreAsignatura());
+        final Map<String, String> datos = new HashMap<>();
+        datos.put("docente", texto(d.nombreCompleto()));
+        datos.put(CLAVE_ESTUDIANTE, texto(d.nombreEstudiante()));
+        datos.put(CLAVE_GRUPO, grupo);
+        datos.put(CLAVE_PORCENTAJE, d.porcentajeActual() == null ? "" : d.porcentajeActual().toPlainString());
+        datos.put(CLAVE_LIMITE, d.umbralPerdida() == null ? "" : d.umbralPerdida().toPlainString());
+        datos.put("idRevision", revision.idRevision().toString());
+        final String asunto = "Revisión de cancelación pendiente: " + datos.get(CLAVE_ESTUDIANTE) + " en " + grupo;
+        final String mensaje = "Hola " + texto(d.nombreCompleto()) + ". El estudiante " + datos.get(CLAVE_ESTUDIANTE) + " alcanzó el "
+                + datos.get(CLAVE_PORCENTAJE) + "% de inasistencia en " + grupo + ". Decide el caso desde la planilla del grupo.";
+        return new Notificacion(Notificacion.TIPO_REVISION_CANCELACION_PENDIENTE, asunto, mensaje,
+                List.of(new Notificacion.Destinatario(ROL_DOCENTE, d.idUsuario(), d.nombreCompleto(), d.correo())), datos);
     }
 
     private static void ejecutarSeguro(final String descripcion, final Runnable accion) {

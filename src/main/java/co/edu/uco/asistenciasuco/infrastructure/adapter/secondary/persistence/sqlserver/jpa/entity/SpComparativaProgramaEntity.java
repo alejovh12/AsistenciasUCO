@@ -23,6 +23,8 @@ public class SpComparativaProgramaEntity {
     @Column(name = "horasFalta") private BigDecimal horasFalta;
     // Revision final P3 (BD-7): horasPeriodo AL FINAL = base real del porcentaje de ausentismo (se lee por nombre).
     @Column(name = "horasPeriodo") private BigDecimal horasPeriodo;
+    // E2E H-17: cancelados por inasistencia AL FINAL (se lee por nombre).
+    @Column(name = "estudiantesCanceladosInasistencia") private Integer estudiantesCanceladosInasistencia;
 
     protected SpComparativaProgramaEntity() {
     }
@@ -77,5 +79,9 @@ public class SpComparativaProgramaEntity {
 
     public BigDecimal horasPeriodo() {
         return horasPeriodo;
+    }
+
+    public Integer estudiantesCanceladosInasistencia() {
+        return estudiantesCanceladosInasistencia;
     }
 }

@@ -39,6 +39,8 @@ public class SpKpisDecanoEntity {
     @Column(name = "totalDocentes") private Integer totalDocentes;
     // Revision final P3 (BD-7): horasPeriodo AL FINAL = base real del porcentaje de ausentismo (se lee por nombre).
     @Column(name = "horasPeriodo") private BigDecimal horasPeriodo;
+    // E2E H-17: cancelados por inasistencia AL FINAL, aparte de los perdidos por faltas (se lee por nombre).
+    @Column(name = "estudiantesCanceladosInasistencia") private Integer estudiantesCanceladosInasistencia;
 
     protected SpKpisDecanoEntity() {
     }
@@ -145,5 +147,9 @@ public class SpKpisDecanoEntity {
 
     public BigDecimal horasPeriodo() {
         return horasPeriodo;
+    }
+
+    public Integer estudiantesCanceladosInasistencia() {
+        return estudiantesCanceladosInasistencia;
     }
 }

@@ -252,4 +252,44 @@ class AlertaInasistenciaJpaRepositoryTest {
     private static List<Object> filas(final Object[]... filas) {
         return new java.util.ArrayList<>(java.util.Arrays.asList((Object[]) filas));
     }
+
+    @Test
+    void las_revisiones_pendientes_del_docente_del_grupo_se_leen_de_la_vista_mas_recientes_primero() {
+        final UUID revision = UUID.randomUUID();
+        final UUID docente = UUID.randomUUID();
+        final UUID matricula = UUID.randomUUID();
+        when(query.getResultList()).thenReturn(List.<Object>of((Object) new Object[] {revision.toString(), docente.toString(), matricula.toString(), GRUPO.toString()}));
+
+        final var revisiones = repo.consultarRevisionesPendientesDocente(GRUPO, null, 3);
+
+        assertEquals(1, revisiones.size());
+        assertEquals(revision, revisiones.getFirst().idRevision());
+        assertEquals(docente, revisiones.getFirst().idUsuarioDocente());
+        assertEquals(matricula, revisiones.getFirst().idEstudianteGrupo());
+        assertEquals(GRUPO, revisiones.getFirst().idGrupo());
+        verify(manager).createNativeQuery(AlertaInasistenciaJpaRepository.SQL_PENDIENTES_DOCENTE_GRUPO);
+        verify(query).setParameter("limite", 3);
+        verify(query).setParameter("idGrupo", GRUPO);
+        verify(query, never()).setParameter(eq("idEstudianteGrupo"), any());
+        assertTrue(AlertaInasistenciaJpaRepository.SQL_PENDIENTES_DOCENTE_GRUPO.contains("uv_revision_cancelacion"));
+        assertTrue(AlertaInasistenciaJpaRepository.SQL_PENDIENTES_DOCENTE_GRUPO.contains("requiereAccionDocente = 1"));
+    }
+
+    @Test
+    void las_revisiones_pendientes_de_una_matricula_filtran_tambien_por_la_matricula() {
+        final UUID matricula = UUID.randomUUID();
+        when(query.getResultList()).thenReturn(List.of());
+
+        assertTrue(repo.consultarRevisionesPendientesDocente(GRUPO, matricula, 1).isEmpty());
+
+        verify(manager).createNativeQuery(AlertaInasistenciaJpaRepository.SQL_PENDIENTES_DOCENTE_MATRICULA);
+        verify(query).setParameter("idEstudianteGrupo", matricula);
+    }
+
+    @Test
+    void un_fallo_de_la_vista_de_revisiones_se_envuelve_como_fallo_de_base_de_datos() {
+        when(query.getResultList()).thenThrow(new PersistenceException("sql"));
+
+        assertThrows(DatabaseOperationException.class, () -> repo.consultarRevisionesPendientesDocente(GRUPO, null, 1));
+    }
 }

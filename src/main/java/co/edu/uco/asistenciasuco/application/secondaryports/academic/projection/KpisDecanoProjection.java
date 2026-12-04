@@ -30,18 +30,23 @@ public record KpisDecanoProjection(
         BigDecimal horasFalta,
         int totalCoordinadores,
         int totalDocentes,
-        BigDecimal horasPeriodo
+        BigDecimal horasPeriodo,
+        int estudiantesCanceladosInasistencia
 ) {
 
 
     /** Forma previa a CULM-001 B.2 (sin las columnas de horas: cero y nulas). */
     public KpisDecanoProjection(final UUID idFacultad, final String nombreFacultad, final UUID idPeriodoAcademico, final String nombrePeriodoAcademico, final int totalProgramas, final int totalEstudiantes, final int estudiantesRegulares, final int estudiantesRiesgo, final int estudiantesPerdida, final BigDecimal tasaRetencion, final int sesionesEjecutadas, final int faltasSinJustaCausa, final BigDecimal porcentajeAusentismo, final BigDecimal porcentajeAsistencia, final int gruposActivos, final int cupoTotal, final int matriculadosActivos, final BigDecimal tasaAforo, final BigDecimal umbralAdvertencia, final BigDecimal umbralPerdida) {
-        this(idFacultad, nombreFacultad, idPeriodoAcademico, nombrePeriodoAcademico, totalProgramas, totalEstudiantes, estudiantesRegulares, estudiantesRiesgo, estudiantesPerdida, tasaRetencion, sesionesEjecutadas, faltasSinJustaCausa, porcentajeAusentismo, porcentajeAsistencia, gruposActivos, cupoTotal, matriculadosActivos, tasaAforo, umbralAdvertencia, umbralPerdida, 0, null, null, 0, 0, null);
+        this(idFacultad, nombreFacultad, idPeriodoAcademico, nombrePeriodoAcademico, totalProgramas, totalEstudiantes, estudiantesRegulares, estudiantesRiesgo, estudiantesPerdida, tasaRetencion, sesionesEjecutadas, faltasSinJustaCausa, porcentajeAusentismo, porcentajeAsistencia, gruposActivos, cupoTotal, matriculadosActivos, tasaAforo, umbralAdvertencia, umbralPerdida, 0, null, null, 0, 0, null, 0);
     }
 
     /** Forma previa a la revision final P3 (BD-7): sin horasPeriodo (nulo). */
     public KpisDecanoProjection(final UUID idFacultad, final String nombreFacultad, final UUID idPeriodoAcademico, final String nombrePeriodoAcademico, final int totalProgramas, final int totalEstudiantes, final int estudiantesRegulares, final int estudiantesRiesgo, final int estudiantesPerdida, final BigDecimal tasaRetencion, final int sesionesEjecutadas, final int faltasSinJustaCausa, final BigDecimal porcentajeAusentismo, final BigDecimal porcentajeAsistencia, final int gruposActivos, final int cupoTotal, final int matriculadosActivos, final BigDecimal tasaAforo, final BigDecimal umbralAdvertencia, final BigDecimal umbralPerdida, final int tomasDictadas, final BigDecimal horasDictadas, final BigDecimal horasFalta, final int totalCoordinadores, final int totalDocentes) {
-        this(idFacultad, nombreFacultad, idPeriodoAcademico, nombrePeriodoAcademico, totalProgramas, totalEstudiantes, estudiantesRegulares, estudiantesRiesgo, estudiantesPerdida, tasaRetencion, sesionesEjecutadas, faltasSinJustaCausa, porcentajeAusentismo, porcentajeAsistencia, gruposActivos, cupoTotal, matriculadosActivos, tasaAforo, umbralAdvertencia, umbralPerdida, tomasDictadas, horasDictadas, horasFalta, totalCoordinadores, totalDocentes, null);
+        this(idFacultad, nombreFacultad, idPeriodoAcademico, nombrePeriodoAcademico, totalProgramas, totalEstudiantes, estudiantesRegulares, estudiantesRiesgo, estudiantesPerdida, tasaRetencion, sesionesEjecutadas, faltasSinJustaCausa, porcentajeAusentismo, porcentajeAsistencia, gruposActivos, cupoTotal, matriculadosActivos, tasaAforo, umbralAdvertencia, umbralPerdida, tomasDictadas, horasDictadas, horasFalta, totalCoordinadores, totalDocentes, null, 0);
     }
 
+    /** Forma previa a E2E H-17: sin cancelados por inasistencia (cero). */
+    public KpisDecanoProjection(final UUID idFacultad, final String nombreFacultad, final UUID idPeriodoAcademico, final String nombrePeriodoAcademico, final int totalProgramas, final int totalEstudiantes, final int estudiantesRegulares, final int estudiantesRiesgo, final int estudiantesPerdida, final BigDecimal tasaRetencion, final int sesionesEjecutadas, final int faltasSinJustaCausa, final BigDecimal porcentajeAusentismo, final BigDecimal porcentajeAsistencia, final int gruposActivos, final int cupoTotal, final int matriculadosActivos, final BigDecimal tasaAforo, final BigDecimal umbralAdvertencia, final BigDecimal umbralPerdida, final int tomasDictadas, final BigDecimal horasDictadas, final BigDecimal horasFalta, final int totalCoordinadores, final int totalDocentes, final BigDecimal horasPeriodo) {
+        this(idFacultad, nombreFacultad, idPeriodoAcademico, nombrePeriodoAcademico, totalProgramas, totalEstudiantes, estudiantesRegulares, estudiantesRiesgo, estudiantesPerdida, tasaRetencion, sesionesEjecutadas, faltasSinJustaCausa, porcentajeAusentismo, porcentajeAsistencia, gruposActivos, cupoTotal, matriculadosActivos, tasaAforo, umbralAdvertencia, umbralPerdida, tomasDictadas, horasDictadas, horasFalta, totalCoordinadores, totalDocentes, horasPeriodo, 0);
+    }
 }

@@ -3,6 +3,7 @@ package co.edu.uco.asistenciasuco.application.features.admin.parametros;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarparametros.primaryports.ConsultarParametrosInputPort.Comando;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarparametros.primaryports.ConsultarParametrosInputPort.Resultado;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarparametros.usecase.impl.ConsultarParametrosUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParametroEdicionCapacidadPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.ParametroAdminRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.ParametroAdminRepositoryPort.PaginaParametros;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.ParametroAdminRepositoryPort.ParametroAdmin;
@@ -15,6 +16,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -26,7 +29,8 @@ class ConsultarParametrosUseCaseImplTest {
 
     private static final UUID ADMIN = UUID.fromString("aaaaaaaa-0000-0000-0000-000000000001");
     private final ParametroAdminRepositoryPort repositorio = mock(ParametroAdminRepositoryPort.class);
-    private final ConsultarParametrosUseCaseImpl useCase = new ConsultarParametrosUseCaseImpl(repositorio);
+    private final ParametroEdicionCapacidadPort capacidad = mock(ParametroEdicionCapacidadPort.class);
+    private final ConsultarParametrosUseCaseImpl useCase = new ConsultarParametrosUseCaseImpl(repositorio, capacidad);
 
     private static ParametroAdmin parametro(final List<String> valoresPermitidos) {
         return new ParametroAdmin(UUID.fromString("bbbbbbbb-0000-0000-0000-000000000001"), "ASISTENCIA", "TOLERANCIA_MINUTOS", "15", "15",
@@ -36,7 +40,34 @@ class ConsultarParametrosUseCaseImplTest {
     }
 
     @Test
+    void con_catalogo_externo_todas_las_filas_salen_no_editables_aunque_la_bd_diga_que_si() {
+        when(capacidad.admiteEdicion()).thenReturn(false);
+        when(repositorio.consultar(ADMIN, 1, 20, null, null, true))
+                .thenReturn(new PaginaParametros(List.of(parametro(List.of()), parametro(List.of())), 2));
+
+        final Resultado resultado = useCase.execute(new Comando(null, null, null, null, null, ADMIN));
+
+        assertEquals(2, resultado.elementos().size());
+        assertTrue(resultado.elementos().stream().noneMatch(p -> p.esEditable()));
+    }
+
+    @Test
+    void con_proveedor_sqlserver_se_conserva_el_valor_editable_de_la_bd() {
+        when(capacidad.admiteEdicion()).thenReturn(true);
+        final ParametroAdmin noEditable = new ParametroAdmin(UUID.randomUUID(), "RED", "X", "1", "1", "STRING", false, null, null, List.of(),
+                "X", "", null, "RED", 0, LocalDateTime.of(2026, 1, 1, 0, 0), null, null);
+        when(repositorio.consultar(ADMIN, 1, 20, null, null, true))
+                .thenReturn(new PaginaParametros(List.of(parametro(List.of()), noEditable), 2));
+
+        final Resultado resultado = useCase.execute(new Comando(null, null, null, null, null, ADMIN));
+
+        assertTrue(resultado.elementos().get(0).esEditable());
+        assertFalse(resultado.elementos().get(1).esEditable());
+    }
+
+    @Test
     void sin_parametros_de_pagina_ni_filtros_usa_pagina_1_tamano_20_y_solo_editables() {
+        when(capacidad.admiteEdicion()).thenReturn(true);
         when(repositorio.consultar(ADMIN, 1, 20, null, null, true))
                 .thenReturn(new PaginaParametros(List.of(parametro(List.of("true", "false"))), 41));
 
@@ -70,6 +101,7 @@ class ConsultarParametrosUseCaseImplTest {
     @Test
     void el_comando_y_el_repositorio_son_obligatorios() {
         assertThrows(NullPointerException.class, () -> useCase.execute(null));
-        assertThrows(NullPointerException.class, () -> new ConsultarParametrosUseCaseImpl(null));
+        assertThrows(NullPointerException.class, () -> new ConsultarParametrosUseCaseImpl(null, capacidad));
+        assertThrows(NullPointerException.class, () -> new ConsultarParametrosUseCaseImpl(repositorio, null));
     }
 }
