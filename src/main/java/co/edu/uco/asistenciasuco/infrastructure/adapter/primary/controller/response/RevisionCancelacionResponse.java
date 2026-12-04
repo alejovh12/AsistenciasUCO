@@ -1,18 +1,24 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** CULM-001 C.1 (contrato 3.2): revision de cancelacion por inasistencia para las bandejas del coordinador y del decano. */
+/**
+ * CULM-001 C.1 (contrato 3.2): revision de cancelacion por inasistencia para las bandejas del docente, del coordinador y del decano.
+ * TD-118: {@code esResolutorActual} solo se publica al coordinador y al decano; en la bandeja del docente va null y se omite
+ * (el docente nunca resuelve, DEC-065).
+ */
 public record RevisionCancelacionResponse(
         UUID id,
         String estado,
         String nombreEstado,
         boolean requiereAccionDocente,
         boolean requiereAccionResolutor,
-        boolean esResolutorActual,
+        @JsonInclude(JsonInclude.Include.NON_NULL) Boolean esResolutorActual,
         List<String> accionesPermitidas,
         String perfilResolutorActual,
         Instant fechaEscalamientoUtc,
