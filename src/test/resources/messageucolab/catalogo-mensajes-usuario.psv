@@ -129,7 +129,6 @@ PLA_003|PLA003|Funcional|Error|PLA_003 - El plan de estudios ya tiene el número
 PLA_004|PLA004|Funcional|Error|PLA_004 - El semestre indicado no pertenece al…|El semestre indicado no pertenece al plan de estudios.
 PLA_005|PLA005|Funcional|Error|PLA_005 - Solo se puede quitar el último…|Solo se puede quitar el último semestre del plan de estudios.
 PLA_006|PLA006|Funcional|Error|PLA_006 - El semestre tiene asignaturas…|El semestre tiene asignaturas asociadas. Reubíquelas o elimínelas primero.
-PLA_007|PLA007|Funcional|Error|PLA_007 - El INP del plan debe ser un año (por ej…|El INP del plan debe ser un año (por ejemplo 2027) o un año con su periodo (por ejemplo 20271), entre {} y {}.
 PROG_002|PROG002|Funcional|Error|PROG_002 - Ya existe un programa académico con…|Ya existe un programa académico con el identificador indicado.
 PROG_003|PROG003|Funcional|Error|PROG_003 - Ya existe un programa académico con…|Ya existe un programa académico con ese nombre en la facultad.
 PROG_004|PROG004|Funcional|Error|PROG_004 - El tipo de programa indicado no…|El tipo de programa indicado no existe o está inactivo.
@@ -217,10 +216,6 @@ ASI_007|ASI007|Funcional|Error|ASI_007 - El carácter de la asignatura no es…|
 EST_005|EST005|Funcional|Error|EST_005 - El grupo pertenece a varios programas…|El grupo pertenece a varios programas: indica el programa.
 EST_006|EST006|Funcional|Error|EST_006 - El programa indicado no corresponde a…|El programa indicado no corresponde a los programas del grupo.
 MQR_008|MQR008|Funcional|Error|MQR_008 - Este grupo lo comparten varios…|Este grupo lo comparten varios programas: elige el programa al que perteneces para matricularte.
-MQR_010|MQR010|Funcional|Error|MQR_010 - Superaste el número de intentos…|Superaste el número de intentos permitidos con un código de matrícula inválido. Inténtalo de nuevo en {}.
-CTA_001|CTA001|Funcional|Información|CTA_001 - Activa|Activa
-CTA_002|CTA002|Funcional|Información|CTA_002 - Pendiente de verificación|Pendiente de verificación
-CTA_003|CTA003|Funcional|Información|CTA_003 - Pendiente de sincronización|Pendiente de sincronización
 COO_002|COO002|Funcional|Error|COO_002 - Coordinas varios programas: selecciona…|Coordinas varios programas: selecciona el programa que quieres consultar.
 COO_003|COO003|Funcional|Error|COO_003 - El programa indicado no pertenece a tu…|El programa indicado no pertenece a tu coordinación.
 ALR_001|ALR001|Funcional|Confirmación|ALR_001 - Las alertas de inasistencia están…|Las alertas de inasistencia están deshabilitadas.
@@ -548,8 +543,22 @@ RPT_ASISTENCIA_ESTADO_SIN_REGISTRO|INF012|Funcional|Información|RPT_ASISTENCIA_
 RPT_ASISTENCIA_ESTADO_ASISTIO|INF013|Funcional|Información|RPT_ASISTENCIA_ESTADO_ASISTIO - ASISTIÓ|ASISTIÓ
 RPT_ASISTENCIA_ESTADO_NO_ASISTIO|INF014|Funcional|Información|RPT_ASISTENCIA_ESTADO_NO_ASISTIO|NO ASISTIÓ
 RPT_ASISTENCIA_ESTADO_CANCELADA|INF015|Funcional|Información|RPT_ASISTENCIA_ESTADO_CANCELADA|CANCELADA
-GRUP_004|GRUP004|Funcional|Error|GRUP_004 - Ya existe un grupo con ese código…|Ya existe un grupo con ese código para la asignatura en el período académico.
-MQR_009|MQR009|Funcional|Error|MQR_009 - La matrícula por código está…|La matrícula por código está deshabilitada por la institución.
+PRM_013|PRM013|Funcional|Confirmación|PRM_013 - Parámetro sincronizado desde el…|Parámetro sincronizado desde el catálogo externo.
+PRM_014|PRM014|Funcional|Confirmación|PRM_014 - El evento ya había sido procesado.|El evento ya había sido procesado.
+PRM_015|PRM015|Funcional|Confirmación|PRM_015 - Se ignoró un evento más antiguo que el…|Se ignoró un evento más antiguo que el último aplicado.
+PRM_016|PRM016|Funcional|Confirmación|PRM_016 - El parámetro no existe en este…|El parámetro no existe en este sistema; se ignoró.
+PRM_017|PRM017|Funcional|Error|PRM_017 - El valor debe ser una lista de rangos…|El valor debe ser una lista de rangos de red válidos separados por comas (por ejemplo 10.0.0.0/8,192.168.0.0/16).
 SES_029|SES029|Funcional|Error|SES_029 - La sesión debe empezar en una fecha y…|La sesión debe empezar en una fecha y hora futuras; no se puede programar ni mover una sesión a un momento que ya pasó.
 SES_030|SES030|Funcional|Error|SES_030 - La sesión no puede durar más de … horas.|La sesión no puede durar más de {} horas.
 SES_031|SES031|Funcional|Error|SES_031 - La solicitud venció porque la sesión…|La solicitud venció porque la sesión ya empezó; el docente debe solicitar una nueva fecha.
+GRUP_004|GRUP004|Funcional|Error|GRUP_004 - Ya existe un grupo con ese código…|Ya existe un grupo con ese código para la asignatura en el período académico.
+MQR_009|MQR009|Funcional|Error|MQR_009 - La matrícula por código está…|La matrícula por código está deshabilitada por la institución.
+MQR_010|MQR010|Funcional|Error|MQR_010 - Superaste el número de intentos…|Superaste el número de intentos permitidos con un código de matrícula inválido. Inténtalo de nuevo en {}.
+CTA_001|CTA001|Funcional|Información|CTA_001 - Activa|Activa
+CTA_002|CTA002|Funcional|Información|CTA_002 - Pendiente de verificación|Pendiente de verificación
+CTA_003|CTA003|Funcional|Información|CTA_003 - Pendiente de sincronización|Pendiente de sincronización
+PLA_007|PLA007|Funcional|Error|PLA_007 - El INP del plan debe ser un año (por…|El INP del plan debe ser un año (por ejemplo 2027) o un año con su periodo (por ejemplo 20271), entre {} y {}.
+DEC_021|DEC021|Funcional|Error|DEC_021 - La persona ya está registrada como…|La persona ya está registrada como decano, pero está inactiva. Actívala desde la lista de decanos.
+COO_004|COO004|Funcional|Error|COO_004 - La persona ya está registrada como…|La persona ya está registrada como coordinador.
+COO_005|COO005|Funcional|Error|COO_005 - La persona ya está registrada como…|La persona ya está registrada como coordinador, pero está inactiva. Actívala desde la lista de coordinadores.
+RTM_001|RTM001|Funcional|Error|RTM_001 - Tienes demasiadas pestañas abiertas…|Tienes demasiadas pestañas abiertas con actualizaciones en tiempo real. Cierra alguna y vuelve a intentar.

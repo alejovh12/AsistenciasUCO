@@ -11,7 +11,10 @@ import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
 public enum DecanoErrorCode implements ErrorDefinition {
     DEC_002("DEC_002", "No se puede desactivar al decano de una facultad con programas activos.", ErrorKind.CONFLICT),
     /** CULM-001 D.9-a (F-ADM-024): la persona ya es decano activo; antes el alta repetida respondia 201 sin crear nada. */
-    DEC_020("DEC_020", "La persona ya está registrada como decano.", ErrorKind.CONFLICT);
+    DEC_020("DEC_020", "La persona ya está registrada como decano.", ErrorKind.CONFLICT),
+    /** TD-093: la persona ya es decano, pero inactivo; el alta no lo reactiva (antes respondia exito sin cambiar nada). */
+    DEC_021("DEC_021", "La persona ya está registrada como decano, pero está inactiva. Actívala desde la lista de decanos.",
+            ErrorKind.CONFLICT);
 
     private final String code;
     private final String defaultMessage;

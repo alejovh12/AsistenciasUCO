@@ -44,7 +44,9 @@ class DbFailureClassifierA02Test {
     private static final Set<String> SIN_CLASIFICAR_A_PROPOSITO = Set.of(
             "GEN_001", "SYS_001", "VAL_007",
             "EST_002", "GRUP_002", "SES_002", "MQR_002", "MQR_003", "MQR_009", "MQR_010", "AQR_011", "IAM_001",
-            "FES_010", "ALR_002", "VCE_009", "HOR_010", "HOR_011", "HOR_012", "HOR_013", "HOR_014");
+            "FES_010", "ALR_002", "VCE_009", "HOR_010", "HOR_011", "HOR_012", "HOR_013", "HOR_014",
+            // TD-104: el tope de conexiones de tiempo real lo aplica el backend (429), la BD nunca lo devuelve
+            "RTM_001");
 
     @ParameterizedTest
     @CsvSource({
