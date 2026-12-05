@@ -25,6 +25,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * CULM-001 / DEC-064 (HU047): el coordinador del programa cancela una sesion creada manualmente por el docente. El ambito del
@@ -69,8 +72,9 @@ public final class CancelarSesionCoordinadorUseCaseImpl implements CancelarSesio
         final SesionCancelada cancelada = repositorio.cancelarPorCoordinador(
                 comando.sesionId(), comando.codigoMotivo(), comando.observacion(), comando.usuarioEjecutor());
 
-        avisarEstudiantesYDocente(comando, motivoGuardado(comando));
-        publicarEvento(cancelada, sesion);
+        final List<DestinatarioSesionManual> destinatarios = consultarDestinatarios(comando);
+        avisarEstudiantesYDocente(comando, motivoGuardado(comando), destinatarios);
+        publicarEvento(cancelada, sesion, destinatarios);
         return new Resultado(
                 cancelada.idSesion(),
                 cancelada.idGrupo(),
@@ -93,10 +97,9 @@ public final class CancelarSesionCoordinadorUseCaseImpl implements CancelarSesio
      * {@code usp_consultar_destinatarios_solicitud_sesion}, que solo cubre sesiones con solicitud; una sesion manual anterior a DEC-065
      * (sin solicitud) devuelve lista vacia y no se avisa por correo (el evento realtime se publica igual). Mejor esfuerzo.
      */
-    private void avisarEstudiantesYDocente(final Comando comando, final String motivo) {
+    private void avisarEstudiantesYDocente(final Comando comando, final String motivo,
+                                           final List<DestinatarioSesionManual> destinatarios) {
         try {
-            final List<DestinatarioSesionManual> destinatarios = repositorio.consultarDestinatariosSolicitud(
-                    comando.sesionId(), comando.usuarioEjecutor());
             final List<DestinatarioSesionManual> avisables = destinatarios.stream()
                     .filter(d -> DestinatarioSesionManual.TIPO_ESTUDIANTE.equals(d.tipo())
                             || DestinatarioSesionManual.TIPO_DOCENTE.equals(d.tipo()))
@@ -119,7 +122,19 @@ public final class CancelarSesionCoordinadorUseCaseImpl implements CancelarSesio
         }
     }
 
-    private void publicarEvento(final SesionCancelada cancelada, final SesionProcedenciaRepositoryProjection sesion) {
+    /** Mejor esfuerzo: un fallo al consultar los destinatarios no cambia la respuesta (sin aviso ni destinatarios del evento). */
+    private List<DestinatarioSesionManual> consultarDestinatarios(final Comando comando) {
+        try {
+            return repositorio.consultarDestinatariosSolicitud(comando.sesionId(), comando.usuarioEjecutor());
+        } catch (final RuntimeException exception) {
+            LOGGER.warn("No fue posible consultar los destinatarios de la sesion {}: {}", comando.sesionId(),
+                    exception.getClass().getSimpleName());
+            return List.of();
+        }
+    }
+
+    private void publicarEvento(final SesionCancelada cancelada, final SesionProcedenciaRepositoryProjection sesion,
+                                final List<DestinatarioSesionManual> destinatarios) {
         final Map<String, Object> payload = new HashMap<>();
         payload.put("grupo", cancelada.idGrupo().toString());
         payload.put("sesion", cancelada.idSesion().toString());
@@ -130,7 +145,13 @@ public final class CancelarSesionCoordinadorUseCaseImpl implements CancelarSesio
             payload.put("fechaHoraInicioUtc", sesion.fechaHoraInicio().toInstant(ZoneOffset.UTC).toString());
         }
         try {
-            realtime.publish(RealtimeEvent.of(EVENTO_SESION_CANCELADA, payload));
+            // El toast global llega por el canal SSE del usuario: el evento nombra a los estudiantes del grupo (los que reciben el correo).
+            final Set<UUID> estudiantes = destinatarios.stream()
+                    .filter(d -> DestinatarioSesionManual.TIPO_ESTUDIANTE.equals(d.tipo()))
+                    .map(DestinatarioSesionManual::idUsuario)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toUnmodifiableSet());
+            realtime.publish(RealtimeEvent.paraDestinatarios(EVENTO_SESION_CANCELADA, payload, estudiantes));
         } catch (final RuntimeException exception) {
             LOGGER.warn("No fue posible publicar el evento de la sesion cancelada {}: {}", cancelada.idSesion(),
                     exception.getClass().getSimpleName());
