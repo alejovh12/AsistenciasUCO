@@ -4,6 +4,8 @@ import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.SesionProcedenciaRepositoryProjection;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +37,19 @@ class SesionesEstudianteAcotadasSqlServerIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    private DatosAcademicosFixture datos;
+
+    @BeforeEach
+    void prepararDatos() {
+        datos = new DatosAcademicosFixture(jdbc);
+        datos.crear();
+    }
+
+    @AfterEach
+    void eliminarDatos() {
+        datos.eliminar();
+    }
 
     private record Par(UUID estudiante, UUID asignatura) { }
 

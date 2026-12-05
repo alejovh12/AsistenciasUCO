@@ -3,6 +3,8 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.s
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.SesionProcedenciaRepositoryProjection;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +39,19 @@ class SesionesProcedenciaPaginaMultigrupoSqlServerIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    private DatosAcademicosFixture datos;
+
+    @BeforeEach
+    void prepararDatos() {
+        datos = new DatosAcademicosFixture(jdbc);
+        datos.crear();
+    }
+
+    @AfterEach
+    void eliminarDatos() {
+        datos.eliminar();
+    }
 
     /** Hasta {@code porGrupo} sesiones de cada uno de los primeros {@code grupos} grupos con al menos esa cantidad. */
     private List<UUID> paginaMultigrupo(final int grupos, final int porGrupo) {

@@ -3,6 +3,8 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.s
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.AsistenciaSesionEstudianteProjection;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +45,19 @@ class AsistenciaSesionEstudianteJpaParityIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    private DatosAcademicosFixture datos;
+
+    @BeforeEach
+    void prepararDatos() {
+        datos = new DatosAcademicosFixture(jdbc);
+        datos.crear();
+    }
+
+    @AfterEach
+    void eliminarDatos() {
+        datos.eliminar();
+    }
 
     @Test
     void la_consulta_jpa_coincide_con_el_oraculo_jdbc_para_un_estudiante_con_asistencia_registrada() {
