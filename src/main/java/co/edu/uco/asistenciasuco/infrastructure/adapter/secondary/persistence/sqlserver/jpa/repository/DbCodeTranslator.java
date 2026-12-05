@@ -27,7 +27,7 @@ final class DbCodeTranslator {
     static RuntimeException traducir(final PersistenceException exception, final String entidadNoEncontrada) {
         final String codigo = codigoDe(exception);
         if (codigo == null) {
-            return exception;
+            return DbExceptionTranslator.translateNativeError(exception).orElse(exception);
         }
         return switch (codigo) {
             case "GEN_001" -> ResourceNotFoundException.conParametros(MensajeUsuarioErrorCode.GEN_001, entidadNoEncontrada);

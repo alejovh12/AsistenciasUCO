@@ -26,6 +26,8 @@ import co.edu.uco.asistenciasuco.application.exception.business.ConflictExceptio
 import co.edu.uco.asistenciasuco.application.exception.business.FeatureUnavailableException;
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
 import co.edu.uco.asistenciasuco.application.exception.business.ResourceNotFoundException;
+import co.edu.uco.asistenciasuco.application.exception.catalog.DependenciaErrorCode;
+import co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicationException;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorDefinition;
 import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.CommonErrorCode;
@@ -35,6 +37,7 @@ import co.edu.uco.asistenciasuco.crosscutting.sanitization.SensitiveDataSanitize
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -178,6 +181,8 @@ public final class DbExceptionTranslator {
             MensajeUsuarioErrorCode.REC_006,
             MensajeUsuarioErrorCode.REC_007,
             MensajeUsuarioErrorCode.REC_010,
+            DatabaseErrorCode.ARC_007,
+            DatabaseErrorCode.SES_032,
             CommonErrorCode.CONFLICT
     );
     private static final Set<ErrorDefinition> VALIDATION_CODES = Set.of(
@@ -241,6 +246,7 @@ public final class DbExceptionTranslator {
             MensajeUsuarioErrorCode.REC_003,
             MensajeUsuarioErrorCode.REC_004,
             MensajeUsuarioErrorCode.REC_008,
+            DatabaseErrorCode.SES_033,
             CommonErrorCode.VALIDATION_ERROR
     );
 
@@ -334,6 +340,37 @@ public final class DbExceptionTranslator {
         return Optional.empty();
     }
 
+    /**
+     * TD-007: los SP de lectura relanzan el error nativo de SQL Server con su numero intacto. Se clasifica por
+     * {@link SQLException#getErrorCode()} (nunca por el texto) recorriendo la cadena de causas; vacio si el numero no se conoce
+     * (sigue siendo un fallo tecnico).
+     */
+    public static Optional<RuntimeException> translateNativeError(final Throwable exception) {
+        for (Throwable actual = exception; actual != null; actual = actual.getCause()) {
+            if (actual instanceof SQLException sql) {
+                final RuntimeException traducida = translateNativeNumber(sql.getErrorCode(), exception);
+                if (traducida != null) {
+                    return Optional.of(traducida);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static RuntimeException translateNativeNumber(final int number, final Throwable original) {
+        return switch (number) {
+            // Clave unica / PK duplicada (2627, 2601) y violacion de FK o CHECK (547): conflicto con el estado actual.
+            case 2627, 2601, 547 -> new ConflictException(CommonErrorCode.CONFLICT);
+            // Interbloqueo con esta peticion como victima: reintentable.
+            case 1205 -> InternalApplicationException.servicioNoDisponible(DependenciaErrorCode.ERR_BD_NO_DISPONIBLE, original);
+            // Zona horaria invalida en AT TIME ZONE: configuracion de la BD, fallo tecnico clasificado.
+            case 9820 -> InternalApplicationException.tecnico(DatabaseErrorCode.ERR_DB_NATIVE_CONFIGURATION, original);
+            // Cadena o dato binario truncado: dato de entrada demasiado largo.
+            case 8152 -> new ValidationException(CommonErrorCode.VALIDATION_ERROR);
+            default -> null;
+        };
+    }
+
     public static void throwIfFailed(
             final boolean successful,
             final String userMessage,
@@ -350,6 +387,16 @@ public final class DbExceptionTranslator {
 
         if (DatabaseErrorCode.FEATURE_UNAVAILABLE.equals(code)) {
             throw new FeatureUnavailableException(code.defaultMessage());
+        }
+
+        // TD-007: SYS_001 trae el numero del error nativo como campo estructurado; se usa la misma tabla que en los SP de lectura.
+        if (DatabaseErrorCode.ERR_DB_SYSTEM_ERROR.equals(code)) {
+            DbTechnicalError.parse(technicalMessage).map(DbTechnicalError::numeroNativo)
+                    .filter(java.util.OptionalInt::isPresent)
+                    .map(numero -> translateNativeNumber(numero.getAsInt(), null))
+                    .ifPresent(traducida -> {
+                        throw traducida;
+                    });
         }
 
         // CULM-001 D.1/D.2: el mensaje de usuario de REV_020 (ultima fecha local admitida), REV_022 (categoria) y REV_023 (maximo)
