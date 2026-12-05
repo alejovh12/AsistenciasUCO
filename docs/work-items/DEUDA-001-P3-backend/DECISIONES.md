@@ -63,3 +63,12 @@ Autorizadas por el orquestador sobre pruebas congeladas de TD-CULM001-D-04; se r
    rechazo definitivo. Pruebas nuevas en `SoporteArchivoJpaRepositoryTest`. Nota: al relanzarse el 503 en el registro, `SubirArchivoUseCaseImpl`
    no compensa el objeto subido (el interbloqueo revierte la fila); queda un objeto huerfano en MinIO, misma deuda residual del punto 1.
 
+
+## Revisión del orquestador tras el hallazgo 4 (2026-12-05)
+
+Al relanzar sin envolver el 503 transitorio en `registrarBorrador`, `SubirArchivoUseCaseImpl` dejaba de compensar el objeto recién
+subido a MinIO (solo compensaba `SoporteMetadataRechazadaException`), lo que creaba huérfanos que antes no existían. Corrección:
+el caso de uso captura también `ApplicationException` (el único caso que el adaptador deja pasar sin envolver es la
+indisponibilidad transitoria, con ROLLBACK del SP), compensa el objeto y relanza la misma excepción (503 con Retry-After), tanto en
+el primer intento como en el reintento. Pruebas nuevas (no congeladas) en `SubirArchivoUseCaseImplTest`, escritas en rojo primero.
+El contrato del puerto documenta esta salida.

@@ -20,6 +20,8 @@ public interface SoporteArchivoMetadataPort {
      *
      * @throws SoporteMetadataRechazadaException  la DB rechazo el registro de forma definitiva (nada se escribio)
      * @throws SoporteMetadataNoDisponibleException resultado desconocido (transporte/timeout): puede haber o no fila
+     * @throws co.edu.uco.asistenciasuco.application.exception.ApplicationException indisponibilidad transitoria de SQL (503, p. ej.
+     *         interbloqueo) relanzada sin envolver: el SP hizo ROLLBACK y nada se escribio
      */
     void registrarBorrador(RegistrarSoporteBorrador comando);
 
