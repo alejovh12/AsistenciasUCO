@@ -13,13 +13,15 @@ import java.util.Objects;
 
 /**
  * Depuracion de soportes en borrador que nunca se adjuntaron a una solicitud. El plazo (ARCHIVO/DIAS_DEPURACION_BORRADOR) lo aplica
- * la base de datos al consultar los vencidos; aqui, por cada uno y hasta el maximo por corrida, se borra el objeto de storage (siempre,
- * sin consultar antes si existe) y SOLO despues se marca la fila huerfana. Si el borrado falla, la fila no se marca y se reintenta en
- * la siguiente pasada; un fallo en un soporte no detiene a los demas.
+ * la base de datos al consultar los vencidos; aqui, por cada uno y hasta el maximo por corrida, se marca PRIMERO la fila huerfana (el SP
+ * revalida con UPDLOCK que siga sin solicitud) y SOLO si la marca tuvo exito se borra el objeto de storage (siempre, sin consultar
+ * antes si existe). Asi, si un estudiante adjunta el borrador entre la consulta y la marca, la BD rechaza la marca y los bytes se
+ * conservan. Si el borrado falla tras marcar, el objeto queda huerfano en MinIO (fuga de almacenamiento aceptada, se registra en
+ * ERROR con el id y la clave); un fallo en un soporte no detiene a los demas.
  */
 public final class DepurarSoportesBorradorUseCaseImpl implements DepurarSoportesBorradorUseCase {
 
-    static final int MAXIMO_PERMITIDO_POR_CORRIDA = 1000;
+    public static final int MAXIMO_PERMITIDO_POR_CORRIDA = 1000;
     private static final Logger LOGGER = LoggerFactory.getLogger(DepurarSoportesBorradorUseCaseImpl.class);
 
     private final SoporteBorradorDepuracionPort soportes;
@@ -58,12 +60,18 @@ public final class DepurarSoportesBorradorUseCaseImpl implements DepurarSoportes
 
     private boolean depurar(final SoporteBorradorVencido vencido) {
         try {
-            borrarObjeto(vencido);
             soportes.marcarHuerfano(vencido.idArchivoSoporte());
+        } catch (final RuntimeException exception) {
+            LOGGER.warn("No fue posible marcar huerfano el soporte borrador {}; no se borra el objeto: {}", vencido.idArchivoSoporte(),
+                    exception.getClass().getSimpleName());
+            return false;
+        }
+        try {
+            borrarObjeto(vencido);
             return true;
         } catch (final RuntimeException exception) {
-            LOGGER.warn("No fue posible depurar el soporte borrador {}: {}", vencido.idArchivoSoporte(),
-                    exception.getClass().getSimpleName());
+            LOGGER.error("Soporte borrador {} marcado huerfano pero el objeto {} no se pudo borrar de storage (objeto huerfano): {}",
+                    vencido.idArchivoSoporte(), vencido.idArchivoSoporte(), exception.getClass().getSimpleName());
             return false;
         }
     }

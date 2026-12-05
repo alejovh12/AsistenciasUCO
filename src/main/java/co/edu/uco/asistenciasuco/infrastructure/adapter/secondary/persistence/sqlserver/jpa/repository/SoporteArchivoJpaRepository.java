@@ -2,6 +2,7 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.s
 
 import co.edu.uco.asistenciasuco.application.exception.ApplicationException;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteArchivoMetadataPort;
+import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteBorradorDepuracionPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.SpSoporteArchivoAutorizadoEntity;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.SpSoporteBorradorVencidoEntity;
@@ -42,15 +43,13 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
     static final String SQL_CONSULTAR_VENCIDOS = """
             EXEC dbo.usp_consultar_soportes_borrador_vencidos
                  @idCorrelacion = :idCorrelacion,
-                 @fechaReferenciaUtc = :fechaReferenciaUtc,
                  @maximoRegistros = :maximoRegistros
             """;
 
     static final String SQL_MARCAR_HUERFANO = """
             EXEC dbo.usp_marcar_soporte_huerfano
                  @idArchivoSoporte = :idArchivoSoporte,
-                 @idCorrelacion = :idCorrelacion,
-                 @fechaReferenciaUtc = :fechaReferenciaUtc
+                 @idCorrelacion = :idCorrelacion
             """;
 
     static final String SQL_REGISTRAR_SOPORTE = """
@@ -96,6 +95,7 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
         try {
             procedureExecutor.execute(OP_REGISTRAR_SOPORTE, SQL_REGISTRAR_SOPORTE, parametros, correlationId);
         } catch (final ApplicationException rechazo) {
+            relanzarSiEsTransitorio(rechazo);
             // La DB respondio con un rechazo de negocio (ARC_00x/SEC_001...): no se escribio nada.
             throw new SoporteMetadataRechazadaException("La DB rechazo el registro del soporte.", rechazo);
         } catch (final DatabaseOperationException tecnico) {
@@ -135,8 +135,7 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
                     "No fue posible consultar los soportes borrador vencidos desde base de datos.",
                     () -> entityManager.createNativeQuery(SQL_CONSULTAR_VENCIDOS, SpSoporteBorradorVencidoEntity.class)
                             .setParameter("idCorrelacion", correlationId)
-                            // null: la BD usa su propio reloj; el plazo sale de ARCHIVO/DIAS_DEPURACION_BORRADOR.
-                            .setParameter("fechaReferenciaUtc", null)
+                            // Sin @fechaReferenciaUtc: el SP usa su reloj (SYSUTCDATETIME()); el plazo sale de ARCHIVO/DIAS_DEPURACION_BORRADOR.
                             .setParameter("maximoRegistros", maximoRegistros)
                             .getResultList().stream()
                             .map(fila -> toVencido((SpSoporteBorradorVencidoEntity) fila))
@@ -155,15 +154,29 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
         final Map<String, Object> parametros = new LinkedHashMap<>();
         parametros.put("idArchivoSoporte", idArchivoSoporte);
         parametros.put("idCorrelacion", correlationId);
-        parametros.put("fechaReferenciaUtc", null);
 
         try {
             procedureExecutor.execute(OP_MARCAR_HUERFANO, SQL_MARCAR_HUERFANO, parametros, correlationId);
         } catch (final ApplicationException rechazo) {
+            relanzarSiEsTransitorio(rechazo);
             // ARC_007 (no elegible) / ARC_001 (inexistente): la DB respondio y no escribio nada.
             throw new SoporteMetadataRechazadaException("La DB rechazo la marca de soporte huerfano.", rechazo);
         } catch (final DatabaseOperationException tecnico) {
             throw clasificarFalloTecnico(tecnico);
+        }
+    }
+
+    /**
+     * TD-007: un error nativo transitorio (interbloqueo 1205 o espera de bloqueo 1222) llega traducido como
+     * {@code ERR_BD_NO_DISPONIBLE} (SERVICE_UNAVAILABLE). No es un rechazo de negocio: se relanza tal cual para que el cliente reciba
+     * 503 con Retry-After en lugar de un 500 por envolverlo en {@link SoporteMetadataRechazadaException}.
+     */
+    private static void relanzarSiEsTransitorio(final ApplicationException rechazo) {
+        final boolean transitorio = rechazo.getErrorDefinition()
+                .map(definicion -> definicion.kind() == ErrorKind.SERVICE_UNAVAILABLE)
+                .orElse(false);
+        if (transitorio) {
+            throw rechazo;
         }
     }
 

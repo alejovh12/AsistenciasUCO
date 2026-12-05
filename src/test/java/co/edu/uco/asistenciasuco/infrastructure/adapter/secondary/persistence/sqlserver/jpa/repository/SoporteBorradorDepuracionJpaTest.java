@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -64,14 +65,14 @@ class SoporteBorradorDepuracionJpaTest {
     }
 
     @Test
-    void consultar_vencidos_ejecuta_el_sp_con_correlacion_maximo_y_fecha_de_referencia_nula() {
+    void consultar_vencidos_ejecuta_el_sp_con_correlacion_y_maximo_sin_enviar_fecha_de_referencia() {
         when(query.getResultList()).thenReturn(Collections.emptyList());
 
         assertTrue(repository.consultarVencidos(25).isEmpty());
 
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_consultar_soportes_borrador_vencidos"), any(Class.class));
         verify(query).setParameter("idCorrelacion", CORRELATION);
-        verify(query).setParameter("fechaReferenciaUtc", null);
+        verify(query, never()).setParameter(eq("fechaReferenciaUtc"), any());
         verify(query).setParameter("maximoRegistros", 25);
         verify(entityManager, never()).createStoredProcedureQuery(anyString());
     }
@@ -97,7 +98,7 @@ class SoporteBorradorDepuracionJpaTest {
     }
 
     @Test
-    void marcar_huerfano_ejecuta_el_sp_con_id_correlacion_y_fecha_de_referencia_nula() {
+    void marcar_huerfano_ejecuta_el_sp_con_id_y_correlacion_sin_enviar_fecha_de_referencia() {
         when(query.getResultList()).thenReturn(Collections.singletonList(new Object[]{CORRELATION, "ok", "", true}));
 
         repository.marcarHuerfano(FILE);
@@ -105,7 +106,7 @@ class SoporteBorradorDepuracionJpaTest {
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_marcar_soporte_huerfano"));
         verify(query).setParameter("idArchivoSoporte", FILE);
         verify(query).setParameter("idCorrelacion", CORRELATION);
-        verify(query).setParameter("fechaReferenciaUtc", null);
+        verify(query, never()).setParameter(eq("fechaReferenciaUtc"), any());
     }
 
     @Test

@@ -32,8 +32,9 @@ import static org.mockito.Mockito.when;
 /**
  * DEUDA-001 P3 (TD-CULM001-D-04, PLAN 2.2): depuracion de soportes en borrador. Una pasada pide los vencidos a la BD (el plazo de
  * 7 dias lo aplica {@code usp_consultar_soportes_borrador_vencidos} con el parametro ARCHIVO/DIAS_DEPURACION_BORRADOR), borra el
- * objeto {@code soportes/<id>} (el adaptador de storage deriva la clave de {@code fileId}) y SOLO despues marca la fila huerfana.
- * El borrado se llama siempre, sin consultar antes {@code exists}.
+ * marca la fila huerfana (la BD revalida con UPDLOCK que siga sin solicitud) y SOLO si la marca tuvo exito borra el objeto
+ * {@code soportes/<id>} (el adaptador de storage deriva la clave de {@code fileId}). El borrado se llama siempre, sin consultar
+ * antes {@code exists}. Revision independiente: marcar primero evita borrar bytes de un soporte que se adjunto en la carrera.
  */
 class DepurarSoportesBorradorUseCaseImplTest {
 
@@ -63,29 +64,30 @@ class DepurarSoportesBorradorUseCaseImplTest {
     }
 
     @Test
-    void borra_el_objeto_y_luego_marca_cada_vencido() {
+    void marca_y_luego_borra_el_objeto_de_cada_vencido() {
         when(soportes.consultarVencidos(MAXIMO)).thenReturn(List.of(vencido(A), vencido(B)));
 
         final Resultado resultado = useCase.execute();
 
         final InOrder orden = inOrder(almacenamiento, soportes);
-        orden.verify(almacenamiento).delete(A.toString());
         orden.verify(soportes).marcarHuerfano(A);
-        orden.verify(almacenamiento).delete(B.toString());
+        orden.verify(almacenamiento).delete(A.toString());
         orden.verify(soportes).marcarHuerfano(B);
+        orden.verify(almacenamiento).delete(B.toString());
         assertEquals(new Resultado(2, 2, 0), resultado);
     }
 
     @Test
-    void si_el_borrado_falla_no_marca_y_sigue_con_el_siguiente() {
+    void si_el_borrado_falla_tras_marcar_cuenta_el_fallo_y_sigue_con_el_siguiente() {
         when(soportes.consultarVencidos(MAXIMO)).thenReturn(List.of(vencido(A), vencido(B), vencido(C)));
         doThrow(new StorageUnavailableException("minio caido", new RuntimeException())).when(almacenamiento).delete(B.toString());
 
         final Resultado resultado = useCase.execute();
 
         verify(soportes).marcarHuerfano(A);
-        verify(soportes, never()).marcarHuerfano(B);
+        verify(soportes).marcarHuerfano(B);
         verify(soportes).marcarHuerfano(C);
+        verify(almacenamiento).delete(A.toString());
         verify(almacenamiento).delete(C.toString());
         assertEquals(new Resultado(3, 2, 1), resultado);
     }
@@ -108,9 +110,21 @@ class DepurarSoportesBorradorUseCaseImplTest {
 
         final Resultado resultado = useCase.execute();
 
-        verify(almacenamiento).delete(A.toString());
+        verify(almacenamiento, never()).delete(A.toString());
+        verify(almacenamiento).delete(B.toString());
         verify(soportes).marcarHuerfano(B);
         assertEquals(new Resultado(2, 1, 1), resultado);
+    }
+
+    @Test
+    void si_la_marca_se_rechaza_nunca_borra_el_objeto_aunque_sea_el_unico() {
+        when(soportes.consultarVencidos(MAXIMO)).thenReturn(List.of(vencido(A)));
+        doThrow(new SoporteMetadataRechazadaException("ARC_007", new RuntimeException())).when(soportes).marcarHuerfano(A);
+
+        final Resultado resultado = useCase.execute();
+
+        verifyNoInteractions(almacenamiento);
+        assertEquals(new Resultado(1, 0, 1), resultado);
     }
 
     @Test

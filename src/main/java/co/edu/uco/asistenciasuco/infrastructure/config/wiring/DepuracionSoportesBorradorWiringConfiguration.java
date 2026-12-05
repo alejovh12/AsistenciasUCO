@@ -6,6 +6,8 @@ import co.edu.uco.asistenciasuco.application.features.archivo.depurarsoportesbor
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.FileStoragePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteBorradorDepuracionPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.scheduler.DepuracionSoportesBorradorScheduler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -21,13 +23,25 @@ import java.time.Duration;
 @ConditionalOnProperty(name = "app.archivo.depuracion-borrador.enabled", havingValue = "true", matchIfMissing = true)
 public class DepuracionSoportesBorradorWiringConfiguration {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(DepuracionSoportesBorradorWiringConfiguration.class);
+
     @Bean
     public DepurarSoportesBorradorUseCase depurarSoportesBorradorUseCase(
             final SoporteBorradorDepuracionPort soportes,
             final FileStoragePort fileStoragePort,
             @Value("${app.archivo.depuracion-borrador.maximo-por-corrida:200}") final int maximoPorCorrida
     ) {
-        return new DepurarSoportesBorradorUseCaseImpl(soportes, fileStoragePort, maximoPorCorrida);
+        return new DepurarSoportesBorradorUseCaseImpl(soportes, fileStoragePort, acotarMaximo(maximoPorCorrida));
+    }
+
+    /** Un valor fuera de 1..1000 se acota con un WARN en lugar de impedir el arranque del backend. */
+    private static int acotarMaximo(final int configurado) {
+        final int acotado = Math.max(1, Math.min(DepurarSoportesBorradorUseCaseImpl.MAXIMO_PERMITIDO_POR_CORRIDA, configurado));
+        if (acotado != configurado) {
+            LOGGER.warn("app.archivo.depuracion-borrador.maximo-por-corrida={} fuera del rango 1..{}; se usa {}.", configurado,
+                    DepurarSoportesBorradorUseCaseImpl.MAXIMO_PERMITIDO_POR_CORRIDA, acotado);
+        }
+        return acotado;
     }
 
     /** Job del servidor (no polling del cliente): el plazo de 7 dias vive en la BD (ARCHIVO/DIAS_DEPURACION_BORRADOR). */
