@@ -57,6 +57,7 @@ public final class CatalogoParametrosHttpParameterCatalogAdapter
     private static final Executor HILOS_VIRTUALES = Executors.newVirtualThreadPerTaskExecutor();
 
     private final HttpClient httpClient;
+    private final Executor ejecutor;
     private final Clock clock;
     private final CatalogoParametrosProviderProperties properties;
     private final CatalogoParametrosM2mClient cliente;
@@ -80,6 +81,16 @@ public final class CatalogoParametrosHttpParameterCatalogAdapter
                                                          final CatalogoParametrosProviderProperties properties,
                                                          final CatalogoParametrosTokenProvider tokenProvider,
                                                          final Clock clock) {
+        this(httpClient, properties, tokenProvider, clock, HILOS_VIRTUALES);
+    }
+
+    /** Constructor con ejecutor inyectable (en pruebas, uno sincrono evita carreras con el refresco asincrono). */
+    public CatalogoParametrosHttpParameterCatalogAdapter(final HttpClient httpClient,
+                                                         final CatalogoParametrosProviderProperties properties,
+                                                         final CatalogoParametrosTokenProvider tokenProvider,
+                                                         final Clock clock,
+                                                         final Executor ejecutor) {
+        this.ejecutor = Objects.requireNonNull(ejecutor, "El ejecutor es obligatorio.");
         this.clock = Objects.requireNonNull(clock, "El reloj es obligatorio.");
         this.httpClient = Objects.requireNonNull(httpClient, "El HttpClient es obligatorio.");
         this.properties = Objects.requireNonNull(properties, "Las propiedades del catalogo son obligatorias.");
@@ -261,7 +272,7 @@ public final class CatalogoParametrosHttpParameterCatalogAdapter
         if (token.isPresent()) {
             return httpClient.sendAsync(cliente.peticion(null, token.get()), handler);
         }
-        return CompletableFuture.supplyAsync(() -> cliente.peticion(null), HILOS_VIRTUALES)
+        return CompletableFuture.supplyAsync(() -> cliente.peticion(null), ejecutor)
                 .thenCompose(peticion -> httpClient.sendAsync(peticion, handler));
     }
 
