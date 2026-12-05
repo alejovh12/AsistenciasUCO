@@ -2,6 +2,7 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.s
 
 import co.edu.uco.asistenciasuco.application.features.admin.exception.CatalogoErrorCode;
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorDefinition;
+import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.CommonErrorCode;
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DbFailureClassifierTd007Test {
 
     private static final String RECURSO = "/td007/db-error-codes.csv";
-    /** Codigos cuyo significado depende del SP publico (operation); se prueban aparte, ver RED.md. */
+    /** Codigos cuyo significado depende del SP publico (operation); se prueban aparte (gen_001/val_007 sin operacion). */
     private static final Set<String> DEPENDIENTES_DE_OPERACION = Set.of("GEN_001", "VAL_007");
     private static final Set<String> TIPOS_TECNICOS = Set.of("SYSTEM_ERROR", "TECHNICAL_ERROR");
     /**
@@ -114,16 +115,15 @@ class DbFailureClassifierTd007Test {
         }
     }
 
-    /** GEN_001 y VAL_007 tienen semantica por SP; sin operacion conocida deben aun asi tener una clasificacion concreta. */
-    @ParameterizedTest
-    @MethodSource("codigosDependientesDeOperacion")
-    void codigos_dependientes_de_operacion_no_caen_en_unclassified_sin_operacion(final String codigo) {
-        assertNotEquals(DatabaseErrorCode.ERR_DB_UNCLASSIFIED.code(),
-                DbFailureClassifier.classify(null, tecnico(codigo), null).code());
+    /** DECISIONES.md 2: sin operacion, GEN_001 es recurso no encontrado (404 generico) y VAL_007 validacion (400). */
+    @Test
+    void gen_001_sin_operacion_es_recurso_no_encontrado() {
+        assertEquals(CommonErrorCode.RESOURCE_NOT_FOUND, DbFailureClassifier.classify(null, tecnico("GEN_001"), null));
     }
 
-    static Stream<String> codigosDependientesDeOperacion() {
-        return DEPENDIENTES_DE_OPERACION.stream().sorted();
+    @Test
+    void val_007_sin_operacion_es_validacion() {
+        assertEquals(CommonErrorCode.VALIDATION_ERROR, DbFailureClassifier.classify(null, tecnico("VAL_007"), null));
     }
 
     @Test
@@ -175,25 +175,11 @@ class DbFailureClassifierTd007Test {
         );
     }
 
+    /** DECISIONES.md 1: la BD garantiza un unico DBCODE= al inicio; el patron anclado es mas estricto y se conserva. */
     @Test
-    void el_dbcode_se_reconoce_aunque_el_mensaje_tecnico_traiga_prefijo() {
-        assertEquals(CatalogoErrorCode.ASI_006,
-                DbFailureClassifier.classify(null, "[CORRELATION_ID=abc] DBCODE=ASI_006|detalle", null));
-        assertEquals(CatalogoErrorCode.ASI_006,
-                DbFailureClassifier.classify(null, "com.microsoft.sqlserver.jdbc.SQLServerException: DBCODE=ASI_006|detalle", null));
-    }
-
-    @Test
-    void dbTechnicalError_extrae_codigo_y_detalle_con_prefijo() {
-        final Optional<DbTechnicalError> parsed = DbTechnicalError.parse("prefijo previo DBCODE=SES_033|detalle");
-
-        assertTrue(parsed.isPresent(), "el formato viejo podia llevar prefijos");
-        assertEquals("SES_033", parsed.orElseThrow().codigo());
-        assertEquals("detalle", parsed.orElseThrow().detalle());
-    }
-
-    @Test
-    void dbCodeOf_extrae_el_codigo_con_prefijo() {
-        assertEquals(Optional.of("CAT_004"), DbExceptionTranslator.dbCodeOf("ruido DBCODE=CAT_004|x"));
+    void un_dbcode_precedido_de_texto_no_se_reconoce_como_codigo() {
+        assertTrue(DbTechnicalError.parse("prefijo DBCODE=SES_001|detalle").isEmpty());
+        assertTrue(DbExceptionTranslator.dbCodeOf("prefijo DBCODE=SES_001|detalle").isEmpty());
+        assertNotEquals(CatalogoErrorCode.ASI_006, DbFailureClassifier.classify(null, "[CORRELATION_ID=abc] DBCODE=ASI_006|detalle", null));
     }
 }
