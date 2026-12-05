@@ -20,13 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * SEC-BASELINE-017 contra SQL Server real: el vínculo {@code issuer + subject → Usuario.id} se aplica en la DB
  * (índices únicos y SP canónicos), no solo en memoria. Cada ejecución usa un emisor aleatorio para no colisionar,
- * pero las filas de vínculo no se pueden borrar con el rol runtime (se conservan revocadas); por eso la prueba solo
- * corre con {@code EXTERNAL_IDENTITY_IT_ALLOW_WRITES=true} sobre una base desechable y se declara SKIP si no.
+ * pero las filas de vínculo no se pueden borrar con el rol runtime (se conservan revocadas); por eso la prueba
+ * exige una base desechable (la del gate de integración lo es) con al menos dos usuarios activos y FALLA si no los hay.
  */
 @Tag("integration")
 @SpringBootTest
@@ -45,12 +44,10 @@ class ExternalIdentityLinkJpaRepositoryIT {
 
     @BeforeEach
     void prepare() {
-        assumeTrue("true".equalsIgnoreCase(System.getenv("EXTERNAL_IDENTITY_IT_ALLOW_WRITES")),
-                "Escribe vínculos permanentes; exige EXTERNAL_IDENTITY_IT_ALLOW_WRITES=true y una base desechable.");
         final List<UUID> users = jdbc.query(
                 "SELECT TOP 2 id FROM dbo.uv_usuario WHERE estaActivoUsuario = 1 ORDER BY id",
                 (rs, row) -> rs.getObject(1, UUID.class));
-        assumeTrue(users.size() == 2, "Se necesitan dos usuarios activos en la base.");
+        assertEquals(2, users.size(), "Se necesitan dos usuarios activos en la base desechable de integración.");
         userA = users.get(0);
         userB = users.get(1);
         CorrelationIdContext.set(UUID.randomUUID());

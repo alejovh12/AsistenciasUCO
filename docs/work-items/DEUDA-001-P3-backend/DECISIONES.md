@@ -22,3 +22,14 @@ Fecha: 2026-12-05.
    `384daa6a48c1722fa1d0fa6e19d5a4f1fbb38d37ac43ebff9544d7f6b34c361c`). Ninguna prueba del backend fija el hash anterior.
 5. **SESION_CANCELADA al dueno.** Las pruebas de coordinador y receso quedan en el alcance: el implementador publica con los
    estudiantes del grupo como destinatarios.
+
+## Cambios del implementador (fase 04) en pruebas NO congeladas
+
+- `MessageUcoLabCatalogoTest`: los conteos fijos 563 -> 562 (codigos de usuario del catalogo) y 145 -> 144 (alias de `application.yml`) se
+  actualizan porque TD-034 retira `ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA` (constante, alias ERR037 y fila del `.psv`). No se relaja ninguna aserción.
+- 16 clases `*IT` de TD-105 (`assumeTrue/assumeFalse` -> `assertTrue/assertFalse` con el mismo mensaje): la condicion de datos que antes omitia
+  el caso ahora lo hace fallar. Los datos los siembra el gate (`prepare_java_integration_fixture.ps1`: MAINT-003G/H y VAL-PRU-04); donde el gate
+  no los tenga se ve como fallo y se corrige con fixture propio.
+- `ExternalIdentityLinkJpaRepositoryIT`: se retira la bandera `EXTERNAL_IDENTITY_IT_ALLOW_WRITES` (la BD del gate es desechable).
+- `CalendarioFestivosContrasteIT`, `MessageUcoLabLiveIT`, `AzureCloudIntegrationIT`: `@Tag("live")`, `fail(...)` sin entorno; el pom excluye
+  `live` por defecto de failsafe (`failsafe.excludedGroups=cuarentena-oleada3,live`).

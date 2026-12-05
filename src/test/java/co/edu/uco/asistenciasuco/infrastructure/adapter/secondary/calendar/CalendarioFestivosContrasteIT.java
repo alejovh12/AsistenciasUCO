@@ -14,17 +14,18 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
  * CULM-001 B.1 (CONTRACT 3.4.1): contraste del calculo local con la fuente principal real (calendariosnacionales.com)
- * para 2026 y 2027. Necesita red: sin ella la prueba se omite con {@code Assumptions} y queda como verificacion manual
- * de la Fase 3.
+ * para 2026 y 2027. Necesita red: sin ella la prueba FALLA de forma explicita (nunca se omite). Es
+ * {@code @Tag("live")}: el gate la excluye; se corre a mano con {@code -Dfailsafe.excludedGroups=cuarentena-oleada3}.
  */
 @Tag("integration")
+@Tag("live")
 class CalendarioFestivosContrasteIT {
 
     @ParameterizedTest
@@ -39,7 +40,7 @@ class CalendarioFestivosContrasteIT {
         try {
             remotos = new CalendariosNacionalesFestivosAdapter(http, catalogo).obtenerFestivos(anio);
         } catch (final CalendarioFestivosException sinRed) {
-            assumeTrue(false, "Sin acceso a calendariosnacionales.com: " + sinRed.getMessage());
+            fail("Sin acceso a calendariosnacionales.com: " + sinRed.getMessage(), sinRed);
             return;
         }
 

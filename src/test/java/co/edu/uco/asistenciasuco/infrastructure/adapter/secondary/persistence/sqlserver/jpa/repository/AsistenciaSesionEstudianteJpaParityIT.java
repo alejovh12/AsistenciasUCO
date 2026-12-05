@@ -17,12 +17,11 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Paridad contra SQL Server real (solo lectura) de la asistencia propia por sesion. Compara la consulta JPA contra un
  * oraculo JDBC escrito aqui, sin reutilizar codigo productivo, y comprueba que un estudiante ajeno no aparece.
- * Los casos sin datos vivos se declaran como SKIP mediante {@code assumeTrue}, nunca como PASS vacio.
+ * Los casos sin datos vivos FALLAN de forma explicita (assertTrue/assertFalse), nunca se omiten ni pasan en vacio.
  */
 @Tag("integration")
 @SpringBootTest
@@ -55,7 +54,7 @@ class AsistenciaSesionEstudianteJpaParityIT {
                 INNER JOIN dbo.uv_grupo g ON g.id = eg.idGrupo
                 ORDER BY eg.idEstudiante, g.idAsignatura
                 """, (rs, row) -> new UUID[] {rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)});
-        assumeTrue(!par.isEmpty(), "No hay asistencia con detalle viva para comparar.");
+        assertTrue(!par.isEmpty(), "No hay asistencia con detalle viva para comparar.");
         final UUID idEstudiante = par.getFirst()[0];
         final UUID idAsignatura = par.getFirst()[1];
 
@@ -81,7 +80,7 @@ class AsistenciaSesionEstudianteJpaParityIT {
                 WHERE NOT EXISTS (SELECT 1 FROM dbo.uv_detalle_asistencia d WHERE d.idAsistencia = a.id)
                 ORDER BY eg.idEstudiante
                 """, (rs, row) -> new UUID[] {rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)});
-        assumeTrue(!par.isEmpty(), "No hay cabeceras sin detalle vivas.");
+        assertTrue(!par.isEmpty(), "No hay cabeceras sin detalle vivas.");
 
         final List<AsistenciaSesionEstudianteProjection> real = new AsistenciaSesionEstudianteJpaRepository(entityManager)
                 .consultarAsistenciaSesiones(par.getFirst()[0], par.getFirst()[1]);
@@ -94,7 +93,7 @@ class AsistenciaSesionEstudianteJpaParityIT {
     void un_estudiante_inexistente_o_ajeno_no_recibe_filas() {
         final List<UUID> asignatura = jdbc.query("SELECT TOP 1 idAsignatura FROM dbo.uv_grupo ORDER BY id",
                 (rs, row) -> rs.getObject(1, UUID.class));
-        assumeTrue(!asignatura.isEmpty(), "No hay asignaturas vivas.");
+        assertTrue(!asignatura.isEmpty(), "No hay asignaturas vivas.");
 
         assertTrue(new AsistenciaSesionEstudianteJpaRepository(entityManager)
                 .consultarAsistenciaSesiones(UUID.randomUUID(), asignatura.getFirst()).isEmpty());

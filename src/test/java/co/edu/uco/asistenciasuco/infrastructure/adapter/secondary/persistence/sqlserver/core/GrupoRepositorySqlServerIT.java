@@ -22,7 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("integration")
 @SpringBootTest
@@ -58,8 +58,8 @@ class GrupoRepositorySqlServerIT {
                    OR UPPER(nombrePerfil) LIKE '%DOCENTE%'
                 ORDER BY idUsuario
                 """);
-        assumeTrue(tipoIdentificacion.isPresent(), "No hay tipos de identificacion para ejecutar la IT.");
-        assumeTrue(ejecutorAutorizado.isPresent(), "No hay usuario DOCENTE para ejecutar la IT (F-COO-004: el coordinador no matricula).");
+        assertTrue(tipoIdentificacion.isPresent(), "No hay tipos de identificacion para ejecutar la IT.");
+        assertTrue(ejecutorAutorizado.isPresent(), "No hay usuario DOCENTE para ejecutar la IT (F-COO-004: el coordinador no matricula).");
 
         final TestIdentity identity = uniqueIdentity("rollback");
         assertCounts(identity, 0, 0, 0, 0);
@@ -113,8 +113,8 @@ class GrupoRepositorySqlServerIT {
                         UUID.fromString(String.valueOf(resultSet.getObject("idTitular")))
                 });
 
-        assumeTrue(tipoIdentificacion.isPresent(), "No hay tipos de identificacion para ejecutar la IT.");
-        assumeTrue(!grupoYTitular.isEmpty(),
+        assertTrue(tipoIdentificacion.isPresent(), "No hay tipos de identificacion para ejecutar la IT.");
+        assertTrue(!grupoYTitular.isEmpty(),
                 "No hay grupo habilitado, con cupos y docente titular para validar success path.");
         final UUID grupo = grupoYTitular.get(0)[0];
         final UUID titular = grupoYTitular.get(0)[1];

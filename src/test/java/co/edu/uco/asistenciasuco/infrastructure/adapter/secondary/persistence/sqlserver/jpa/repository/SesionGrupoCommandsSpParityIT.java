@@ -32,7 +32,7 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * LB-008 JPA-02B — paridad REAL sobre SQL Server de los siete commands core (Sesion y Grupo), ejercitados
@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * excepcion, codigo funcional/tecnico y efecto en DB, y el log BEFORE/AFTER debe coincidir linea a linea.
  *
  * <p>Oraculo absoluto: efectos DB contados directamente en tablas. Un escenario sin coordinador activo en la
- * DB se marca {@code assumeTrue} (skip explicito), no PASS.</p>
+ * DB falla de forma explicita, no pasa en vacio.</p>
  */
 @Tag("integration")
 @SpringBootTest
@@ -187,7 +187,7 @@ class SesionGrupoCommandsSpParityIT {
     void GRP_01_crear_grupo_sin_ejecutor_es_rechazo_funcional_sin_efectos() {
         final Optional<UUID> asignatura = primerUuid("SELECT TOP 1 id FROM dbo.uv_asignatura ORDER BY id");
         final Optional<UUID> periodo = primerUuid("SELECT TOP 1 id FROM dbo.PeriodoAcademico ORDER BY id");
-        assumeTrue(asignatura.isPresent() && periodo.isPresent(), "No hay asignatura o periodo para la IT.");
+        assertTrue(asignatura.isPresent() && periodo.isPresent(), "No hay asignatura o periodo para la IT.");
 
         final Outcome outcome = ejecutar("GRP_01", () -> grupoRepositoryPort.crearGrupo(new CrearGrupoRepositoryDTO(
                 UUID.randomUUID(), asignatura.get(), periodo.get(), ThreadLocalRandom.current().nextInt(900_000, 990_000),
@@ -204,10 +204,10 @@ class SesionGrupoCommandsSpParityIT {
                 INNER JOIN dbo.Usuario u ON u.id = c.usuario AND u.estado = 1
                 ORDER BY c.usuario
                 """);
-        assumeTrue(coordinador.isPresent(), "No hay coordinador activo en la DB: escenario no ejecutable.");
+        assertTrue(coordinador.isPresent(), "No hay coordinador activo en la DB: escenario no ejecutable.");
         final Optional<UUID> asignatura = primerUuid("SELECT TOP 1 id FROM dbo.uv_asignatura ORDER BY id");
         final Optional<UUID> periodo = primerUuid("SELECT TOP 1 id FROM dbo.PeriodoAcademico ORDER BY id");
-        assumeTrue(asignatura.isPresent() && periodo.isPresent(), "No hay asignatura o periodo para la IT.");
+        assertTrue(asignatura.isPresent() && periodo.isPresent(), "No hay asignatura o periodo para la IT.");
 
         final Outcome outcome = ejecutar("GRP_02", () -> grupoRepositoryPort.crearGrupo(new CrearGrupoRepositoryDTO(
                 UUID.randomUUID(), asignatura.get(), periodo.get(), ThreadLocalRandom.current().nextInt(900_000, 990_000),
@@ -224,7 +224,7 @@ class SesionGrupoCommandsSpParityIT {
                 INNER JOIN dbo.Usuario u ON u.id = c.usuario AND u.estado = 1
                 ORDER BY c.usuario
                 """);
-        assumeTrue(coordinador.isPresent(), "No hay coordinador activo en la DB: escenario no ejecutable.");
+        assertTrue(coordinador.isPresent(), "No hay coordinador activo en la DB: escenario no ejecutable.");
 
         final Outcome outcome = ejecutar("GRP_03", () -> grupoRepositoryPort.actualizarGrupo(new ActualizarGrupoRepositoryDTO(
                 UUID.randomUUID(), 1, nombreUnico("U"), docente, 30, coordinador.get())),
@@ -237,7 +237,7 @@ class SesionGrupoCommandsSpParityIT {
     @Test
     void GRP_04_registrar_estudiante_con_docente_titular_es_exitoso() {
         final Optional<UUID> tipo = primerUuid("SELECT TOP 1 id FROM dbo.uv_tipo_identificacion ORDER BY id");
-        assumeTrue(tipo.isPresent(), "No hay tipos de identificacion para la IT.");
+        assertTrue(tipo.isPresent(), "No hay tipos de identificacion para la IT.");
         final int usuariosAntes = contarUsuariosPerez();
 
         final Outcome outcome = ejecutar("GRP_04", () -> grupoRepositoryPort.registrarEstudianteEnGrupo(
@@ -252,7 +252,7 @@ class SesionGrupoCommandsSpParityIT {
     @Test
     void GRP_05_registrar_estudiante_sin_usuario_ejecutor_es_rechazo_funcional_sin_efectos() {
         final Optional<UUID> tipo = primerUuid("SELECT TOP 1 id FROM dbo.uv_tipo_identificacion ORDER BY id");
-        assumeTrue(tipo.isPresent(), "No hay tipos de identificacion para la IT.");
+        assertTrue(tipo.isPresent(), "No hay tipos de identificacion para la IT.");
         final int usuariosAntes = contarUsuariosPerez();
 
         final Outcome outcome = ejecutar("GRP_05", () -> grupoRepositoryPort.registrarEstudianteEnGrupo(

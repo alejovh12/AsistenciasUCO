@@ -20,12 +20,11 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * PAG-DEC-SESIONES / PAG-COORD-SESIONES: contra SQL Server real, solo lectura, una pagina que mezcla sesiones de varios
  * grupos se resuelve con una unica lectura por ids y devuelve exactamente lo que devolvia la lectura anterior (una por
- * grupo, filtrada a la pagina), incluidas las sesiones canceladas. Sin escrituras ni fixtures: SKIP (assumeTrue)
+ * grupo, filtrada a la pagina), incluidas las sesiones canceladas. Sin escrituras ni fixtures: FALLA explicito
  * cuando los datos vivos no alcanzan, nunca PASS vacio.
  */
 @Tag("integration")
@@ -45,7 +44,7 @@ class SesionesProcedenciaPaginaMultigrupoSqlServerIT {
                 SELECT TOP (%d) s.idGrupo FROM dbo.uv_sesion_v2 s
                 GROUP BY s.idGrupo HAVING COUNT(*) >= %d ORDER BY COUNT(*) DESC, s.idGrupo
                 """.formatted(grupos, porGrupo), (rs, row) -> rs.getObject(1, UUID.class));
-        assumeTrue(idsGrupo.size() >= 2, "No hay dos grupos con sesiones suficientes.");
+        assertTrue(idsGrupo.size() >= 2, "No hay dos grupos con sesiones suficientes.");
         final var repo = new SesionProcedenciaJpaRepository(entityManager);
         final List<UUID> pagina = new ArrayList<>();
         for (final UUID grupo : idsGrupo) {
@@ -80,7 +79,7 @@ class SesionesProcedenciaPaginaMultigrupoSqlServerIT {
         final List<UUID> canceladas = jdbc.query("""
                 SELECT TOP 5 e.idSesion FROM dbo.uv_sesion_estado e WHERE e.estaCancelada = 1 ORDER BY e.idSesion
                 """, (rs, row) -> rs.getObject(1, UUID.class));
-        assumeTrue(!canceladas.isEmpty(), "No hay sesiones canceladas en los datos vivos.");
+        assertTrue(!canceladas.isEmpty(), "No hay sesiones canceladas en los datos vivos.");
         final var repo = new SesionProcedenciaJpaRepository(entityManager);
 
         final List<SesionProcedenciaRepositoryProjection> porIds = repo.consultarSesionesPorIds(canceladas);

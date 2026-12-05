@@ -19,11 +19,10 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * PAG-EST-SESIONES: prueba contra SQL Server real, solo lectura, de las lecturas complementarias acotadas por ids de
- * sesion. No escribe datos ni usa fixtures: se apoya en datos vivos y declara SKIP (assumeTrue) cuando no hay datos
+ * sesion. No escribe datos ni usa fixtures: se apoya en datos vivos y FALLA de forma explicita cuando no hay datos
  * suficientes, nunca PASS vacio.
  */
 @Tag("integration")
@@ -50,7 +49,7 @@ class SesionesEstudianteAcotadasSqlServerIT {
                 HAVING COUNT(DISTINCT a.idSesion) >= 2
                 ORDER BY COUNT(DISTINCT a.idSesion) DESC, eg.idEstudiante
                 """, (rs, row) -> new Par(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)));
-        assumeTrue(!pares.isEmpty(), "No hay estudiante con asistencia en dos o mas sesiones.");
+        assertTrue(!pares.isEmpty(), "No hay estudiante con asistencia en dos o mas sesiones.");
         return pares.getFirst();
     }
 
@@ -103,7 +102,7 @@ class SesionesEstudianteAcotadasSqlServerIT {
                       INNER JOIN dbo.uv_estudiante_grupo eg2 ON eg2.id = a2.idEstudianteGrupo
                       WHERE eg2.idEstudiante = ? AND a2.idSesion = a.idSesion)
                 """, (rs, row) -> rs.getObject(1, UUID.class), par.estudiante(), par.estudiante());
-        assumeTrue(!ajenas.isEmpty(), "No hay sesiones de otros estudiantes para el caso negativo.");
+        assertTrue(!ajenas.isEmpty(), "No hay sesiones de otros estudiantes para el caso negativo.");
 
         assertTrue(repo.consultarAsistenciaSesiones(par.estudiante(), par.asignatura(), ajenas).isEmpty());
         assertTrue(repo.consultarAsistenciaSesiones(UUID.randomUUID(), par.asignatura(),
@@ -116,7 +115,7 @@ class SesionesEstudianteAcotadasSqlServerIT {
                 SELECT TOP 1 s.idGrupo FROM dbo.uv_sesion_v2 s
                 GROUP BY s.idGrupo HAVING COUNT(*) >= 3 ORDER BY COUNT(*) DESC
                 """, (rs, row) -> rs.getObject(1, UUID.class));
-        assumeTrue(!grupos.isEmpty(), "No hay grupo con tres o mas sesiones.");
+        assertTrue(!grupos.isEmpty(), "No hay grupo con tres o mas sesiones.");
         final var repo = new SesionProcedenciaJpaRepository(entityManager);
         final List<SesionProcedenciaRepositoryProjection> delGrupo = repo.consultarSesionesPorGrupo(grupos.getFirst());
         final Set<UUID> dos = delGrupo.stream().limit(2).map(SesionProcedenciaRepositoryProjection::sesion)

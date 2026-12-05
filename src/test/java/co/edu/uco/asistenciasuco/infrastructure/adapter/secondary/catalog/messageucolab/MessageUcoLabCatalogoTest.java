@@ -58,7 +58,7 @@ class MessageUcoLabCatalogoTest {
     }
 
     @Test
-    void el_catalogo_trae_los_563_codigos_de_usuario_de_los_seeds() throws Exception {
+    void el_catalogo_trae_los_562_codigos_de_usuario_de_los_seeds() throws Exception {
         // SES-GEN-01: + HOR_006..HOR_014, ASI_013, ASI_014, PER_010, PER_011 y VAL_APP_076 (migraciones 57 y 59 de BD).
         // HU074: + ASI_011 y ASI_012 de confirmacion; ASI_009/ASI_010 conservan el codigo con el significado de migracion 58.
         // CULM-001 A.1: - SIG_001..SIG_015 y ERR_SOLICITUD_MATRICULA_NO_IMPLEMENTADA (seeds 23 y 04 retirados).
@@ -90,7 +90,7 @@ class MessageUcoLabCatalogoTest {
         // E2E Medias (H-31, seed 87 / migracion 87 de BD): + PLA_007 (INP del plan fuera de formato o de rango).
         // Cierre pre-pruebas 2026-12-04 (seed 88 / migracion 96 de BD): + DEC_021, COO_004, COO_005 (TD-093) y RTM_001 (TD-104);
         // el fixture quedo al dia con los seeds: PRM_013 a PRM_017 (INT-004) ya existian en la BD.
-        assertEquals(563, catalogo().size());
+        assertEquals(562, catalogo().size());
     }
 
     @Test
@@ -127,7 +127,7 @@ class MessageUcoLabCatalogoTest {
         // REA-02 (revision final P3): + ERR_BD_NO_DISPONIBLE (ERR122).
         // P3 F5 (seed 74): + ERR_NOTIFICACIONES_NO_DISPONIBLE (ERR123), OK_* con codigo largo (SUC004..SUC009) y RPT_ASISTENCIA_* (INF001..INF014).
         // P3 regresion D2 (seed 74, migracion 72): + RPT_ASISTENCIA_ESTADO_CANCELADA (INF015).
-        assertEquals(145, esperados.size());
+        assertEquals(144, esperados.size());
         assertEquals(esperados, aliasesDeApplicationYml());
     }
 

@@ -37,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * DEC-065 (2), contrato JPA/SP con SQL Server real: la sesion que crea el docente queda como solicitud PENDIENTE (mensaje SES_022 y
@@ -137,7 +136,7 @@ class SesionSolicitudSqlServerIT {
         final SesionProcedenciaRepositoryProjection pendiente = localizar(nombre);
         sesiones.add(pendiente.sesion());
         final List<MotivoCancelacion> motivos = manualPort.consultarMotivosCancelacion(coordinador);
-        assumeTrue(!motivos.isEmpty(), "El catalogo de motivos de cancelacion esta vacio.");
+        assertTrue(!motivos.isEmpty(), "El catalogo de motivos de cancelacion esta vacio.");
 
         final SolicitudRechazada rechazada = manualPort.rechazarSolicitud(pendiente.sesion(), motivos.getFirst().codigo(), "IT rechazo", coordinador);
 
@@ -198,7 +197,7 @@ class SesionSolicitudSqlServerIT {
                 INNER JOIN dbo.Coordinador c ON c.id = p.coordinador
                 CROSS APPLY dbo.ufn_programas_grupo(?) pg
                 WHERE pg.idPrograma = p.id""", (rs, n) -> rs.getString("usuario"), fixture.grupoId().toString());
-        assumeTrue(!usuarios.isEmpty(), "El grupo del fixture no tiene un programa con coordinador.");
+        assertTrue(!usuarios.isEmpty(), "El grupo del fixture no tiene un programa con coordinador.");
         return UUID.fromString(usuarios.getFirst());
     }
 }
