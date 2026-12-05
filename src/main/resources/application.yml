@@ -255,6 +255,14 @@ app:
   verificacion-correo:
     limite-por-minuto: ${VERIFICACION_CORREO_LIMITE_POR_MINUTO:20}
     max-claves: ${VERIFICACION_CORREO_MAX_CLAVES:10000}
+  # TD-CULM001-D-04: job del servidor que depura los soportes en borrador vencidos (el plazo vive en la BD:
+  # parametro ARCHIVO/DIAS_DEPURACION_BORRADOR). Se apaga con APP_ARCHIVO_DEPURACION_BORRADOR_ENABLED=false.
+  archivo:
+    depuracion-borrador:
+      enabled: ${APP_ARCHIVO_DEPURACION_BORRADOR_ENABLED:true}
+      maximo-por-corrida: ${APP_ARCHIVO_DEPURACION_BORRADOR_MAXIMO:200}
+      retardo-inicial: ${APP_ARCHIVO_DEPURACION_BORRADOR_RETARDO_INICIAL:PT5M}
+      tick: ${APP_ARCHIVO_DEPURACION_BORRADOR_TICK:PT1H}
   adapters:
     identity:
       # Un solo selector (APP_ADAPTERS_SECURITY_PROVIDER) gobierna seguridad e identidad; si se define este
