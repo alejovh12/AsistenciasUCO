@@ -6,3 +6,9 @@
 - Perfil `-Pintegration` no ejecutado (lo hace el orquestador al combinar con P3).
 - Suite dirigida (clasificador, traductores, DbTechnicalError, SoporteArchivoJpaRepositoryTest): 970 pruebas, 0 fallos.
 - Pruebas no congeladas adaptadas y razones: ver DECISIONES.md (puntos 6 a 9).
+
+## Despliegue y alcance (revision independiente)
+
+- **El backend de P3b y la BD de P2 deben desplegarse juntos.** Sin el DBCODE al inicio de todo rechazo (P2) el backend ya no clasifica por texto: un backend nuevo con una BD vieja responde 500 `ERR_DB_UNCLASSIFIED` donde antes daba 409/400.
+- Fuera de alcance (menores de la revision): 6 (regex del DBCODE mas estricta), 8 (`JpaQueryExecutor` de 3 argumentos) y 10 (textos de respaldo en el enum de infraestructura `DatabaseErrorCode`).
+- Contrato Golden Path actualizado (nuevo sha256 en DECISIONES.md, punto 14).
