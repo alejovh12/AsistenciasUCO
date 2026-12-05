@@ -375,7 +375,8 @@ class CatalogoParametrosHttpParameterCatalogAdapterTest {
     @Test
     void fallo_sincrono_al_lanzar_el_refresco_conserva_los_valores_y_libera_el_siguiente_intento() throws Exception {
         responde(200, JSON);
-        final var a = adaptor(Duration.ofMillis(1));
+        final var a = new CatalogoParametrosHttpParameterCatalogAdapter(
+                http, props(Duration.ofMillis(1)), tokens, java.time.Clock.systemUTC(), Runnable::run);
         a.getParameter("G", "SINACTIVO");
         Thread.sleep(10);
         when(http.sendAsync(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))

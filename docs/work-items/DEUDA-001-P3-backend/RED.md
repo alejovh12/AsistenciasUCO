@@ -36,6 +36,13 @@ Criterio para el implementador: la asercion `verify(http, times(2)).sendAsync(..
 antes de la siguiente accion. Esta correccion toca la prueba existente: la hace el orquestador/implementador con nota en
 `DECISIONES.md`; el tester no la aplico. Aceptacion (PLAN 3.1): 50 repeticiones seguidas sin fallo, tambien bajo carga.
 
+## 1b. Decision 2026-12-05 sobre TD-125 (ver `DECISIONES.md`)
+
+La prueba existente ahora construye el adaptador con `new CatalogoParametrosHttpParameterCatalogAdapter(http, props, tokens, Clock.systemUTC(),
+Runnable::run)`. RED valido: no compila hasta que exista el constructor
+(`no suitable constructor found for CatalogoParametrosHttpParameterCatalogAdapter(HttpClient, ..., Clock, Runnable::run)`).
+El implementador agrega el constructor con `Executor` y lo usa en lugar de `HILOS_VIRTUALES`.
+
 ## 2. TD-105 (cero `assume*` en `src/test`)
 
 Prueba: `architecture/SinAssumptionsEnPruebasArchitectureTest` (escaneo de fuentes de `src/test/java`, sin comentarios ni literales;
@@ -75,6 +82,15 @@ es de catalogo que el esquema siembra siempre, con `fail("...")`/`assertFalse(li
 
 Nota para el implementador: agregar fixtures propios reutilizables a `src/test` es codigo de prueba nuevo y esta permitido; lo que
 queda prohibido es modificar las pruebas congeladas de esta fase.
+
+### 2b. Clases `live` (decision 2026-12-05)
+
+Prueba: `architecture/PruebasLiveEtiquetadasArchitectureTest` (toda clase `*IT` que lea `System.getenv` o cree `HttpClient`, y las tres del
+inventario, debe llevar `@Tag("live")` y contener `fail(`). RED hoy:
+`AzureCloudIntegrationIT: falta @Tag("live")`, `CalendarioFestivosContrasteIT: falta @Tag("live")` y sin `fail(`,
+`MessageUcoLabLiveIT: falta @Tag("live")`. Quedan como `live`: `CalendarioFestivosContrasteIT`, `MessageUcoLabLiveIT`, `AzureCloudIntegrationIT`.
+El implementador: etiquetar, cambiar su `assume*` por `fail(...)` y excluir `live` por defecto de failsafe en el `pom.xml`.
+`ExternalIdentityLinkJpaRepositoryIT` no es live: su bandera de escritura se retira y se crean los dos usuarios del fixture.
 
 ## 3. TD-069 (`CierreMasivoRcn012IT`)
 
@@ -161,7 +177,7 @@ Correccion esperada (implementador): publicar con `RealtimeEvent.paraDestinatari
 disponibles en cada caso de uso (coordinador: destinatarios de `consultarDestinatariosSolicitud` de tipo estudiante; receso: filas
 `ROL_ESTUDIANTE` del grupo del evento). `RealtimeAudienciaPolicy` ya admite `DESTINATARIO` para `SESION_CANCELADA`.
 
-Observacion adicional (no entra en las pruebas): `ReactorRealtimeAdapter.TIPOS_NEGOCIO` lista `ALERTA_RIESGO_INASISTENCIA` y
+Decision 2026-12-05 (en alcance, ROJA): `MetricasNegocioRealtimeTest.la_lista_de_tipos_de_negocio_cubre_tomas_qr_reclamos_sesiones_y_alertas` ahora exige `ALERTA_INASISTENCIA` en `TIPOS_NEGOCIO` y que no esten `ALERTA_RIESGO_INASISTENCIA`/`ALERTA_PERDIDA_INASISTENCIA`. Antecedente: `ReactorRealtimeAdapter.TIPOS_NEGOCIO` lista `ALERTA_RIESGO_INASISTENCIA` y
 `ALERTA_PERDIDA_INASISTENCIA` (nombres que no se publican por SSE) y omite `ALERTA_INASISTENCIA`, por lo que la metrica
 `asistencias_negocio_eventos_total` no cuenta las alertas. `MetricasNegocioRealtimeTest:55` fija la lista actual; corregirlo exige
 decision del orquestador (la prueba existente tendria que cambiar).
@@ -183,3 +199,7 @@ Si el implementador agrega pruebas, debe regenerarla.
 
 - `TESTS_FROZEN.sha256` (lo genera el orquestador).
 - TD-007 (clasificador por codigo): va despues de P2.
+
+## 11. Contrato de BD sincronizado
+
+Commit `docs(contracts): sincronizar DB_BASELINE_CONTRACT con DEUDA-001 P1`: snapshot y `.sha256` con `384daa6a48c1722fa1d0fa6e19d5a4f1fbb38d37ac43ebff9544d7f6b34c361c`; PROVENANCE actualizado. Ninguna prueba ni script del backend fijaba el hash viejo (`45e48c5a...`), por lo que no hay prueba de contrato que ajustar.
