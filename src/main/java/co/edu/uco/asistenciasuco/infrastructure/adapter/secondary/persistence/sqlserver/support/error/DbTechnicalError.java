@@ -32,8 +32,4 @@ record DbTechnicalError(String codigo, String detalle) {
         final Matcher matcher = NUMERO_NATIVO.matcher(detalle);
         return matcher.find() ? OptionalInt.of(Integer.parseInt(matcher.group(1))) : OptionalInt.empty();
     }
-
-    static boolean hasDbCodeMarker(final String message) {
-        return message != null && message.startsWith("DBCODE");
-    }
 }

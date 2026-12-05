@@ -342,14 +342,17 @@ public final class DbExceptionTranslator {
 
     /**
      * TD-007: los SP de lectura relanzan el error nativo de SQL Server con su numero intacto. Se clasifica por
-     * {@link SQLException#getErrorCode()} (nunca por el texto) recorriendo la cadena de causas; vacio si el numero no se conoce
-     * (sigue siendo un fallo tecnico).
+     * {@link SQLException#getErrorCode()} (nunca por el texto) recorriendo la cadena de causas y de {@code getNextException()} con
+     * proteccion contra ciclos; vacio si el numero no se conoce (sigue siendo un fallo tecnico). Cada traduccion se registra en ERROR
+     * con el numero: un error nativo siempre es un fallo inesperado de la BD aunque el cliente reciba 4xx o 503.
      */
     public static Optional<RuntimeException> translateNativeError(final Throwable exception) {
-        for (Throwable actual = exception; actual != null; actual = actual.getCause()) {
+        for (final Throwable actual : ThrowableChain.of(exception)) {
             if (actual instanceof SQLException sql) {
                 final RuntimeException traducida = translateNativeNumber(sql.getErrorCode(), exception);
                 if (traducida != null) {
+                    LOGGER.error("Error nativo de SQL Server traducido. nativeNumber={}, sqlState={}, causa={}",
+                            sql.getErrorCode(), sql.getSQLState(), SensitiveDataSanitizer.sanitizeForLog(sql.getMessage()));
                     return Optional.of(traducida);
                 }
             }
@@ -359,14 +362,14 @@ public final class DbExceptionTranslator {
 
     private static RuntimeException translateNativeNumber(final int number, final Throwable original) {
         return switch (number) {
-            // Clave unica / PK duplicada (2627, 2601) y violacion de FK o CHECK (547): conflicto con el estado actual.
-            case 2627, 2601, 547 -> new ConflictException(CommonErrorCode.CONFLICT);
-            // Interbloqueo con esta peticion como victima: reintentable.
-            case 1205 -> InternalApplicationException.servicioNoDisponible(DependenciaErrorCode.ERR_BD_NO_DISPONIBLE, original);
+            // Clave unica / PK duplicada (2627, 2601) y violacion de FK o CHECK (547): conflicto con codigo propio de origen nativo.
+            case 2627, 2601, 547 -> new ConflictException(CommonErrorCode.ERR_DB_CONFLICTO_NATIVO);
+            // Interbloqueo con esta peticion como victima (1205) o tiempo de espera de un bloqueo (1222): reintentable.
+            case 1205, 1222 -> InternalApplicationException.servicioNoDisponible(DependenciaErrorCode.ERR_BD_NO_DISPONIBLE, original);
             // Zona horaria invalida en AT TIME ZONE: configuracion de la BD, fallo tecnico clasificado.
             case 9820 -> InternalApplicationException.tecnico(DatabaseErrorCode.ERR_DB_NATIVE_CONFIGURATION, original);
-            // Cadena o dato binario truncado: dato de entrada demasiado largo.
-            case 8152 -> new ValidationException(CommonErrorCode.VALIDATION_ERROR);
+            // Cadena o dato binario truncado: 8152, y 2628 con el nivel de compatibilidad 160.
+            case 8152, 2628 -> new ValidationException(CommonErrorCode.VALIDATION_ERROR);
             default -> null;
         };
     }
@@ -447,7 +450,8 @@ public final class DbExceptionTranslator {
             final String operation
     ) {
         final String normalizedOperation = TextHelper.isNullOrBlank(operation) ? "unknown" : operation;
-        if (DatabaseErrorCode.ERR_DB_UNCLASSIFIED.equals(internalCode)) {
+        // TD-007: todo SYS_001 (error nativo de un SP de comando) es un fallo inesperado de la BD aunque se traduzca a 4xx/503: ERROR.
+        if (DatabaseErrorCode.ERR_DB_UNCLASSIFIED.equals(internalCode) || DatabaseErrorCode.ERR_DB_SYSTEM_ERROR.equals(internalCode)) {
             LOGGER.error(
                     "SQL operation failed. operation={}, correlationId={}, dbCode={}, userMessage={}, technicalMessage={}",
                     normalizedOperation,
