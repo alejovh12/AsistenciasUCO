@@ -28,7 +28,7 @@ class DbFailureClassifierAltaCompuestaTest {
 
     @ParameterizedTest
     @CsvSource({"crearDecano", "crearFacultad", "crearProgramaAcademico"})
-    void gen_001_sigue_siendo_tecnico_en_otras_operaciones(final String operacion) {
+    void gen_001_sigue_siendo_tecnico_en_otras_operaciones_con_nombre(final String operacion) {
         assertEquals(DatabaseErrorCode.ERR_DB_UNCLASSIFIED, DbFailureClassifier.classify(USER, tecnico("GEN_001"), operacion));
     }
 
