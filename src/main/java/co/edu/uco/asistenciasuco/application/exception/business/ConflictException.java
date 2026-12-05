@@ -22,4 +22,12 @@ public final class ConflictException extends BusinessException {
     public ConflictException(final String code, final String message) {
         super(code, message);
     }
+
+    /**
+     * TD-007: el conflicto lo produjo un error nativo de SQL Server (2627, 2601, 547) y no un rechazo de negocio con su DBCODE; los
+     * adaptadores que esperan un conflicto de negocio concreto no deben tratarlo como tal.
+     */
+    public boolean esDeOrigenNativo() {
+        return CommonErrorCode.ERR_DB_CONFLICTO_NATIVO.code().equals(getCode());
+    }
 }

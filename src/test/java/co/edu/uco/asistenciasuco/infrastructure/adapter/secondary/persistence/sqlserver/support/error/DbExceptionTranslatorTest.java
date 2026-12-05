@@ -212,7 +212,7 @@ class DbExceptionTranslatorTest {
     @ParameterizedTest
     @CsvSource({
             "CAT_001, ERR_DB_CATALOG_INCONSISTENT",
-            "SYS_001, ERR_DB_UNCLASSIFIED",
+            "SYS_001, ERR_DB_SYSTEM_ERROR",
             "GEN_001, ERR_DB_UNCLASSIFIED"
     })
     void dbcode_formal_tecnico_o_ambiguo_lanza_database_operation_exception(final String dbCode, final String expectedCode) {
@@ -283,7 +283,7 @@ class DbExceptionTranslatorTest {
     }
 
     @Test
-    void dbcode_malformado_falla_cerrado_y_no_activa_el_classifier_legacy() {
+    void dbcode_malformado_falla_cerrado_y_no_se_clasifica_por_el_texto() {
         final DatabaseOperationException exception = assertThrows(
                 DatabaseOperationException.class,
                 () -> translateFailure(
@@ -296,40 +296,86 @@ class DbExceptionTranslatorTest {
         assertEquals("ERR_DB_UNCLASSIFIED", exception.getCode());
     }
 
-    @Test
-    void mensaje_legacy_sin_dbcode_conserva_compatibilidad() {
-        final ConflictException exception = assertThrows(
-                ConflictException.class,
-                () -> translateFailure("El correo ya existe.", "detalle tecnico antiguo", OPERATION)
+    /**
+     * TD-007: se retiro el respaldo heuristico por texto. Estos mensajes (los que antes resolvia la heuristica) ya no se
+     * clasifican sin DBCODE: la BD publica el codigo y el fallo sin el es tecnico (500, ERR_DB_UNCLASSIFIED).
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "El correo ya existe.|detalle tecnico antiguo|operacionPrueba",
+            "Usted ya se encuentra registrado o matriculado en este grupo.|detalle|operacionPrueba",
+            "No hay cupos disponibles para el grupo.|detalle|operacionPrueba",
+            "Existe cruce de horario.|detalle|asignarDocenteAGrupo",
+            "Existe cruce de horario.|detalle|registrarEstudianteEnGrupo",
+            "No fue posible registrar el estudiante.|Cupo lleno|registrarEstudianteEnGrupo",
+            "El grupo supero su tamaoo moximo.|detalle|registrarEstudianteEnGrupo",
+            "El grupo no se encuentra habilitado.|detalle|registrarEstudianteEnGrupo",
+            "El usuario se encuentra inactivo.|detalle|asignarDocenteAGrupo",
+            "El estudiante se encuentra inactivo.|detalle|asignarDocenteAGrupo",
+            "El docente se encuentra inactivo.|detalle|asignarDocenteAGrupo",
+            "El usuario ya se encuentra registrado como docente.|detalle|asignarDocenteAGrupo",
+            "El primer nombre contiene caracteres no permitidos.|detalle|registrarDocenteDesdeUsuario",
+            "El tipo de identificaci?n seleccionado no existe en el sistema.|Validacion en uv_tipo_identificacion|registrarEstudianteEnGrupo",
+            "El usuario no existe.|detalle|operacionPrueba",
+            "El grupo no existe.|detalle|operacionPrueba",
+            "La sesion no existe.|detalle|operacionPrueba",
+            "El estudiante no pertenece a la sesion.|detalle|operacionPrueba",
+            "El codigo de estado de asistencia no corresponde a una razon de causa registrada.|RazonCausa.codigo = [ABC] no existe.|registrarAsistenciasSesion",
+            "La operacion no pudo completarse por una regla nueva.|detalle|operacionPrueba"
+    })
+    void un_mensaje_sin_dbcode_ya_no_se_clasifica_por_su_texto(
+            final String userMessage,
+            final String technicalMessage,
+            final String operation
+    ) {
+        final DatabaseOperationException exception = assertThrows(
+                DatabaseOperationException.class,
+                () -> translateFailure(userMessage, technicalMessage, operation)
         );
 
-        assertEquals("ERR_UNICIDAD_CORREO", exception.getCode());
+        assertEquals("ERR_DB_UNCLASSIFIED", exception.getCode());
+        assertEquals(SAFE_INTERNAL_MESSAGE, exception.getMessage());
     }
 
     @ParameterizedTest
     @CsvSource({
-            "Usted ya se encuentra registrado o matriculado en este grupo., ERR_MATRICULA_DUPLICADA",
-            "No hay cupos disponibles para el grupo., ERR_CUPO_SUPERADO",
-            "Existe cruce de horario para el estudiante., ERR_CRUCE_HORARIO_ESTUDIANTE",
-            "Existe cruce de horario para el docente., ERR_CRUCE_HORARIO_DOCENTE",
-            "El correo electronico ya se encuentra registrado., ERR_UNICIDAD_CORREO",
-            "El numero de identificacion ya existe., ERR_UNICIDAD_DOCUMENTO"
+            "ERR_MATRICULA_DUPLICADA, ERR_MATRICULA_DUPLICADA",
+            "ERR_CUPO_SUPERADO, ERR_CUPO_SUPERADO",
+            "HOR_001, ERR_CRUCE_HORARIO_ESTUDIANTE",
+            "HOR_002, ERR_CRUCE_HORARIO_DOCENTE",
+            "ERR_UNICIDAD_DOCUMENTO, ERR_UNICIDAD_DOCUMENTO",
+            "ERR_GRUPO_NO_HABILITADO, ERR_GRUPO_NO_HABILITADO",
+            "USU_002, ERR_USUARIO_INACTIVO",
+            "DOC_002, ERR_DOCENTE_YA_REGISTRADO"
     })
-    void mensajes_conocidos_de_conflicto_lanzan_conflictException_con_codigo_especifico(
-            final String userMessage,
+    void dbcode_de_conflicto_equivalente_a_los_mensajes_retirados_lanza_conflictException_con_catalogo(
+            final String dbCode,
             final String expectedCode
     ) {
-        final ConflictException exception = assertThrows(ConflictException.class, () -> translateFailure(userMessage, OPERATION));
+        final ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> translateFailure("irrelevante", "DBCODE=" + dbCode + "|detalle", OPERATION)
+        );
 
         assertEquals(expectedCode, exception.getCode());
-        assertCatalogMessage(expectedCode, exception.getMessage());
+        assertEquals(catalogMessage(expectedCode), exception.getMessage());
+    }
+
+    @Test
+    void val_006_correo_duplicado_es_conflicto_generico_con_el_texto_de_la_bd() {
+        final ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> translateFailure("La dirección de correo electrónico ya se encuentra registrada.", "DBCODE=VAL_006|detalle", OPERATION)
+        );
+
+        assertEquals("CONFLICT", exception.getCode());
     }
 
     @Test
     void conflicto_identidad_de_db_se_traduce_a_conflictException_con_codigo_neutral() {
         final ConflictException exception = assertThrows(ConflictException.class, () -> translateFailure(
                 "Los datos de identificación suministrados no corresponden de forma unívoca al mismo usuario.",
-                "Conflicto de identidad: correo y documento compuesto no resuelven de forma unívoca al mismo usuario en uv_usuario.",
+                "DBCODE=IDN_001|Conflicto de identidad: correo y documento compuesto no resuelven de forma unívoca.",
                 "crearDecano"
         ));
 
@@ -345,181 +391,44 @@ class DbExceptionTranslatorTest {
         assertEquals("ERR_DB_UNCLASSIFIED", exception.getCode());
     }
 
-    @Test
-    void cruce_horario_sin_actor_en_operacion_asignar_docente_lanza_codigo_docente() {
-        final ConflictException exception = assertThrows(
-                ConflictException.class,
-                () -> translateFailure("Existe cruce de horario.", "asignarDocenteAGrupo")
-        );
-
-        assertEquals("ERR_CRUCE_HORARIO_DOCENTE", exception.getCode());
-    }
-
-    @Test
-    void cruce_horario_sin_actor_en_registro_estudiante_lanza_codigo_estudiante() {
-        final ConflictException exception = assertThrows(
-                ConflictException.class,
-                () -> translateFailure("Existe cruce de horario.", "registrarEstudianteEnGrupo")
-        );
-
-        assertEquals("ERR_CRUCE_HORARIO_ESTUDIANTE", exception.getCode());
-    }
-
-    @Test
-    void cupo_lleno_en_mensaje_tecnico_lanza_cupo_superado_sin_exponer_mensaje_tecnico() {
-        final ConflictException exception = assertThrows(
-                ConflictException.class,
-                () -> translateFailure("No fue posible registrar el estudiante.", "Cupo lleno", "registrarEstudianteEnGrupo")
-        );
-
-        assertEquals("ERR_CUPO_SUPERADO", exception.getCode());
-        assertEquals(GrupoErrorCode.ERR_CUPO_SUPERADO.defaultMessage(), exception.getMessage());
-    }
-
-    @Test
-    void mensaje_real_tamaoo_moximo_lanza_cupo_superado() {
-        final ConflictException exception = assertThrows(
-                ConflictException.class,
-                () -> translateFailure("El grupo supero su tamaoo moximo.", "registrarEstudianteEnGrupo")
-        );
-
-        assertEquals("ERR_CUPO_SUPERADO", exception.getCode());
-    }
-
-    @Test
-    void grupo_no_habilitado_lanza_conflictException_con_codigo_especifico() {
-        final ConflictException exception = assertThrows(
-                ConflictException.class,
-                () -> translateFailure("El grupo no se encuentra habilitado.", "registrarEstudianteEnGrupo")
-        );
-
-        assertEquals("ERR_GRUPO_NO_HABILITADO", exception.getCode());
-    }
-
     @ParameterizedTest
     @CsvSource({
-            "El usuario se encuentra inactivo., ERR_USUARIO_INACTIVO",
-            "El estudiante se encuentra inactivo., ERR_ESTUDIANTE_INACTIVO",
-            "El docente se encuentra inactivo., ERR_DOCENTE_INACTIVO",
-            "El usuario ya se encuentra registrado como docente., ERR_DOCENTE_YA_REGISTRADO"
+            "USU_001, ERR_USUARIO_NO_EXISTE",
+            "EST_001, ERR_ESTUDIANTE_NO_EXISTE",
+            "DOC_001, ERR_DOCENTE_NO_EXISTE",
+            "ERR_GRUPO_NO_EXISTE, ERR_GRUPO_NO_EXISTE",
+            "SES_001, RESOURCE_NOT_FOUND"
     })
-    void mensajes_reales_inactividad_y_docente_duplicado_lanzan_conflictException_con_codigo_especifico(
-            final String userMessage,
-            final String expectedCode
-    ) {
-        final ConflictException exception = assertThrows(
-                ConflictException.class,
-                () -> translateFailure(userMessage, "asignarDocenteAGrupo")
-        );
-
-        assertEquals(expectedCode, exception.getCode());
-        assertCatalogMessage(expectedCode, exception.getMessage());
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "El primer nombre contiene caracteres no permitidos.",
-            "El primer apellido tiene formato invalido."
-    })
-    void mensajes_reales_nombre_persona_invalido_lanzan_validationException(final String userMessage) {
-        final ValidationException exception = assertThrows(
-                ValidationException.class,
-                () -> translateFailure(userMessage, "registrarDocenteDesdeUsuario")
-        );
-
-        assertEquals("ERR_NOMBRE_PERSONA_INVALIDO", exception.getCode());
-        assertEquals(UsuarioErrorCode.ERR_NOMBRE_PERSONA_INVALIDO.defaultMessage(), exception.getMessage());
-    }
-
-    @Test
-    void mensaje_real_tipo_identificacion_con_interrogacion_lanza_notFound_con_codigo_especifico() {
-        final ResourceNotFoundException exception = assertThrows(
-                ResourceNotFoundException.class,
-                () -> translateFailure(
-                        "El tipo de identificaci?n seleccionado no existe en el sistema.",
-                        "Validacion en uv_tipo_identificacion",
-                        "registrarEstudianteEnGrupo"
-                )
-        );
-
-        assertEquals("ERR_TIPO_IDENTIFICACION_NO_EXISTE", exception.getCode());
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "El usuario no existe., ERR_USUARIO_NO_EXISTE",
-            "El estudiante no existe., ERR_ESTUDIANTE_NO_EXISTE",
-            "El docente no existe., ERR_DOCENTE_NO_EXISTE",
-            "El grupo no existe., ERR_GRUPO_NO_EXISTE",
-            "El tipo de identificacion no existe., ERR_TIPO_IDENTIFICACION_NO_EXISTE",
-            "La sesion no existe., ERR_SESION_NO_EXISTE"
-    })
-    void mensajes_conocidos_no_encontrado_lanzan_resourceNotFoundException_con_codigo_especifico(
-            final String userMessage,
+    void dbcode_equivalente_a_los_mensajes_de_inexistencia_retirados_lanza_resourceNotFoundException(
+            final String dbCode,
             final String expectedCode
     ) {
         final ResourceNotFoundException exception = assertThrows(
                 ResourceNotFoundException.class,
-                () -> translateFailure(userMessage, OPERATION)
+                () -> translateFailure("irrelevante", "DBCODE=" + dbCode + "|detalle", OPERATION)
         );
 
         assertEquals(expectedCode, exception.getCode());
     }
 
     @Test
-    void mensaje_rc_001_estado_de_asistencia_invalido_lanza_validationException_no_500() {
-        // Texto verificado en vivo contra dbo.uv_mensaje_usuario / dbo.uv_mensaje_tecnico para el
-        // codigo de catalogo RC_001 (RazonCausa.codigo inexistente).
+    void dbcode_rc_001_estado_de_asistencia_invalido_lanza_validationException_no_500() {
         final ValidationException exception = assertThrows(
                 ValidationException.class,
-                () -> translateFailure(
-                        "El código de estado de asistencia \"ABC\" no corresponde a una razón de causa registrada en el catálogo.",
-                        "Error de catálogo: RazonCausa.codigo = [ABC] no existe. No se permite creación dinámica de estados en dbo.RazonCausa.",
-                        "registrarAsistenciasSesion"
-                )
+                () -> translateFailure("irrelevante", "DBCODE=RC_001|RazonCausa.codigo = [ABC] no existe.", "registrarAsistenciasSesion")
         );
 
-        assertEquals(AsistenciaErrorCode.ERR_ESTADO_ASISTENCIA_INVALIDO.code(), exception.getCode());
+        assertEquals("VALIDATION_ERROR", exception.getCode());
     }
 
     @Test
-    void mensaje_sesion_no_encontrada_lanza_resourceNotFoundException_no_500() {
-        // Texto verificado en vivo para SES_001.
-        final ResourceNotFoundException exception = assertThrows(
-                ResourceNotFoundException.class,
-                () -> translateFailure(
-                        "La sesión de clase especificada no existe o no se encuentra activa.",
-                        "Error de búsqueda: Sesión no encontrada o cerrada en uv_sesion: 00000000-0000-0000-0000-000000000000.",
-                        "registrarAsistenciasSesion"
-                )
-        );
-
-        assertEquals("ERR_SESION_NO_EXISTE", exception.getCode());
-    }
-
-    @Test
-    void mensaje_estudiante_fuera_de_grupo_lanza_forbiddenException_no_500() {
-        // Texto verificado en vivo para EST_004.
+    void dbcode_est_004_estudiante_fuera_de_grupo_lanza_forbiddenException_no_500() {
         final ForbiddenException exception = assertThrows(
                 ForbiddenException.class,
-                () -> translateFailure(
-                        "El estudiante no pertenece al grupo de la sesión seleccionada.",
-                        "Validación de pertenencia fallida: El estudiante no está inscrito en el grupo de la sesión.",
-                        "registrarAsistenciasSesion"
-                )
+                () -> translateFailure("irrelevante", "DBCODE=EST_004|El estudiante no esta inscrito en el grupo.", "registrarAsistenciasSesion")
         );
 
-        assertEquals("ERR_ESTUDIANTE_NO_PERTENECE_SESION", exception.getCode());
-    }
-
-    @Test
-    void mensaje_forbidden_lanza_forbiddenException_con_codigo_especifico() {
-        final ForbiddenException exception = assertThrows(
-                ForbiddenException.class,
-                () -> translateFailure("El estudiante no pertenece a la sesion.", OPERATION)
-        );
-
-        assertEquals("ERR_ESTUDIANTE_NO_PERTENECE_SESION", exception.getCode());
+        assertEquals("FORBIDDEN", exception.getCode());
     }
 
     @Test
@@ -548,11 +457,11 @@ class DbExceptionTranslatorTest {
     void mensaje_usuario_null_o_vacio_usa_fallback_seguro_sin_mensaje_tecnico() {
         final ConflictException exception = assertThrows(
                 ConflictException.class,
-                () -> translateFailure("El correo ya existe.", OPERATION)
+                () -> translateFailure(null, "DBCODE=ERR_UNICIDAD_DOCUMENTO|detalle", OPERATION)
         );
 
-        assertEquals("ERR_UNICIDAD_CORREO", exception.getCode());
-        assertEquals(UsuarioErrorCode.ERR_UNICIDAD_CORREO.defaultMessage(), exception.getMessage());
+        assertEquals("ERR_UNICIDAD_DOCUMENTO", exception.getCode());
+        assertEquals(UsuarioErrorCode.ERR_UNICIDAD_DOCUMENTO.defaultMessage(), exception.getMessage());
     }
 
     @Test
@@ -653,6 +562,7 @@ class DbExceptionTranslatorTest {
                 GrupoErrorCode.ERR_CUPO_SUPERADO,
                 GrupoErrorCode.ERR_CRUCE_HORARIO_ESTUDIANTE,
                 GrupoErrorCode.ERR_CRUCE_HORARIO_DOCENTE,
+                GrupoErrorCode.ERR_GRUPO_NO_HABILITADO,
                 UsuarioErrorCode.ERR_UNICIDAD_CORREO,
                 UsuarioErrorCode.ERR_UNICIDAD_DOCUMENTO,
                 UsuarioErrorCode.ERR_USUARIO_INACTIVO,

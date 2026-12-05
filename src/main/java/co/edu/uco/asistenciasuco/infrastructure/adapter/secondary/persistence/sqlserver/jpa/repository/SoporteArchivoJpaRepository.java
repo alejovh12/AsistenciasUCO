@@ -173,9 +173,11 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
 
     private static RuntimeException clasificarFalloTecnico(final DatabaseOperationException tecnico) {
         // Transporte/timeout/contrato roto: el resultado en SQL es desconocido. Un SYS_001 del propio SP
-        // (clasificado ERR_DB_UNCLASSIFIED) ocurre tras su ROLLBACK, asi que es un rechazo definitivo.
+        // (clasificado ERR_DB_SYSTEM_ERROR) ocurre tras su ROLLBACK, asi que es un rechazo definitivo.
         final boolean definitivo = tecnico.getErrorDefinition()
                 .map(codigo -> DatabaseErrorCode.ERR_DB_UNCLASSIFIED.equals(codigo)
+                        || DatabaseErrorCode.ERR_DB_SYSTEM_ERROR.equals(codigo)
+                        || DatabaseErrorCode.ERR_DB_TECHNICAL_REJECTION.equals(codigo)
                         || DatabaseErrorCode.ERR_DB_CATALOG_INCONSISTENT.equals(codigo))
                 .orElse(false);
         return definitivo

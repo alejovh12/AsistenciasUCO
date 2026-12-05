@@ -92,6 +92,10 @@ public final class VerificacionCorreoMarcadorProvider implements MarcadorDinamic
         try {
             repositorio.registrar(idsUsuarios.getFirst(), TokenHashHelper.sha256(token));
         } catch (final ConflictException | ResourceNotFoundException exception) {
+            if (exception instanceof ConflictException conflicto && conflicto.esDeOrigenNativo()) {
+                // Un error nativo de SQL Server no dice que el usuario ya verifico: se propaga como fallo reintentable.
+                throw conflicto;
+            }
             throw new NotificacionNoEntregableException(
                     "El usuario ya verifico su correo o no esta disponible para verificarlo.", exception);
         }
