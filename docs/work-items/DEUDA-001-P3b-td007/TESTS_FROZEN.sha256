@@ -1,0 +1,3 @@
+0cbe91111b855bfbb7e5c97a108c5a729f4db7d17e6832834b3d4e4ef619923f *src/test/java/co/edu/uco/asistenciasuco/infrastructure/adapter/secondary/persistence/sqlserver/jpa/repository/DbCodeTranslatorNativoTd007Test.java
+f7cb2e68905a2164e2f7a49dae5ca67f6dcb08c3297443a2eceba500b5be608b *src/test/java/co/edu/uco/asistenciasuco/infrastructure/adapter/secondary/persistence/sqlserver/support/error/DbFailureClassifierTd007Test.java
+d912cbad1e9da03779cc4e3108b04a87c09591e13e3a466ad891aa758da0299f *src/test/resources/td007/db-error-codes.csv
