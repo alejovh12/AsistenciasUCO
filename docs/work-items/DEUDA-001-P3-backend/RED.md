@@ -173,7 +173,11 @@ Si el implementador agrega pruebas, debe regenerarla.
 
 ## 9. Hash del contrato
 
-Ver la seccion final "Hash del contrato" (se completa al cerrar la fase 02).
+`docs/contracts/BACKEND_GOLDEN_PATH_CONTRACT.md` actualizado (fila `SES_017` en la tabla G, nota "Nota Consolidado (TD-076)" y `last-reviewed` 2026-12-05).
+
+- SHA-256 anterior: `5c0766555680eba1b87a8dd8b5f0b65f4cc641a9c43ec3a73d27f90cd45431c1`
+- **SHA-256 nuevo: `e11315aadabe7de8d77e718f9befe04dc06c0f5db252c2ea3d5356f5b62a2c63`** (ya en `BACKEND_GOLDEN_PATH_CONTRACT.sha256`).
+- Ningun otro archivo del repositorio fija el hash anterior. Infra debe copiar el contrato y la firma.
 
 ## 10. No hecho en esta fase
 
