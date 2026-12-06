@@ -4,6 +4,7 @@ Uso (desde la raíz del repo, con la instalación de infra/security-baseline arr
     python -X utf8 -I infra/security-baseline/scripts/provision_asistencias.py catalog           # offline, sin lab.env
     python -X utf8 -I infra/security-baseline/scripts/provision_asistencias.py keycloak
     python -X utf8 -I infra/security-baseline/scripts/provision_asistencias.py pdp [--prune]
+    python -X utf8 -I infra/security-baseline/scripts/provision_asistencias.py prune-resources [--apply]  # recursos huérfanos
     python -X utf8 -I infra/security-baseline/scripts/provision_asistencias.py users [--migrate-direct]
     python -X utf8 -I infra/security-baseline/scripts/provision_asistencias.py verify            # PDP vs catálogo (lectura)
     python -X utf8 -I infra/security-baseline/scripts/provision_asistencias.py verify-decisions  # decisiones reales del PEP
@@ -24,6 +25,9 @@ users     Usuarios de prueba por rol (correo verificado = correo de las semillas
 dataset-users <json>  Usuarios del conjunto de datos de prueba de la BD (scripts/datos-prueba/usuarios_datos_prueba.json):
           cuenta, contraseña común (variable ASISTENCIAS_DATASET_PASSWORD), roles, identidad y perfiles en el PDP;
           desactiva (no borra) las cuentas con idUsuario que ya no están en el conjunto.
+prune-resources  Recursos del PDP que el catálogo ya no contiene (rutas retiradas) y que ningún rol del catálogo concede.
+          Sin --apply solo los lista; con --apply los borra (DELETE /api/v1/applications/{id}/resources/{id}). Solo toca
+          la aplicación `asistencias-uco`; si el PDP rechaza un borrado (p. ej. 409 por dependencias) lo informa y sigue.
 verify    Solo lectura: PDP vs catálogo; código 1 si falta o sobra algo.
 verify-decisions  Solo lectura: decisión real PEP→PDP (ALLOW/DENY) por endpoint del catálogo y rol.
 """
@@ -31,6 +35,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -515,6 +520,40 @@ def verify_pdp(env):
     return report
 
 
+def select_prunable_resources(catalog_pairs_set, resources, grants):
+    """Función pura: recursos registrados (par (método, ruta) → id) que el catálogo ya no contiene y que ningún rol conocido
+    tiene concedidos. Devuelve la lista ordenada de (método, ruta, id)."""
+    granted = set().union(*grants.values()) if grants else set()
+    return sorted((m, p, rid) for (m, p), rid in resources.items()
+                  if (m, p) not in catalog_pairs_set and (m, p) not in granted)
+
+
+def prune_resources(env, apply=False):
+    """Lista (y con `apply` borra) los recursos huérfanos sin concesiones de la aplicación asistencias-uco."""
+    catalog = load_catalog()
+    require_complete_inventory(catalog)
+    pdp = Pdp(env)
+    app_id = env["ASISTENCIAS_PDP_APPLICATION_ID"]
+    state = read_pdp_state(pdp, app_id, catalog)
+    candidates = select_prunable_resources(catalog_pairs(catalog), state["resources"], state["grants"])
+    report = {"candidates": len(candidates), "applied": apply, "deleted": 0, "failed": []}
+    for method, path, resource_id in candidates:
+        if not apply:
+            print(f"BORRARIA recurso {method} {path}")
+            continue
+        status, body = pdp.call("DELETE", f"/api/v1/applications/{app_id}/resources/{resource_id}")
+        if status in (200, 204):
+            report["deleted"] += 1
+            print(f"BORRADO  recurso {method} {path}")
+        else:
+            report["failed"].append(f"{method} {path}: HTTP {status} {body.get('code')}")
+            print(f"RECHAZADO recurso {method} {path}: HTTP {status} {body.get('code')}", file=sys.stderr)
+    if apply:
+        after = diff_state(catalog, read_pdp_state(pdp, app_id, catalog))
+        report["orphan_resources_after"] = len(after["orphan_resources"])
+        report["clean"] = is_clean(after) and not report["failed"]
+    return report
+
 # ── Decisiones reales del PEP (aplicación → PEP) ────────────────────────────────────────────────────────────────
 SAMPLE_ID = "11111111-2222-4333-8444-555555555555"
 NEGATIVE_PROBES = [  # rutas NO registradas: el PEP no debe aceptar coincidencias excesivamente amplias
@@ -531,18 +570,46 @@ def pep_decision(env, token, method, path):
                "X-Request-Id": "catalog-verify"}
     if token:
         headers["Authorization"] = "Bearer " + token
-    status, response_headers, _ = L.http(
-        L.plain_opener(), "POST", L.PEP + "/internal/v1/embedded-access-decisions",
-        {"applicationName": APP_NAME, "environment": "dev", "path": path, "method": method}, headers=headers)
-    return status, response_headers
+    for attempt in range(3):  # el PEP del laboratorio a veces tarda más de 15 s en una decisión aislada
+        try:
+            status, response_headers, _ = L.http(
+                L.plain_opener(), "POST", L.PEP + "/internal/v1/embedded-access-decisions",
+                {"applicationName": APP_NAME, "environment": "dev", "path": path, "method": method}, headers=headers)
+            return status, response_headers
+        except (TimeoutError, urllib.error.URLError):
+            if attempt == 2:
+                raise
 
+
+def password_candidates(env, username, environ=None):
+    """Contraseñas a probar para una cuenta de prueba, en orden. `dataset-users` restablece las cuentas canónicas
+    (uco-*) a la contraseña común del conjunto de datos (variable ASISTENCIAS_DATASET_PASSWORD), por lo que la guardada
+    en lab.env por `users` puede estar obsoleta: se prueba primero la común (si está en el entorno) y después la de lab.env."""
+    environ = os.environ if environ is None else environ
+    key = "LAB_USER_" + username.upper().replace("-", "_") + "_PASSWORD"
+    candidates = [environ.get(DATASET_PASSWORD_ENV), env.get(key)]
+    return [p for i, p in enumerate(candidates) if p and p not in candidates[:i]]
+
+
+def user_access_token(env, username, spa_token):
+    """Token PKCE (cliente asistencias-uco-spa) de una cuenta de prueba, probando `password_candidates` en orden."""
+    candidates = password_candidates(env, username)
+    if not candidates:
+        raise SystemExit(f"Sin contraseña para {username}: defina {DATASET_PASSWORD_ENV} o ejecute `users`")
+    last = None
+    for password in candidates:
+        try:
+            return spa_token.get_token(env, username, password=password)["access_token"]
+        except RuntimeError as error:  # contraseña obsoleta: Keycloak vuelve a mostrar el formulario (HTTP 200)
+            last = error
+    raise SystemExit(f"Login PKCE de {username} rechazado con todas las contraseñas disponibles: {last}")
 
 def verify_decisions(env):
     """Solo lectura: para cada endpoint del catálogo y cada rol pide la decisión REAL al PEP (que consulta al PDP):
     204 + X-Decision-Id si el catálogo lo permite, 403 si no. Incluye sonda sin Bearer y rutas no registradas."""
     import spa_token  # noqa: E402
     catalog = load_catalog()
-    tokens = {role: spa_token.get_token(env, user)["access_token"] for role, (user, _, _) in TEST_USERS.items()}
+    tokens = {role: user_access_token(env, user, spa_token) for role, (user, _, _) in TEST_USERS.items()}
     failures, total = [], 0
     for entry in catalog["endpoints"]:
         concrete = re.sub(r"\{[^}]+\}", SAMPLE_ID, entry["path"])
@@ -769,7 +836,7 @@ def provision_dataset_users(env, path):
 
 def main():
     args = sys.argv[1:]
-    commands = ("keycloak", "pdp", "users", "dataset-users", "catalog", "verify", "verify-decisions")
+    commands = ("keycloak", "pdp", "prune-resources", "users", "dataset-users", "catalog", "verify", "verify-decisions")
     if not args or args[0] not in commands:
         raise SystemExit(__doc__)
     if args[0] == "catalog":  # offline: no necesita lab.env
@@ -777,6 +844,8 @@ def main():
     env = L.read_env()
     if args[0] == "pdp":
         result = provision_pdp(env, prune="--prune" in args)
+    elif args[0] == "prune-resources":
+        result = prune_resources(env, apply="--apply" in args)
     elif args[0] == "users":
         result = provision_users(env, migrate_direct="--migrate-direct" in args)
     elif args[0] == "dataset-users":

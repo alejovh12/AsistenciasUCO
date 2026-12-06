@@ -56,10 +56,18 @@ registra `/**` y no se asigna a todos los roles por comodidad (`access=AUTHENTIC
 python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py catalog      # offline: código vs catálogo
 python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py keycloak     # clientes del realm
 python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py pdp          # app, recursos, roles, concesiones, perfiles
+python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py prune-resources          # lista recursos huérfanos sin concesiones (no borra)
+python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py prune-resources --apply  # los borra del PDP (DELETE de recurso)
 python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py users        # usuarios de prueba por rol + perfil
 python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py verify       # solo lectura
 python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py verify-decisions
 ```
+
+- `prune-resources` solo considera la aplicación `asistencias-uco`, recursos que ya no están en `access-catalog.json` y sin
+  concesiones a ningún rol del catálogo; sin `--apply` solo lista. Úselo tras `pdp --prune` cuando se retira una ruta.
+- `verify-decisions` prueba primero la contraseña común de las cuentas `uco-*` (variable de entorno
+  `ASISTENCIAS_DATASET_PASSWORD`) y después la guardada en `lab.env`: `dataset-users` restablece esas cuentas a la
+  contraseña común y la de `lab.env` queda obsoleta.
 
 - Realm: cliente de recurso `asistencias-api` (cinco roles), cliente público `asistencias-uco-spa` (PKCE S256), cliente
   de servicio `asistencias-provisioner`.
