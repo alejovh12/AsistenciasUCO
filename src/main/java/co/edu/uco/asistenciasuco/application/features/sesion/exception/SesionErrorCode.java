@@ -10,7 +10,6 @@ public enum SesionErrorCode implements ErrorDefinition {
     ERR_NOMBRE_SESION_LONGITUD_INVALIDA("ERR_NOMBRE_SESION_LONGITUD_INVALIDA", "El nombre de la sesión debe tener entre 1 y 50 caracteres.", ErrorKind.VALIDATION),
     ERR_DOCENTE_REQUERIDO("ERR_DOCENTE_REQUERIDO", "El docente es obligatorio.", ErrorKind.VALIDATION),
     ERR_RANGO_FECHAS_SESION_INVALIDO("ERR_RANGO_FECHAS_SESION_INVALIDO", "El rango de fechas de la sesión no es válido.", ErrorKind.VALIDATION),
-    ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA("ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA", "Cuando se indique una descripción, debe tener entre 10 y 250 caracteres.", ErrorKind.VALIDATION),
     ERR_OBSERVACION_CIERRE_REQUERIDA("ERR_OBSERVACION_CIERRE_REQUERIDA", "La observación de cierre es obligatoria.", ErrorKind.VALIDATION),
     ERR_OBSERVACION_CIERRE_LONGITUD_INVALIDA("ERR_OBSERVACION_CIERRE_LONGITUD_INVALIDA", "La observación de cierre debe tener entre 10 y 250 caracteres.", ErrorKind.VALIDATION),
     // CULM-001 B.1 (HU047): cancelacion de sesion por el docente titular. Codigos de la DB expuestos tal cual.

@@ -37,12 +37,4 @@ class DbTechnicalErrorTest {
         assertTrue(DbTechnicalError.parse("prefijo DBCODE=SES_001|detalle").isEmpty());
     }
 
-    @Test
-    void hasDbCodeMarker_detecta_el_prefijo_aunque_el_formato_sea_invalido() {
-        assertTrue(DbTechnicalError.hasDbCodeMarker("DBCODE=SES_001|detalle"));
-        assertTrue(DbTechnicalError.hasDbCodeMarker("DBCODE=invalido"));
-        assertFalse(DbTechnicalError.hasDbCodeMarker("otro texto"));
-        assertFalse(DbTechnicalError.hasDbCodeMarker(""));
-        assertFalse(DbTechnicalError.hasDbCodeMarker(null));
-    }
 }

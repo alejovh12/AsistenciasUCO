@@ -182,6 +182,13 @@ public final class CrearRecesoAcademicoUseCaseImpl implements CrearRecesoAcademi
                 primeraPorGrupo.putIfAbsent(fila.idGrupo(), fila);
             }
         }
+        // El toast global llega por el canal SSE del usuario: cada evento nombra a los estudiantes de ESE grupo.
+        final Map<UUID, Set<UUID>> estudiantesPorGrupo = new HashMap<>();
+        for (final DestinatarioReceso fila : filas) {
+            if (DestinatarioReceso.ROL_ESTUDIANTE.equals(fila.rolDestinatario()) && fila.idGrupo() != null && fila.idUsuario() != null) {
+                estudiantesPorGrupo.computeIfAbsent(fila.idGrupo(), ignorado -> new HashSet<>()).add(fila.idUsuario());
+            }
+        }
         int publicados = 0;
         for (final DestinatarioReceso sesion : primeraPorGrupo.values()) {
             final Map<String, Object> payload = new HashMap<>();
@@ -192,7 +199,8 @@ public final class CrearRecesoAcademicoUseCaseImpl implements CrearRecesoAcademi
                 payload.put("fechaHoraInicioUtc", sesion.fechaHoraInicio().toInstant(ZoneOffset.UTC).toString());
             }
             try {
-                realtime.publish(RealtimeEvent.of(EVENTO_SESION_CANCELADA, payload));
+                realtime.publish(RealtimeEvent.paraDestinatarios(EVENTO_SESION_CANCELADA, payload,
+                        estudiantesPorGrupo.getOrDefault(sesion.idGrupo(), Set.of())));
                 publicados++;
             } catch (final RuntimeException exception) {
                 LOGGER.warn("No fue posible publicar el evento del receso academico en el grupo {}: {}", sesion.idGrupo(),

@@ -18,6 +18,9 @@ RUN --mount=type=secret,id=m2settings,target=/root/.m2/settings.xml,required=fal
 COPY src/ src/
 COPY docs/contracts/openapi/openapi-golden-path.yaml docs/contracts/openapi/openapi-golden-path.yaml
 COPY docs/contracts/openapi/openapi-golden-path.sha256 docs/contracts/openapi/openapi-golden-path.sha256
+# GoldenPathContractRevisionP3Test (DEUDA-001) verifica el contrato Golden Path y su firma WORM.
+COPY docs/contracts/BACKEND_GOLDEN_PATH_CONTRACT.md docs/contracts/BACKEND_GOLDEN_PATH_CONTRACT.md
+COPY docs/contracts/BACKEND_GOLDEN_PATH_CONTRACT.sha256 docs/contracts/BACKEND_GOLDEN_PATH_CONTRACT.sha256
 # AccessCatalogConsistencyTest contrasta Spring MVC y SecurityConfig con el catalogo de acceso compartido.
 COPY infra/security-baseline/access-catalog.json infra/security-baseline/access-catalog.json
 # RuntimeSecretCatalogTest (SEC-02) contrasta el catalogo de secretos con el inventario documentado.

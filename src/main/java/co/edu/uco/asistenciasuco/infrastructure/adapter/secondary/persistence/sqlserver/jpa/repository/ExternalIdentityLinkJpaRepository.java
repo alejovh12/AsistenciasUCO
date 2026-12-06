@@ -117,7 +117,11 @@ public class ExternalIdentityLinkJpaRepository implements ExternalIdentityLinkPo
         parameters.put("idCorrelacion", correlationId);
         try {
             procedureExecutor.execute(OP_VINCULAR, SQL_VINCULAR, parameters, correlationId);
-        } catch (ConflictException _) {
+        } catch (ConflictException conflicto) {
+            if (conflicto.esDeOrigenNativo()) {
+                // Error nativo de SQL Server (p. ej. dos primeros logins concurrentes): no es el conflicto de negocio del vinculo.
+                throw conflicto;
+            }
             throw new ExternalIdentityConflictException("La identidad externa entra en conflicto con otro vínculo.");
         }
         return !alreadyLinked;

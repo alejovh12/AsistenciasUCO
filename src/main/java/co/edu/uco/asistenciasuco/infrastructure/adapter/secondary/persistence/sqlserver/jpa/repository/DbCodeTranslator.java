@@ -5,12 +5,13 @@ import co.edu.uco.asistenciasuco.application.exception.business.ResourceNotFound
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.DbExceptionTranslator;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.ThrowableChain;
 import jakarta.persistence.PersistenceException;
 
 /**
- * Traduce los codigos DBCODE de los SP de consulta (indicadores, verificacion de correo y consultas transversales
- * HU112/HU128/HU143/HU157) a errores de negocio con su HTTP: la DB decide el caso,
- * el backend solo lo clasifica. Los codigos no listados siguen siendo fallos tecnicos (500).
+ * Traduce los fallos de los SP de consulta (indicadores, verificacion de correo y consultas transversales HU112/HU128/HU143/HU157)
+ * a errores con su HTTP, solo por codigos estables: el DBCODE del mensaje (la DB decide el caso, el backend solo lo clasifica) o, sin
+ * DBCODE, el numero de error nativo de SQL Server ({@code DbExceptionTranslator#translateNativeError}). Lo demas es fallo tecnico (500).
  */
 final class DbCodeTranslator {
 
@@ -27,7 +28,7 @@ final class DbCodeTranslator {
     static RuntimeException traducir(final PersistenceException exception, final String entidadNoEncontrada) {
         final String codigo = codigoDe(exception);
         if (codigo == null) {
-            return exception;
+            return DbExceptionTranslator.translateNativeError(exception).orElse(exception);
         }
         return switch (codigo) {
             case "GEN_001" -> ResourceNotFoundException.conParametros(MensajeUsuarioErrorCode.GEN_001, entidadNoEncontrada);
@@ -43,7 +44,7 @@ final class DbCodeTranslator {
     }
 
     private static String codigoDe(final Throwable exception) {
-        for (Throwable actual = exception; actual != null; actual = actual.getCause()) {
+        for (final Throwable actual : ThrowableChain.of(exception)) {
             final String mensaje = actual.getMessage();
             if (mensaje != null) {
                 final int inicio = mensaje.indexOf(MARCA);

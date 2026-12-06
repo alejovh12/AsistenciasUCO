@@ -21,7 +21,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Paridad JPA-06 de catalogos contra SQL Server real (LB-008 JPA-06).
@@ -90,7 +89,7 @@ class CatalogJpaParityIT {
     void mensaje_de_usuario_vivo_coincide_entre_jdbc_before_y_jpa_after() {
         final List<String> codigos = jdbc.queryForList(
                 "SELECT TOP 1 codigo FROM dbo.uv_mensaje_usuario ORDER BY codigo", String.class);
-        assumeTrue(!codigos.isEmpty(), "Se requiere al menos un mensaje de usuario vivo.");
+        assertTrue(!codigos.isEmpty(), "Se requiere al menos un mensaje de usuario vivo.");
 
         final CatalogJdbcBaseline before = new CatalogJdbcBaseline(new NamedParameterJdbcTemplate(jdbc));
         final CatalogJpaParityHarness after = new CatalogJpaParityHarness(entityManager);
@@ -171,7 +170,7 @@ class CatalogJpaParityIT {
     void parametro_vivo_coincide_entre_jdbc_before_y_jpa_after() {
         final List<Map<String, Object>> filas = jdbc.queryForList(
                 "SELECT TOP 1 grupo, clave FROM dbo.uv_parametro ORDER BY grupo, clave");
-        assumeTrue(!filas.isEmpty(), "Se requiere al menos un parametro vivo.");
+        assertTrue(!filas.isEmpty(), "Se requiere al menos un parametro vivo.");
 
         final String grupo = String.valueOf(filas.getFirst().get("grupo"));
         final String clave = String.valueOf(filas.getFirst().get("clave"));

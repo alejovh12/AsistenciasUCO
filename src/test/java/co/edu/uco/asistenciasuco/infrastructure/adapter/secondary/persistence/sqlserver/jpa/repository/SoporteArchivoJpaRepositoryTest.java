@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
+import co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicationException;
+import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.SolicitudRevisionDocenteProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteArchivoMetadataPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteArchivoMetadataPort.RegistrarSoporteBorrador;
@@ -25,6 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -100,6 +103,43 @@ class SoporteArchivoJpaRepositoryTest {
 
         assertThrows(SoporteArchivoMetadataPort.SoporteMetadataRechazadaException.class, () -> repository.registrarBorrador(
                 new RegistrarSoporteBorrador(FILE, USER, "e.pdf", "application/pdf", 1L, "a".repeat(64))));
+    }
+
+    private static String errorNativo(final int numero) {
+        return "DBCODE=SYS_001|[CORRELATION_ID=3F2A][ORIGEN=BASE_DATOS][TYPE=ERROR][NUMBER=" + numero
+                + "][SEVERITY=13][STATE=51][PROCEDURE=usp_x][LINE=10][MESSAGE=nativo]";
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints = {1205, 1222})
+    void registrar_borrador_relanza_sin_envolver_el_interbloqueo_nativo_para_responder_503(final int numero) {
+        when(query.getResultList()).thenReturn(Collections.singletonList(fila(false, errorNativo(numero))));
+
+        final InternalApplicationException error = assertThrows(InternalApplicationException.class, () -> repository.registrarBorrador(
+                new RegistrarSoporteBorrador(FILE, USER, "e.pdf", "application/pdf", 1L, "a".repeat(64))));
+
+        assertEquals("ERR_BD_NO_DISPONIBLE", error.getCode());
+        assertEquals(ErrorKind.SERVICE_UNAVAILABLE, error.getErrorDefinition().orElseThrow().kind());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints = {1205, 1222})
+    void marcar_huerfano_relanza_sin_envolver_el_interbloqueo_nativo_para_responder_503(final int numero) {
+        when(query.getResultList()).thenReturn(Collections.singletonList(fila(false, errorNativo(numero))));
+
+        final InternalApplicationException error = assertThrows(InternalApplicationException.class, () -> repository.marcarHuerfano(FILE));
+
+        assertEquals("ERR_BD_NO_DISPONIBLE", error.getCode());
+    }
+
+    @Test
+    void un_conflicto_nativo_no_transitorio_sigue_siendo_rechazo_definitivo() {
+        when(query.getResultList()).thenReturn(Collections.singletonList(fila(false, errorNativo(2627))));
+
+        final RuntimeException error = assertThrows(RuntimeException.class, () -> repository.registrarBorrador(
+                new RegistrarSoporteBorrador(FILE, USER, "e.pdf", "application/pdf", 1L, "a".repeat(64))));
+
+        assertInstanceOf(SoporteArchivoMetadataPort.SoporteMetadataRechazadaException.class, error);
     }
 
     @Test

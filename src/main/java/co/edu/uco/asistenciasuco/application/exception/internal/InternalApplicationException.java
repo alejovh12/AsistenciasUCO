@@ -47,6 +47,18 @@ public class InternalApplicationException extends ApplicationException {
         return new InternalApplicationException(errorDefinition, errorDefinition.defaultMessage(), cause);
     }
 
+    /**
+     * TD-007: fallo tecnico ya clasificado (p. ej. un error nativo de SQL Server con numero conocido): sigue siendo un 500 pero con el
+     * codigo propio de su definicion, que debe ser {@link ErrorKind#TECHNICAL}.
+     */
+    public static InternalApplicationException tecnico(final ErrorDefinition errorDefinition, final Throwable cause) {
+        Objects.requireNonNull(errorDefinition, "La definicion de error es obligatoria.");
+        if (errorDefinition.kind() != ErrorKind.TECHNICAL) {
+            throw new IllegalArgumentException("La definicion " + errorDefinition.code() + " no es de tipo TECHNICAL.");
+        }
+        return new InternalApplicationException(errorDefinition, errorDefinition.defaultMessage(), cause);
+    }
+
     protected InternalApplicationException(final ErrorDefinition errorDefinition, final String message, final Throwable cause) {
         super(errorDefinition, message, cause);
     }

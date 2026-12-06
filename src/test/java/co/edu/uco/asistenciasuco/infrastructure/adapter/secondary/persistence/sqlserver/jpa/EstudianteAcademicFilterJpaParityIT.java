@@ -21,7 +21,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * QUALITY-PR15 J05: paridad SQL Server real de los filtros academicos de la consulta paginada de
@@ -54,7 +54,7 @@ class EstudianteAcademicFilterJpaParityIT {
         estudiantes = new EstudianteJpaRepository(entityManager);
         final List<UUID> administradores = jdbc.query("SELECT TOP 1 a.usuario FROM dbo.Administrador a ORDER BY a.usuario",
                 (rs, row) -> UUID.fromString(rs.getString(1)));
-        assumeFalse(administradores.isEmpty(), "No hay administrador para consultar el directorio.");
+        assertFalse(administradores.isEmpty(), "No hay administrador para consultar el directorio.");
         actor = administradores.getFirst();
         co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext.set(UUID.randomUUID());
     }
@@ -99,7 +99,7 @@ class EstudianteAcademicFilterJpaParityIT {
                 WHERE idGrupo IS NOT NULL AND idInstitucion IS NOT NULL AND idPrograma IS NOT NULL
                 ORDER BY idGrupo
                 """);
-        assumeFalse(scopes.isEmpty(), "No hay contexto academico de estudiantes para comparar.");
+        assertFalse(scopes.isEmpty(), "No hay contexto academico de estudiantes para comparar.");
         final Map<String, Object> scope = scopes.getFirst();
         scope.replaceAll((key, value) -> value == null ? null : UUID.fromString(value.toString()));
         return scope;

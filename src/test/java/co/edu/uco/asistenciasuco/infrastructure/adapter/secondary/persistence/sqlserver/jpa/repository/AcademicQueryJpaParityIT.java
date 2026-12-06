@@ -47,14 +47,14 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Paridad JPA-05 contra SQL Server real (LB-008 JPA-05). Para cada capacidad academica compara
  * BEFORE (oraculo JDBC copiado literalmente en {@code jpa.baseline}, sin reutilizar codigo productivo)
  * contra AFTER (queries JPA-only), campo por campo y en orden.
  *
- * <p>Los casos sin datos vivos se declaran como SKIP mediante {@code assumeTrue}, nunca como PASS vacio.
+ * <p>Los casos sin datos vivos FALLAN de forma explicita (assertTrue/assertFalse), nunca se omiten ni pasan en vacio.
  * {@code EstudiantePrograma} no figura aqui: {@code BLOCKED_BY_VIEW_IDENTITY}.</p>
  */
 @Tag("integration")
@@ -95,7 +95,7 @@ class AcademicQueryJpaParityIT {
                     after.consultarPeriodosAcademicosPorEstado(estado));
         }
 
-        assumeTrue(!before.isEmpty(), "No hay periodos vivos para comparar consulta por id.");
+        assertTrue(!before.isEmpty(), "No hay periodos vivos para comparar consulta por id.");
         final UUID id = before.getFirst().id();
         final Optional<PeriodoAcademicoProjection> byIdBefore = new PeriodoAcademicoJdbcBaseline(named)
                 .consultarPeriodoAcademicoPorId(id);
@@ -109,7 +109,7 @@ class AcademicQueryJpaParityIT {
         final FacultadJpaRepository facultades = new FacultadJpaRepository(entityManager);
         assertEquals(facultadesBefore, facultades.consultarFacultades());
 
-        assumeTrue(!facultadesBefore.isEmpty(), "No hay facultades vivas.");
+        assertTrue(!facultadesBefore.isEmpty(), "No hay facultades vivas.");
         final UUID idFacultad = facultadesBefore.getFirst().id();
         assertEquals(new FacultadJdbcBaseline(named).consultarFacultadPorId(idFacultad),
                 facultades.consultarFacultadPorId(idFacultad));
@@ -123,7 +123,7 @@ class AcademicQueryJpaParityIT {
     @Test
     void planes_conservan_flags_int_y_texto_numerico() {
         final UUID idPrograma = uuidDe("SELECT TOP 1 idPrograma FROM dbo.uv_plan_estudio ORDER BY id");
-        assumeTrue(idPrograma != null, "No hay planes de estudio vivos.");
+        assertTrue(idPrograma != null, "No hay planes de estudio vivos.");
         final List<PlanEstudioProjection> planesBefore = new PlanEstudioJdbcBaseline(named,
                 new PlanEstudioJpaRepository(entityManager, new JpaProcedureExecutor(entityManager)))
                 .consultarPlanesPorPrograma(idPrograma);
@@ -133,7 +133,7 @@ class AcademicQueryJpaParityIT {
     @Test
     void asignaturas_por_programa_y_plan_conservan_join_semestre_y_orden() {
         final UUID idPrograma = uuidDe("SELECT TOP 1 idPrograma FROM dbo.uv_semestre_plan_estudio ORDER BY id");
-        assumeTrue(idPrograma != null, "No hay semestres de plan vivos.");
+        assertTrue(idPrograma != null, "No hay semestres de plan vivos.");
         final AsignaturaJpaRepository after = new AsignaturaJpaRepository(entityManager, new JpaProcedureExecutor(entityManager));
         final AsignaturaJpaRepository commands = new AsignaturaJpaRepository(entityManager, new JpaProcedureExecutor(entityManager));
         final List<AsignaturaProjection> porPrograma = new AsignaturaJdbcBaseline(named, commands)
@@ -149,13 +149,13 @@ class AcademicQueryJpaParityIT {
     @Test
     void horarios_conservan_horas_locales_y_nulos() {
         final UUID idDocente = uuidDe("SELECT TOP 1 idDocente FROM dbo.uv_horario_docente ORDER BY id");
-        assumeTrue(idDocente != null, "No hay horarios de docente vivos.");
+        assertTrue(idDocente != null, "No hay horarios de docente vivos.");
         final List<HorarioDocenteProjection> docenteBefore = new HorarioDocenteJdbcBaseline(named)
                 .consultarHorarioDocente(idDocente);
         assertEquals(docenteBefore, new HorarioDocenteJpaRepository(entityManager).consultarHorarioDocente(idDocente));
 
         final UUID idEstudiante = uuidDe("SELECT TOP 1 idEstudiante FROM dbo.uv_horario_estudiante ORDER BY id");
-        assumeTrue(idEstudiante != null, "No hay horarios de estudiante vivos.");
+        assertTrue(idEstudiante != null, "No hay horarios de estudiante vivos.");
         // CULM-001 A.2-11: el SP recibe el usuario del estudiante y solo cuenta la matricula inscrita (A).
         final List<UUID> inscritos = gruposInscritos(idEstudiante);
         final List<HorarioEstudianteProjection> estudianteBefore = new HorarioEstudianteJdbcBaseline(named)
@@ -168,7 +168,7 @@ class AcademicQueryJpaParityIT {
     @Test
     void materias_y_asignaturas_de_docente_conservan_distinct_y_orden() {
         final UUID idEstudiante = uuidDe("SELECT TOP 1 idEstudiante FROM dbo.uv_estudiante_grupo ORDER BY id");
-        assumeTrue(idEstudiante != null, "No hay estudiantes en grupo vivos.");
+        assertTrue(idEstudiante != null, "No hay estudiantes en grupo vivos.");
         // E2E H-18: el oraculo ya aplica la regla del SP (inscrita, mas cancelada y retirada del periodo vigente), sin filtro previo.
         final List<MateriaEstudianteProjection> materiasBefore = new MateriaEstudianteJdbcBaseline(named)
                 .consultarMateriasEstudiante(idEstudiante);
@@ -177,7 +177,7 @@ class AcademicQueryJpaParityIT {
                 .consultarMateriasEstudiante(usuarioDe(idEstudiante)));
 
         final UUID idDocente = uuidDe("SELECT TOP 1 id FROM dbo.uv_docente ORDER BY id");
-        assumeTrue(idDocente != null, "No hay asignaciones de docente vivas.");
+        assertTrue(idDocente != null, "No hay asignaciones de docente vivas.");
         final List<AsignaturaDocenteProjection> docenteBefore = new AsignaturaDocenteJdbcBaseline(named)
                 .consultarAsignaturasDocente(idDocente);
         assertEquals(docenteBefore, new AsignaturaDocenteJpaRepository(entityManager)
@@ -198,7 +198,7 @@ class AcademicQueryJpaParityIT {
                 + "AND NOT EXISTS (SELECT 1 FROM dbo.uv_estudiante_grupo x INNER JOIN dbo.uv_grupo gx ON gx.id = x.idGrupo "
                 + "WHERE x.idEstudiante = eg.idEstudiante AND gx.idAsignatura = g.idAsignatura AND x.codigoEstadoEstudiante <> '" + inscrita + "') "
                 + "ORDER BY eg.idEstudiante, g.id");
-        assumeTrue(idEstudiante != null, "No hay sesiones de materia vivas con matriculas inscritas.");
+        assertTrue(idEstudiante != null, "No hay sesiones de materia vivas con matriculas inscritas.");
         final UUID idAsignatura = uuidDe("SELECT TOP 1 g.idAsignatura FROM dbo.uv_grupo g "
                 + "INNER JOIN dbo.uv_estudiante_grupo eg ON eg.idGrupo = g.id WHERE eg.idEstudiante = '" + idEstudiante
                 + "' AND EXISTS (SELECT 1 FROM dbo.Sesion s WHERE s.grupo = g.id) ORDER BY g.id");

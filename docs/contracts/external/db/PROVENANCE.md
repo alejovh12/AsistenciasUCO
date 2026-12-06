@@ -3,12 +3,19 @@ status: active
 type: evidence-snapshot
 scope: backend
 owner: backend-team
-last-reviewed: 2026-09-26
+last-reviewed: 2026-12-05
 ---
 
 # Procedencia — DB_BASELINE_CONTRACT.md (snapshot externo)
 
 Evidencia externa según [CONTRACT_ALIGNMENT_PROTOCOL](../../../integration/CONTRACT_ALIGNMENT_PROTOCOL.md) §"Identidad de la evidencia externa". Este archivo y `DB_BASELINE_CONTRACT.sha256` son un **SNAPSHOT trazable**, no una copia mantenida ni una fuente de verdad permanente dentro del backend. La fuente de verdad sigue siendo el repositorio DB.
+
+## Actualizacion DEUDA-001 P1 (2026-12-05)
+
+El snapshot se sincronizo con `docs/contracts/DB_BASELINE_CONTRACT.md` de `develop` de BD tras DEUDA-001 P1 (BD y backend siguen siendo
+fuentes distintas: la BD es la verdad). SHA-256 anterior `45e48c5a0ab321d0c8cbffb55ee224e3b6fd29febc39a62ca723b2b209945aec`; SHA-256
+vigente `384daa6a48c1722fa1d0fa6e19d5a4f1fbb38d37ac43ebff9544d7f6b34c361c` (en `DB_BASELINE_CONTRACT.sha256`). El bloque siguiente
+es historico (LB-002.0).
 
 ## Estado vigente (actualizado en LB-002.0, 2026-09-26)
 

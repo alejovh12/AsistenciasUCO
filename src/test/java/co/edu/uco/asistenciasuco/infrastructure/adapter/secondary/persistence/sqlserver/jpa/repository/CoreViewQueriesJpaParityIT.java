@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Oraculo temporal de paridad para JPA-04. JDBC representa el comportamiento BEFORE congelado y
@@ -66,7 +66,7 @@ class CoreViewQueriesJpaParityIT {
     void sesiones_conservan_columnas_orden_utc_y_not_found() {
         final List<UUID> idsGrupo = jdbc.query("SELECT DISTINCT idGrupo FROM dbo.uv_sesion ORDER BY idGrupo",
                 (rs, row) -> uuid(rs, "idGrupo"));
-        assumeFalse(idsGrupo.isEmpty(), "No hay sesiones para comparar.");
+        assertFalse(idsGrupo.isEmpty(), "No hay sesiones para comparar.");
         final UUID grupoId = idsGrupo.getFirst();
 
         final List<List<Object>> before = jdbc.query("""
@@ -97,7 +97,7 @@ class CoreViewQueriesJpaParityIT {
         assertEquals(beforeGroups, grupos.consultarGrupos(actorAdministrador()).stream()
                 .map(CoreViewQueriesJpaParityIT::groupJpa).toList());
 
-        assumeFalse(beforeGroups.isEmpty(), "No hay grupos para comparar estudiantes.");
+        assertFalse(beforeGroups.isEmpty(), "No hay grupos para comparar estudiantes.");
         final UUID grupoId = (UUID) beforeGroups.getFirst().getFirst();
         final List<List<Object>> beforeStudents = jdbc.query("""
                 SELECT eg.id, eg.idEstudiante, ei.numeroIdentificacion AS documento,
@@ -121,7 +121,7 @@ class CoreViewQueriesJpaParityIT {
                 FROM dbo.uv_usuario
                 ORDER BY id
                 """, (rs, row) -> userJdbc(rs));
-        assumeFalse(before.isEmpty(), "No hay usuarios para comparar.");
+        assertFalse(before.isEmpty(), "No hay usuarios para comparar.");
         final List<Object> expected = before.getFirst();
         final UUID id = (UUID) expected.get(0);
         final UUID type = (UUID) expected.get(1);
@@ -250,7 +250,7 @@ class CoreViewQueriesJpaParityIT {
         }
         assertEquals(before.size(), totalItems);
         assertEquals(before, paged);
-        assumeFalse(before.isEmpty(), "No hay estudiantes para comparar detalle.");
+        assertFalse(before.isEmpty(), "No hay estudiantes para comparar detalle.");
 
         final UUID studentId = (UUID) before.getFirst().getFirst();
         final List<Object> expectedStudent = before.getFirst();
@@ -398,7 +398,7 @@ class CoreViewQueriesJpaParityIT {
     private UUID actorAdministrador() {
         final List<UUID> ids = jdbc.query("SELECT TOP 1 a.usuario FROM dbo.Administrador a ORDER BY a.usuario",
                 (rs, row) -> UUID.fromString(rs.getString(1)));
-        org.junit.jupiter.api.Assumptions.assumeFalse(ids.isEmpty(), "No hay administrador para consultar el directorio.");
+        org.junit.jupiter.api.Assertions.assertFalse(ids.isEmpty(), "No hay administrador para consultar el directorio.");
         return ids.getFirst();
     }
 }

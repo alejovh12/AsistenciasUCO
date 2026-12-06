@@ -36,7 +36,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * ATA D6 y D7, contrato JPA/SP con SQL Server real: la solicitud que crea el docente aparece en su lista (pendiente) y NO en su
@@ -160,7 +159,7 @@ class SesionCalendarioSqlServerIT {
                 INNER JOIN dbo.Coordinador c ON c.id = p.coordinador
                 CROSS APPLY dbo.ufn_programas_grupo(?) pg
                 WHERE pg.idPrograma = p.id""", (rs, n) -> rs.getString("usuario"), fixture.grupoId().toString());
-        assumeTrue(!usuarios.isEmpty(), "El grupo del fixture no tiene un programa con coordinador.");
+        assertTrue(!usuarios.isEmpty(), "El grupo del fixture no tiene un programa con coordinador.");
         return UUID.fromString(usuarios.getFirst());
     }
 }

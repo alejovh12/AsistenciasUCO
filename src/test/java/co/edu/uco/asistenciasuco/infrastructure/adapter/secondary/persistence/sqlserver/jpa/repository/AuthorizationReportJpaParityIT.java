@@ -26,7 +26,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Paridad JPA-05 de alcance institucional (seguridad) y reporte contra SQL Server real.
@@ -61,7 +60,7 @@ class AuthorizationReportJpaParityIT {
     @Test
     void find_por_usuario_conserva_optional_y_not_found_para_usuarios_vivos_y_desconocidos() {
         final List<Map<String, Object>> usuarios = jdbc.queryForList("SELECT id, correo FROM dbo.uv_usuario ORDER BY id");
-        assumeTrue(!usuarios.isEmpty(), "No hay usuarios vivos para la matriz de alcance.");
+        assertTrue(!usuarios.isEmpty(), "No hay usuarios vivos para la matriz de alcance.");
         final List<UUID> ids = new java.util.ArrayList<>(usuarios.stream().map(row -> UUID.fromString(String.valueOf(row.get("id")))).toList());
         ids.add(UUID.randomUUID());
 
@@ -80,7 +79,7 @@ class AuthorizationReportJpaParityIT {
     @Test
     void find_por_email_conserva_comparacion_sin_distincion_de_mayusculas_y_not_found() {
         final List<Map<String, Object>> usuarios = jdbc.queryForList("SELECT id, correo FROM dbo.uv_usuario ORDER BY id");
-        assumeTrue(!usuarios.isEmpty(), "No hay usuarios vivos para comparar correo.");
+        assertTrue(!usuarios.isEmpty(), "No hay usuarios vivos para comparar correo.");
         for (Map<String, Object> usuario : usuarios) {
             final String correo = (String) usuario.get("correo");
             assertEquals(before.findUsuarioIdByEmail(correo), after.findUsuarioIdByEmail(correo), "correo exacto");
@@ -101,7 +100,7 @@ class AuthorizationReportJpaParityIT {
                 .map(row -> UUID.fromString(String.valueOf(row.get("idPrograma")))).toList();
         final List<UUID> facultades = jdbc.queryForList("SELECT idFacultad FROM dbo.uv_decano ORDER BY id").stream()
                 .map(row -> UUID.fromString(String.valueOf(row.get("idFacultad")))).toList();
-        assumeTrue(!usuarios.isEmpty() && !grupos.isEmpty(), "No hay usuarios o grupos vivos.");
+        assertTrue(!usuarios.isEmpty() && !grupos.isEmpty(), "No hay usuarios o grupos vivos.");
 
         final List<UUID> usuariosConDesconocido = new java.util.ArrayList<>(usuarios);
         usuariosConDesconocido.add(UUID.randomUUID());
@@ -155,7 +154,7 @@ class AuthorizationReportJpaParityIT {
     void reporte_de_asistencia_conserva_filas_orden_nulos_y_utc_por_grupo() {
         final List<UUID> grupos = jdbc.queryForList("SELECT DISTINCT idGrupo FROM dbo.uv_sesion ORDER BY idGrupo").stream()
                 .map(row -> UUID.fromString(String.valueOf(row.get("idGrupo")))).toList();
-        assumeTrue(!grupos.isEmpty(), "No hay sesiones vivas para el reporte.");
+        assertTrue(!grupos.isEmpty(), "No hay sesiones vivas para el reporte.");
         final ReporteAsistenciaJdbcBaseline reporteBefore = new ReporteAsistenciaJdbcBaseline(named);
         final ReporteAsistenciaJpaRepository reporteAfter = new ReporteAsistenciaJpaRepository(entityManager);
 

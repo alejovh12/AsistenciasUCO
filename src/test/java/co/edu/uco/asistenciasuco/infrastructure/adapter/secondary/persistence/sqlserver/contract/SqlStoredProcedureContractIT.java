@@ -395,6 +395,17 @@ class SqlStoredProcedureContractIT {
                         input("@idCorrelacion", "uniqueidentifier"),
                         input("@idUsuarioEjecutor", "uniqueidentifier")
                 )),
+                // DEUDA-001 P3 (TD-CULM001-D-04): depuracion de soportes en borrador (SP de sistema, sin ejecutor).
+                Arguments.of("usp_consultar_soportes_borrador_vencidos", List.of(
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@fechaReferenciaUtc", "datetime2"),
+                        input("@maximoRegistros", "int")
+                )),
+                Arguments.of("usp_marcar_soporte_huerfano", List.of(
+                        input("@idArchivoSoporte", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@fechaReferenciaUtc", "datetime2")
+                )),
                 // CIERRE-W1A: busqueda y filtro por grupo en servidor (parametros opcionales al final).
                 Arguments.of("usp_consultar_solicitudes_revision_docente", List.of(
                         input("@idUsuarioEjecutor", "uniqueidentifier"),

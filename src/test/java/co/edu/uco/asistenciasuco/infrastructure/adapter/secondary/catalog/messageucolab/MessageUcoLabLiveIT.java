@@ -3,6 +3,7 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.messa
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
 import co.edu.uco.messageucolab.client.api.MessageReader;
 import co.edu.uco.messageucolab.client.autoconfigure.MessageUcoLabAutoConfiguration;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -19,17 +20,18 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Evidencia contra el MessageUcoLab REAL (starter oficial + HTTP real a traves del gateway). Opt-in: se omite salvo que
- * existan {@code MESSAGEUCOLAB_LIVE_APPLICATION_ID} y {@code MESSAGEUCOLAB_LIVE_ENVIRONMENT_ID} (y opcionalmente
- * {@code MESSAGEUCOLAB_LIVE_URL}, por defecto {@code http://localhost:8000}).
+ * Evidencia contra el MessageUcoLab REAL (starter oficial + HTTP real a traves del gateway). Es {@code @Tag("live")} (el gate la excluye) y, si
+ * se ejecuta, exige {@code MESSAGEUCOLAB_LIVE_APPLICATION_ID} y {@code MESSAGEUCOLAB_LIVE_ENVIRONMENT_ID} (y opcionalmente
+ * {@code MESSAGEUCOLAB_LIVE_URL}, por defecto {@code http://localhost:8000}); sin ellas FALLA.
  *
  * <p>Requiere en el ambiente indicado el catalogo de usuario completo importado desde el Excel (los mensajes de mas de 100
  * caracteres solo si el componente ya admite mas).
  * Un mock no certifica el componente externo; esta prueba si. Un {@code NOT_RUN} no es {@code PASS}.</p>
  */
+@Tag("live")
 class MessageUcoLabLiveIT {
 
     private static final String APP = System.getenv("MESSAGEUCOLAB_LIVE_APPLICATION_ID");
@@ -62,8 +64,9 @@ class MessageUcoLabLiveIT {
     }
 
     private static void requireLive() {
-        assumeTrue(APP != null && !APP.isBlank() && ENV != null && !ENV.isBlank(),
-                "MESSAGEUCOLAB_LIVE_APPLICATION_ID / MESSAGEUCOLAB_LIVE_ENVIRONMENT_ID no definidos: NOT_RUN");
+        if (APP == null || APP.isBlank() || ENV == null || ENV.isBlank()) {
+            fail("MESSAGEUCOLAB_LIVE_APPLICATION_ID / MESSAGEUCOLAB_LIVE_ENVIRONMENT_ID no definidos: la prueba live no puede verificar nada.");
+        }
     }
 
     @Test

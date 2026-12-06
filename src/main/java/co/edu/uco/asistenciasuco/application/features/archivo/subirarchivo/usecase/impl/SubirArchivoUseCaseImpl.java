@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.archivo.subirarchivo.usecase.impl;
 
+import co.edu.uco.asistenciasuco.application.exception.ApplicationException;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicationException;
@@ -146,6 +147,11 @@ public final class SubirArchivoUseCaseImpl implements SubirArchivoUseCase {
             throw new InternalApplicationException("No fue posible registrar el soporte adjunto.", rechazo);
         } catch (final SoporteArchivoMetadataPort.SoporteMetadataNoDisponibleException desconocido) {
             reintentarRegistroUnaVez(comando, desconocido);
+        } catch (final ApplicationException transitorio) {
+            // TD-007: indisponibilidad transitoria de SQL (p. ej. interbloqueo) que el adaptador relanza sin envolver para que el
+            // cliente reciba 503 con Retry-After. El SP ya hizo ROLLBACK: el objeto es un huerfano seguro de compensar.
+            compensarObjeto(comando.fileId());
+            throw transitorio;
         }
     }
 
@@ -159,6 +165,9 @@ public final class SubirArchivoUseCaseImpl implements SubirArchivoUseCase {
         } catch (final SoporteArchivoMetadataPort.SoporteMetadataRechazadaException rechazo) {
             compensarObjeto(comando.fileId());
             throw new InternalApplicationException("No fue posible registrar el soporte adjunto.", rechazo);
+        } catch (final ApplicationException transitorio) {
+            compensarObjeto(comando.fileId());
+            throw transitorio;
         } catch (final SoporteArchivoMetadataPort.SoporteMetadataNoDisponibleException persistente) {
             // Resultado desconocido: NO se borran los bytes (puede existir la fila DRAFT).
             if (persistente != primerFallo) {

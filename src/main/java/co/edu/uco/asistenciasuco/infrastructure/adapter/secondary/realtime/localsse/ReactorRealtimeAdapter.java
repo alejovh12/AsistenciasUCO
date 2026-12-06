@@ -49,7 +49,7 @@ public final class ReactorRealtimeAdapter implements RealtimePublisherPort {
     static final Set<String> TIPOS_NEGOCIO = Set.of(
             "TOMA_ABIERTA", "TOMA_CERRADA", "ASISTENCIAS_TOMA_ACTUALIZADAS", "ASISTENCIA_QR_REGISTRADA",
             "RECLAMO_ASISTENCIA_RADICADO", "RECLAMO_ASISTENCIA_RETIRADO", "RECLAMO_ASISTENCIA_RESUELTO", "ESTUDIANTE_RETIRADO", "SESION_CANCELADA", "SESION_MANUAL_CREADA",
-            "REVISION_CANCELACION_RESUELTA", "ALERTA_RIESGO_INASISTENCIA", "ALERTA_PERDIDA_INASISTENCIA"
+            "REVISION_CANCELACION_RESUELTA", "ALERTA_INASISTENCIA"
     );
 
     private final Sinks.Many<RealtimeEvent> sink = Sinks.many().multicast().directBestEffort();

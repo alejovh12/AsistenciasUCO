@@ -9,6 +9,8 @@ public enum CommonErrorCode implements ErrorDefinition {
     BUSINESS_ERROR("BUSINESS_ERROR", "No fue posible completar la operación solicitada.", ErrorKind.BUSINESS),
     RESOURCE_NOT_FOUND("RESOURCE_NOT_FOUND", "El recurso solicitado no existe.", ErrorKind.NOT_FOUND),
     CONFLICT("CONFLICT", "La operación genera un conflicto con el estado actual.", ErrorKind.CONFLICT),
+    /** TD-007: conflicto de origen nativo de SQL Server (clave unica o llave foranea); no es un conflicto de negocio decidido por la BD. */
+    ERR_DB_CONFLICTO_NATIVO("ERR_DB_CONFLICTO_NATIVO", "La operación genera un conflicto con el estado actual.", ErrorKind.CONFLICT),
     INTERNAL_ERROR("INTERNAL_ERROR", "Ocurrio un error interno. Utilice el codigo de seguimiento para soporte.", ErrorKind.TECHNICAL),
     INTERNAL_APPLICATION_ERROR("INTERNAL_APPLICATION_ERROR", "Ocurrio un error interno. Utilice el codigo de seguimiento para soporte.", ErrorKind.TECHNICAL),
     ERR_PAGE_INVALIDA("ERR_PAGE_INVALIDA", "La pagina debe ser mayor o igual que cero.", ErrorKind.VALIDATION),

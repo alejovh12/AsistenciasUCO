@@ -7,6 +7,7 @@ import co.edu.uco.asistenciasuco.infrastructure.config.adapters.catalog.azure.Az
 import co.edu.uco.asistenciasuco.infrastructure.config.adapters.catalog.azure.AzureAppConfigMessageCatalogAdapterConfiguration;
 import co.edu.uco.asistenciasuco.infrastructure.config.adapters.vault.azure.AzureKeyVaultAdapterConfiguration;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Lee mediante los Ports neutrales; no crea, rota ni borra recursos y no imprime valores.
  * No certifica Event Grid real ni invalidación end-to-end (MV-003 sigue pendiente).</p>
  */
+@Tag("live")
 class AzureCloudIntegrationIT {
 
     private static final String KEYVAULT_ENDPOINT_VARIABLE = "AZURE_KEYVAULT_ENDPOINT";

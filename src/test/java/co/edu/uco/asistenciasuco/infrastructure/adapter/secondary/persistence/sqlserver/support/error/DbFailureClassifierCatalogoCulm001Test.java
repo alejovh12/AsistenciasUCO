@@ -1,6 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error;
 
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorDefinition;
+import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.CommonErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -43,12 +44,11 @@ class DbFailureClassifierCatalogoCulm001Test {
     }
 
     @Test
-    void una_violacion_del_catalogo_de_razon_causa_es_estado_de_asistencia_invalido() {
-        final ErrorDefinition clasificado = DbFailureClassifier.classify(
-                "La restriccion FK_x fallo", "conflicto en la tabla RazonCausa.codigo", "registrarAsistencia");
-
-        assertEquals(co.edu.uco.asistenciasuco.application.features.asistencia.exception.AsistenciaErrorCode.ERR_ESTADO_ASISTENCIA_INVALIDO, clasificado);
-        assertEquals(co.edu.uco.asistenciasuco.application.features.asistencia.exception.AsistenciaErrorCode.ERR_ESTADO_ASISTENCIA_INVALIDO,
-                DbFailureClassifier.classify("el estado de asistencia no existe", "razon de causa desconocida", "registrarAsistencia"));
+    void una_violacion_del_catalogo_de_razon_causa_se_clasifica_por_su_dbcode_no_por_su_texto() {
+        // TD-007: el respaldo heuristico por texto se retiro; la BD publica RC_001 y el texto ya no clasifica.
+        assertEquals(CommonErrorCode.VALIDATION_ERROR,
+                DbFailureClassifier.classify("el estado de asistencia no existe", "DBCODE=RC_001|razon de causa desconocida", "registrarAsistencia"));
+        assertEquals(DatabaseErrorCode.ERR_DB_UNCLASSIFIED,
+                DbFailureClassifier.classify("La restriccion FK_x fallo", "conflicto en la tabla RazonCausa.codigo", "registrarAsistencia"));
     }
 }

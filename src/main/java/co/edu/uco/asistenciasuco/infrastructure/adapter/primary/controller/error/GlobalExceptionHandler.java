@@ -245,6 +245,11 @@ public final class GlobalExceptionHandler {
             return ResponseEntity.status(respuesta.getStatusCode()).headers(respuesta.getHeaders())
                     .header(HttpHeaders.RETRY_AFTER, espera).body(respuesta.getBody());
         }
+        if (descriptor.status() == HttpStatus.SERVICE_UNAVAILABLE) {
+            // TD-007: interbloqueo o lock timeout de la BD (503 reintentable) informan cuando reintentar, como la BD no disponible.
+            return ResponseEntity.status(respuesta.getStatusCode()).headers(respuesta.getHeaders())
+                    .header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SEGUNDOS).body(respuesta.getBody());
+        }
         return respuesta;
     }
 

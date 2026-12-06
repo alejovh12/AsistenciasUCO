@@ -19,7 +19,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 @Tag("integration")
 @SpringBootTest
@@ -56,7 +55,7 @@ class EstudianteRepositorySqlServerIT {
                 )
         );
 
-        assumeTrue(pagina.totalItems() > 0, "No hay estudiantes para validar consulta real.");
+        assertTrue(pagina.totalItems() > 0, "No hay estudiantes para validar consulta real.");
         assertEquals(0, pagina.page());
         assertEquals(10, pagina.size());
         assertTrue(pagina.totalPages() >= 1);
@@ -77,7 +76,7 @@ class EstudianteRepositorySqlServerIT {
                 ORDER BY u.primerApellido, u.primerNombre, u.numeroIdentificacion, e.id
                 """);
 
-        assumeTrue(estudiante.isPresent(), "No hay estudiantes para validar detalle real.");
+        assertTrue(estudiante.isPresent(), "No hay estudiantes para validar detalle real.");
 
         final var detalle = estudianteRepositoryPort.consultarEstudiantePorId(estudiante.get(), actorAdministrador());
 
@@ -102,7 +101,7 @@ class EstudianteRepositorySqlServerIT {
     private UUID actorAdministrador() {
         final List<UUID> ids = jdbcTemplate.query("SELECT TOP 1 a.usuario FROM dbo.Administrador a ORDER BY a.usuario",
                 (rs, row) -> UUID.fromString(rs.getString(1)));
-        org.junit.jupiter.api.Assumptions.assumeFalse(ids.isEmpty(), "No hay administrador para consultar el directorio.");
+        org.junit.jupiter.api.Assertions.assertFalse(ids.isEmpty(), "No hay administrador para consultar el directorio.");
         return ids.getFirst();
     }
 }

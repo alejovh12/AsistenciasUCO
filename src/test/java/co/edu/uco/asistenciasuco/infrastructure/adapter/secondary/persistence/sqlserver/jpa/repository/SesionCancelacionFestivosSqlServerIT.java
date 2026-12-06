@@ -35,7 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * CULM-001 B.1 (CONTRACT 3.11, contrato JPA/SP con SQL Server real): cancelacion HU047 por los puertos de Application
@@ -119,7 +118,7 @@ class SesionCancelacionFestivosSqlServerIT {
     void el_lote_sobre_una_sesion_cancelada_responde_err_sesion_cancelada_sin_escrituras() {
         final UUID sesion = nuevaSesion();
         cancelar(sesion, MOTIVO);
-        assumeTrue(!fixture.estudiantes().isEmpty(), "El grupo del fixture no tiene estudiantes activos.");
+        assertTrue(!fixture.estudiantes().isEmpty(), "El grupo del fixture no tiene estudiantes activos.");
 
         final var registrarAsistenciasSesionRepositoryDTO = new RegistrarAsistenciasSesionRepositoryDTO(
                         sesion, List.of(new RegistroAsistenciaSesionRepositoryDTO(fixture.estudiantes().getFirst(), "AN")),
@@ -137,7 +136,7 @@ class SesionCancelacionFestivosSqlServerIT {
         final var docenteUsuarioId2 = fixture.docenteUsuarioId();
         final ApplicationException corto = assertThrows(ApplicationException.class,
                 () -> cancelacionPort.cancelar(sesion, "corto", docenteUsuarioId2));
-        assumeTrue(!"SEC_001".equals(corto.getCode()), "El docente del fixture no tiene el perfil DOCENTE en RBAC.");
+        assertTrue(!"SEC_001".equals(corto.getCode()), "El docente del fixture no tiene el perfil DOCENTE en RBAC.");
         assertTrue(corto instanceof ValidationException);
         assertEquals("SES_013", corto.getCode());
 
@@ -164,7 +163,7 @@ class SesionCancelacionFestivosSqlServerIT {
         assertTrue(festivoPort.consultarRangoPeriodoDeGrupo(fixture.grupoId()).isPresent());
 
         final UUID administrador = administrador();
-        assumeTrue(administrador != null, "No hay un administrador institucional en la DB local.");
+        assertTrue(administrador != null, "No hay un administrador institucional en la DB local.");
         final var pagina = festivoPort.consultarFestivos(ANIO_PRUEBA, false, 1, 100, administrador);
         assertEquals(festivos.size(), pagina.festivos().size());
         assertEquals("CALCULO_LOCAL", pagina.fuenteUltimaCarga());
@@ -195,7 +194,7 @@ class SesionCancelacionFestivosSqlServerIT {
         try {
             return cancelacionPort.cancelar(sesion, motivo, fixture.docenteUsuarioId());
         } catch (final ApplicationException exception) {
-            assumeTrue(!"SEC_001".equals(exception.getCode()), "El docente del fixture no tiene el perfil DOCENTE en RBAC.");
+            assertTrue(!"SEC_001".equals(exception.getCode()), "El docente del fixture no tiene el perfil DOCENTE en RBAC.");
             throw exception;
         }
     }

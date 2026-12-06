@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -52,6 +53,9 @@ class MetricasNegocioRealtimeTest {
     void la_lista_de_tipos_de_negocio_cubre_tomas_qr_reclamos_sesiones_y_alertas() {
         assertTrue(ReactorRealtimeAdapter.TIPOS_NEGOCIO.containsAll(java.util.Set.of(
                 "TOMA_ABIERTA", "TOMA_CERRADA", "ASISTENCIA_QR_REGISTRADA", "RECLAMO_ASISTENCIA_RADICADO",
-                "RECLAMO_ASISTENCIA_RESUELTO", "SESION_CANCELADA", "ALERTA_RIESGO_INASISTENCIA", "ALERTA_PERDIDA_INASISTENCIA")));
+                "RECLAMO_ASISTENCIA_RESUELTO", "SESION_CANCELADA", "ALERTA_INASISTENCIA")));
+        // ALERTA_RIESGO_INASISTENCIA y ALERTA_PERDIDA_INASISTENCIA son tipos de correo, no eventos SSE (DEUDA-001 P3, TD-083).
+        assertFalse(ReactorRealtimeAdapter.TIPOS_NEGOCIO.contains("ALERTA_RIESGO_INASISTENCIA"));
+        assertFalse(ReactorRealtimeAdapter.TIPOS_NEGOCIO.contains("ALERTA_PERDIDA_INASISTENCIA"));
     }
 }

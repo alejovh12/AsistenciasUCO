@@ -25,33 +25,18 @@ import co.edu.uco.asistenciasuco.application.features.usuario.exception.Verifica
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorDefinition;
 import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.CommonErrorCode;
 import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.SecurityErrorCode;
-import co.edu.uco.asistenciasuco.crosscutting.util.TextHelper;
 
-import java.text.Normalizer;
-import java.util.Locale;
 
 /**
  * Clasifica mensajes devueltos por SQL Server a codigos internos estables.
  */
 final class DbFailureClassifier {
-    private static final String FRAGMENTO_USUARIO = "usuario";
-    private static final String FRAGMENTO_ESTUDIANTE = "estudiante";
-    private static final String FRAGMENTO_INACTIVO = "inactivo";
-    private static final String FRAGMENTO_DOCENTE = "docente";
-    private static final String FRAGMENTO_REGISTRAD = "registrad";
-    private static final String FRAGMENTO_YA_SE_ENCUENTRA = "ya se encuentra";
-    private static final String FRAGMENTO_YA_EXISTE = "ya existe";
-    private static final String FRAGMENTO_DUPLICAD = "duplicad";
-    private static final String FRAGMENTO_SESION = "sesion";
-
     private static final String OPERATION_ACTUALIZAR_COORDINADOR = "actualizarCoordinador";
     private static final String OPERATION_CAMBIAR_ESTADO_COORDINADOR = "cambiarEstadoCoordinador";
     // DEC-065 (5): altas compuestas; GEN_001 significa institucion o facultad inexistente (404).
     private static final String OPERATION_CREAR_DECANO_CON_FACULTAD = "crearDecanoConFacultad";
     private static final String OPERATION_CREAR_COORDINADOR_CON_PROGRAMA = "crearCoordinadorConPrograma";
     private static final String OPERATION_CONSULTAR_HISTORIAL_GRUPOS_DOCENTE = "consultarHistorialGruposDocente";
-    private static final String OPERATION_ASIGNAR_DOCENTE = "asignarDocenteAGrupo";
-    private static final String OPERATION_REGISTRAR_ESTUDIANTE = "registrarEstudianteEnGrupo";
     // Operaciones reales de los repositories JPA (OP_* en UsuarioJpaRepository / AsistenciaJpaRepository).
     private static final String OPERATION_CREAR_USUARIO = "crearUsuario";
     private static final String OPERATION_SINCRONIZAR_USUARIO = "sincronizarUsuario";
@@ -65,14 +50,10 @@ final class DbFailureClassifier {
     }
 
     static ErrorDefinition classify(final String userMessage, final String technicalMessage, final String operation) {
-        final var formalError = DbTechnicalError.parse(technicalMessage);
-        if (formalError.isPresent()) {
-            return classifyDbCode(formalError.get().codigo(), operation);
-        }
-        if (DbTechnicalError.hasDbCodeMarker(technicalMessage)) {
-            return DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
-        }
-        return classifyLegacy(userMessage, technicalMessage, operation);
+        // TD-007: la unica fuente de clasificacion es el DBCODE al inicio del mensaje tecnico; sin el, el fallo es tecnico.
+        return DbTechnicalError.parse(technicalMessage)
+                .map(formalError -> classifyDbCode(formalError.codigo(), operation))
+                .orElse(DatabaseErrorCode.ERR_DB_UNCLASSIFIED);
     }
 
     private static ErrorDefinition classifyDbCode(final String code, final String operation) {
@@ -283,9 +264,6 @@ final class DbFailureClassifier {
             case "USU_001" -> UsuarioErrorCode.ERR_USUARIO_NO_EXISTE;
             // IDN_001: usp_registrar_estudiante_en_grupo (conflicto de identidad correo/documento).
             case "IDN_001" -> UsuarioErrorCode.ERR_IDENTIDAD_USUARIO_CONFLICTO;
-            // GEN_001: codigo GENERICO de existencia (tipo de identificacion, facultad, perfil, periodo,
-            // grupo, parametros...). No se puede inferir la entidad: queda tecnico/no clasificado
-            // hasta que la DB publique codigos especificos. Cae por el default de este switch.
             // EST_001: usp_registrar_estudiante_en_grupo (estudiante no resoluble tras sincronizar usuario).
             case "EST_001" -> EstudianteErrorCode.ERR_ESTUDIANTE_NO_EXISTE;
             case "ERR_GRUPO_NO_EXISTE" -> GrupoErrorCode.ERR_GRUPO_NO_EXISTE;
@@ -382,7 +360,14 @@ final class DbFailureClassifier {
             case "CAT_001", "CORR_001", "KPI_002" -> DatabaseErrorCode.ERR_DB_CATALOG_INCONSISTENT;
             // SYS_001: catch-all tecnico de los SP publicos. Caso explicito para que quede clasificado
             // (no caido por el default) aunque su tratamiento sea el mismo que lo no clasificado.
-            case "SYS_001" -> DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
+            case "SYS_001" -> DatabaseErrorCode.ERR_DB_SYSTEM_ERROR;
+            // TD-007: catalogos de estados incompletos (CAT_002..CAT_009), alertas, capacidad del grupo: fallos tecnicos conocidos.
+            case "CAT_002", "CAT_003", "CAT_004", "CAT_005", "CAT_006", "CAT_007", "CAT_008", "CAT_009" -> DatabaseErrorCode.ERR_DB_CATALOG_INCONSISTENT;
+            case "ALR_002", "ERR_CAPACIDAD_GRUPO_INVALIDA" -> DatabaseErrorCode.ERR_DB_TECHNICAL_REJECTION;
+            // TD-007 (DEUDA-001 P1/P2): depuracion de soportes y procedencia temporal de la sesion.
+            case "ARC_007" -> DatabaseErrorCode.ARC_007;
+            case "SES_032" -> DatabaseErrorCode.SES_032;
+            case "SES_033" -> DatabaseErrorCode.SES_033;
             default -> DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
         };
     }
@@ -398,7 +383,9 @@ final class DbFailureClassifier {
                 || OPERATION_CREAR_COORDINADOR_CON_PROGRAMA.equals(operation)) {
             return CommonErrorCode.RESOURCE_NOT_FOUND;
         }
-        return DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
+        // DECISIONES TD-007 (2): sin operacion GEN_001 es un recurso inexistente (404 generico); con una operacion que no se
+        // conoce sigue siendo fallo tecnico (falla cerrado: no se adivina la entidad).
+        return operation == null ? CommonErrorCode.RESOURCE_NOT_FOUND : DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
     }
 
     /**
@@ -411,148 +398,7 @@ final class DbFailureClassifier {
         if (OPERATION_RESOLVER_SOLICITUD_REVISION.equals(operation)) {
             return SecurityErrorCode.FORBIDDEN;
         }
-        return DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
-    }
-
-    private static ErrorDefinition classifyLegacy(
-            final String userMessage,
-            final String technicalMessage,
-            final String operation
-    ) {
-        final String message = normalize(userMessage + " " + technicalMessage);
-        final String normalizedOperation = normalize(operation);
-
-        if (TextHelper.isNullOrBlank(message)) {
-            return DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
-        }
-        // RC_001: codigo de RazonCausa inexistente en dbo.RazonCausa (catalogo de estados de
-        // asistencia). El backend ya valida AN/SJC/EX en Application antes de llamar al SP; esta
-        // rama es defensa en profundidad para cualquier codigo que la DB rechace igualmente.
-        if (contains(message, "estado de asistencia") && contains(message, "razon de causa")) {
-            return AsistenciaErrorCode.ERR_ESTADO_ASISTENCIA_INVALIDO;
-        }
-        if (contains(message, "razoncausa.codigo")) {
-            return AsistenciaErrorCode.ERR_ESTADO_ASISTENCIA_INVALIDO;
-        }
-        if (containsAny(message, "nombre", "nombres", "apellido", "apellidos")
-                && containsAny(message, "caracteres no permitidos", "formato invalido")) {
-            return UsuarioErrorCode.ERR_NOMBRE_PERSONA_INVALIDO;
-        }
-        if (contains(message, FRAGMENTO_USUARIO) && contains(message, "registrado como docente")) {
-            return DocenteErrorCode.ERR_DOCENTE_YA_REGISTRADO;
-        }
-        if (contains(message, FRAGMENTO_ESTUDIANTE) && contains(message, FRAGMENTO_INACTIVO)) {
-            return EstudianteErrorCode.ERR_ESTUDIANTE_INACTIVO;
-        }
-        if (contains(message, FRAGMENTO_DOCENTE) && contains(message, FRAGMENTO_INACTIVO)) {
-            return DocenteErrorCode.ERR_DOCENTE_INACTIVO;
-        }
-        if (contains(message, FRAGMENTO_USUARIO) && contains(message, FRAGMENTO_INACTIVO)) {
-            return UsuarioErrorCode.ERR_USUARIO_INACTIVO;
-        }
-        if (contains(message, "matricula") && containsAny(message, FRAGMENTO_DUPLICAD, FRAGMENTO_YA_EXISTE, FRAGMENTO_YA_SE_ENCUENTRA, FRAGMENTO_REGISTRAD, "inscrit")) {
-            return GrupoErrorCode.ERR_MATRICULA_DUPLICADA;
-        }
-        if (containsAny(message, "tamaoo moximo", "tamano maximo")) {
-            return GrupoErrorCode.ERR_CUPO_SUPERADO;
-        }
-        if (containsAny(message, "cupo", "cupos")
-                && containsAny(message, "superad", "sin", "no hay", "agotad", "maxim", "moximo", "capacidad", "lleno", "llena")) {
-            return GrupoErrorCode.ERR_CUPO_SUPERADO;
-        }
-        if (isScheduleConflict(message)) {
-            if (contains(message, FRAGMENTO_ESTUDIANTE) || contains(normalizedOperation, OPERATION_REGISTRAR_ESTUDIANTE.toLowerCase(Locale.ROOT))) {
-                return GrupoErrorCode.ERR_CRUCE_HORARIO_ESTUDIANTE;
-            }
-            if (contains(message, FRAGMENTO_DOCENTE) || contains(normalizedOperation, OPERATION_ASIGNAR_DOCENTE.toLowerCase(Locale.ROOT))) {
-                return GrupoErrorCode.ERR_CRUCE_HORARIO_DOCENTE;
-            }
-        }
-        if (contains(message, "conflicto de identidad")
-                || contains(message, "no corresponden de forma univoca al mismo usuario")) {
-            return UsuarioErrorCode.ERR_IDENTIDAD_USUARIO_CONFLICTO;
-        }
-        if (containsAny(message, "correo", "email", "e-mail") && containsAny(message, FRAGMENTO_DUPLICAD, FRAGMENTO_YA_EXISTE, FRAGMENTO_YA_SE_ENCUENTRA, FRAGMENTO_REGISTRAD, "unico")) {
-            return UsuarioErrorCode.ERR_UNICIDAD_CORREO;
-        }
-        if (containsAny(message, "documento", "identificacion", "numero de identificacion")
-                && containsAny(message, FRAGMENTO_DUPLICAD, FRAGMENTO_YA_EXISTE, FRAGMENTO_YA_SE_ENCUENTRA, FRAGMENTO_REGISTRAD, "unico")) {
-            return UsuarioErrorCode.ERR_UNICIDAD_DOCUMENTO;
-        }
-        if (contains(message, "grupo") && containsAny(
-                message,
-                "no habilitado",
-                "deshabilitado",
-                "inhabilitado",
-                "no esta habilitado",
-                "no se encuentra habilitado"
-        )) {
-            return GrupoErrorCode.ERR_GRUPO_NO_HABILITADO;
-        }
-        if (containsAny(
-                message,
-                "tipo identificacion",
-                "tipo de identificacion",
-                "tipo identificaci?n",
-                "tipo de identificaci?n",
-                "tipoididentificacion",
-                "uv_tipo_identificacion"
-        )
-                && containsAny(message, "no existe", "no encontrado", "no encontrada", "inexistente")) {
-            return TipoIdentificacionErrorCode.ERR_TIPO_IDENTIFICACION_NO_EXISTE;
-        }
-        if (doesNotExist(message, "grupo")) {
-            return GrupoErrorCode.ERR_GRUPO_NO_EXISTE;
-        }
-        if (doesNotExist(message, FRAGMENTO_ESTUDIANTE)) {
-            return EstudianteErrorCode.ERR_ESTUDIANTE_NO_EXISTE;
-        }
-        if (doesNotExist(message, FRAGMENTO_USUARIO)) {
-            return UsuarioErrorCode.ERR_USUARIO_NO_EXISTE;
-        }
-        if (doesNotExist(message, FRAGMENTO_DOCENTE)) {
-            return DocenteErrorCode.ERR_DOCENTE_NO_EXISTE;
-        }
-        if (doesNotExist(message, FRAGMENTO_SESION)) {
-            return SesionErrorCode.ERR_SESION_NO_EXISTE;
-        }
-        if (contains(message, FRAGMENTO_ESTUDIANTE) && contains(message, FRAGMENTO_SESION)
-                && containsAny(message, "no pertenece", "no esta asociado", "no se encuentra asociado")) {
-            return AsistenciaErrorCode.ERR_ESTUDIANTE_NO_PERTENECE_SESION;
-        }
-
-        return DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
-    }
-
-    private static boolean doesNotExist(final String message, final String resource) {
-        return contains(message, resource)
-                && containsAny(message, "no existe", "no encontrado", "no encontrada", "inexistente");
-    }
-
-    private static boolean isScheduleConflict(final String message) {
-        return containsAny(message, "cruce", "conflicto", "solap")
-                && containsAny(message, "horario", "hora", FRAGMENTO_SESION);
-    }
-
-    private static boolean containsAny(final String value, final String... expectedValues) {
-        for (final String expectedValue : expectedValues) {
-            if (contains(value, expectedValue)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean contains(final String value, final String expectedValue) {
-        return value.contains(normalize(expectedValue));
-    }
-
-    private static String normalize(final String value) {
-        if (TextHelper.isNullOrBlank(value)) {
-            return "";
-        }
-        final String withoutAccents = Normalizer.normalize(value, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-        return withoutAccents.toLowerCase(Locale.ROOT).trim();
+        // DECISIONES TD-007 (2): sin operacion VAL_007 es una validacion (400); con una operacion desconocida falla cerrado.
+        return operation == null ? CommonErrorCode.VALIDATION_ERROR : DatabaseErrorCode.ERR_DB_UNCLASSIFIED;
     }
 }

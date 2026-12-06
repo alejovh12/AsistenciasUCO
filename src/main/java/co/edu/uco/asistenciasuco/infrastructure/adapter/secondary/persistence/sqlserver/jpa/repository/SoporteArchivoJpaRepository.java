@@ -2,7 +2,10 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.s
 
 import co.edu.uco.asistenciasuco.application.exception.ApplicationException;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteArchivoMetadataPort;
+import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
+import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteBorradorDepuracionPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.SpSoporteArchivoAutorizadoEntity;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.SpSoporteBorradorVencidoEntity;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.DatabaseErrorCode;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.DatabaseOperationException;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.procedure.JpaProcedureExecutor;
@@ -15,6 +18,7 @@ import java.time.ZoneOffset;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -28,10 +32,25 @@ import java.util.UUID;
  * {@code DATETIME2(7)} son UTC por contrato de columna y se leen como {@link LocalDateTime} sin zona de la JVM.</p>
  */
 @Repository
-public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort {
+public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, SoporteBorradorDepuracionPort {
 
     static final String OP_REGISTRAR_SOPORTE = "registrarArchivoSoporte";
     static final String OP_CONSULTAR_SOPORTE = "consultarArchivoSoporteAutorizado";
+
+    static final String OP_CONSULTAR_VENCIDOS = "consultarSoportesBorradorVencidos";
+    static final String OP_MARCAR_HUERFANO = "marcarSoporteHuerfano";
+
+    static final String SQL_CONSULTAR_VENCIDOS = """
+            EXEC dbo.usp_consultar_soportes_borrador_vencidos
+                 @idCorrelacion = :idCorrelacion,
+                 @maximoRegistros = :maximoRegistros
+            """;
+
+    static final String SQL_MARCAR_HUERFANO = """
+            EXEC dbo.usp_marcar_soporte_huerfano
+                 @idArchivoSoporte = :idArchivoSoporte,
+                 @idCorrelacion = :idCorrelacion
+            """;
 
     static final String SQL_REGISTRAR_SOPORTE = """
             EXEC dbo.usp_registrar_archivo_soporte
@@ -76,6 +95,7 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort {
         try {
             procedureExecutor.execute(OP_REGISTRAR_SOPORTE, SQL_REGISTRAR_SOPORTE, parametros, correlationId);
         } catch (final ApplicationException rechazo) {
+            relanzarSiEsTransitorio(rechazo);
             // La DB respondio con un rechazo de negocio (ARC_00x/SEC_001...): no se escribio nada.
             throw new SoporteMetadataRechazadaException("La DB rechazo el registro del soporte.", rechazo);
         } catch (final DatabaseOperationException tecnico) {
@@ -106,11 +126,71 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort {
         }
     }
 
+    @Override
+    public List<SoporteBorradorVencido> consultarVencidos(final int maximoRegistros) {
+        final UUID correlationId = CorrelationIdContext.require();
+        try {
+            return JpaQueryExecutor.execute(
+                    OP_CONSULTAR_VENCIDOS,
+                    "No fue posible consultar los soportes borrador vencidos desde base de datos.",
+                    () -> entityManager.createNativeQuery(SQL_CONSULTAR_VENCIDOS, SpSoporteBorradorVencidoEntity.class)
+                            .setParameter("idCorrelacion", correlationId)
+                            // Sin @fechaReferenciaUtc: el SP usa su reloj (SYSUTCDATETIME()); el plazo sale de ARCHIVO/DIAS_DEPURACION_BORRADOR.
+                            .setParameter("maximoRegistros", maximoRegistros)
+                            .getResultList().stream()
+                            .map(fila -> toVencido((SpSoporteBorradorVencidoEntity) fila))
+                            .toList()
+            );
+        } catch (final DatabaseOperationException tecnico) {
+            throw new SoporteMetadataNoDisponibleException("No fue posible consultar los soportes borrador vencidos.", tecnico);
+        }
+    }
+
+    @Override
+    public void marcarHuerfano(final UUID idArchivoSoporte) {
+        Objects.requireNonNull(idArchivoSoporte, "El id del soporte es obligatorio.");
+        final UUID correlationId = CorrelationIdContext.require();
+
+        final Map<String, Object> parametros = new LinkedHashMap<>();
+        parametros.put("idArchivoSoporte", idArchivoSoporte);
+        parametros.put("idCorrelacion", correlationId);
+
+        try {
+            procedureExecutor.execute(OP_MARCAR_HUERFANO, SQL_MARCAR_HUERFANO, parametros, correlationId);
+        } catch (final ApplicationException rechazo) {
+            relanzarSiEsTransitorio(rechazo);
+            // ARC_007 (no elegible) / ARC_001 (inexistente): la DB respondio y no escribio nada.
+            throw new SoporteMetadataRechazadaException("La DB rechazo la marca de soporte huerfano.", rechazo);
+        } catch (final DatabaseOperationException tecnico) {
+            throw clasificarFalloTecnico(tecnico);
+        }
+    }
+
+    /**
+     * TD-007: un error nativo transitorio (interbloqueo 1205 o espera de bloqueo 1222) llega traducido como
+     * {@code ERR_BD_NO_DISPONIBLE} (SERVICE_UNAVAILABLE). No es un rechazo de negocio: se relanza tal cual para que el cliente reciba
+     * 503 con Retry-After en lugar de un 500 por envolverlo en {@link SoporteMetadataRechazadaException}.
+     */
+    private static void relanzarSiEsTransitorio(final ApplicationException rechazo) {
+        final boolean transitorio = rechazo.getErrorDefinition()
+                .map(definicion -> definicion.kind() == ErrorKind.SERVICE_UNAVAILABLE)
+                .orElse(false);
+        if (transitorio) {
+            throw rechazo;
+        }
+    }
+
+    private static SoporteBorradorVencido toVencido(final SpSoporteBorradorVencidoEntity fila) {
+        return new SoporteBorradorVencido(fila.idArchivoSoporte(), fila.usuarioPropietario(), toUtcInstant(fila.fechaRegistroUtc()));
+    }
+
     private static RuntimeException clasificarFalloTecnico(final DatabaseOperationException tecnico) {
         // Transporte/timeout/contrato roto: el resultado en SQL es desconocido. Un SYS_001 del propio SP
-        // (clasificado ERR_DB_UNCLASSIFIED) ocurre tras su ROLLBACK, asi que es un rechazo definitivo.
+        // (clasificado ERR_DB_SYSTEM_ERROR) ocurre tras su ROLLBACK, asi que es un rechazo definitivo.
         final boolean definitivo = tecnico.getErrorDefinition()
                 .map(codigo -> DatabaseErrorCode.ERR_DB_UNCLASSIFIED.equals(codigo)
+                        || DatabaseErrorCode.ERR_DB_SYSTEM_ERROR.equals(codigo)
+                        || DatabaseErrorCode.ERR_DB_TECHNICAL_REJECTION.equals(codigo)
                         || DatabaseErrorCode.ERR_DB_CATALOG_INCONSISTENT.equals(codigo))
                 .orElse(false);
         return definitivo

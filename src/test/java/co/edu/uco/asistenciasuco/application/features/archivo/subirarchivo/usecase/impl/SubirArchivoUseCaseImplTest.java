@@ -16,6 +16,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -281,6 +282,44 @@ class SubirArchivoUseCaseImplTest {
         System.arraycopy(magic, 0, content, 0, magic.length);
         System.arraycopy(payloadBytes, 0, content, magic.length, payloadBytes.length);
         return content;
+    }
+
+    // Revision DEUDA-001 P3: un 503 transitorio de SQL (interbloqueo 1205/1222) llega sin envolver; el SP ya hizo ROLLBACK,
+    // asi que el objeto recien subido se compensa y el 503 se propaga tal cual (con su Retry-After).
+    @Test
+    void indisponibilidad_transitoria_de_sql_compensa_el_objeto_y_propaga_el_503() {
+        when(malwareScanPort.scan(any())).thenReturn(MalwareScanPort.ScanResult.clean());
+        final InternalApplicationException transitorio = InternalApplicationException.servicioNoDisponible(
+                co.edu.uco.asistenciasuco.application.exception.catalog.DependenciaErrorCode.ERR_BD_NO_DISPONIBLE,
+                new RuntimeException("deadlock"));
+        doThrow(transitorio).when(metadataPort).registrarBorrador(any());
+
+        final var dominio = dominioValido("soporte.pdf");
+        final InternalApplicationException lanzada = assertThrows(InternalApplicationException.class, () -> useCase.execute(dominio));
+
+        assertSame(transitorio, lanzada);
+        final ArgumentCaptor<FileStoragePort.StoreObjectCommand> stored =
+                ArgumentCaptor.forClass(FileStoragePort.StoreObjectCommand.class);
+        verify(fileStoragePort).store(stored.capture());
+        verify(fileStoragePort).delete(stored.getValue().fileId());
+        verify(metadataPort, times(1)).registrarBorrador(any());
+    }
+
+    @Test
+    void indisponibilidad_transitoria_en_el_reintento_tambien_compensa_el_objeto() {
+        when(malwareScanPort.scan(any())).thenReturn(MalwareScanPort.ScanResult.clean());
+        final InternalApplicationException transitorio = InternalApplicationException.servicioNoDisponible(
+                co.edu.uco.asistenciasuco.application.exception.catalog.DependenciaErrorCode.ERR_BD_NO_DISPONIBLE,
+                new RuntimeException("deadlock"));
+        doThrow(new SoporteArchivoMetadataPort.SoporteMetadataNoDisponibleException("desconocido", new RuntimeException()))
+                .doThrow(transitorio)
+                .when(metadataPort).registrarBorrador(any());
+
+        final var dominio = dominioValido("soporte.pdf");
+        assertSame(transitorio, assertThrows(InternalApplicationException.class, () -> useCase.execute(dominio)));
+
+        verify(fileStoragePort).delete(any());
+        verify(metadataPort, times(2)).registrarBorrador(any());
     }
 }
 
