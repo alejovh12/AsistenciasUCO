@@ -4,8 +4,10 @@ import co.edu.uco.asistenciasuco.application.exception.ApplicationException;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteArchivoMetadataPort;
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteBorradorDepuracionPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteHuerfanoBorradoPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.SpSoporteArchivoAutorizadoEntity;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.SpSoporteBorradorVencidoEntity;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.SpSoporteHuerfanoPendienteBorradoEntity;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.DatabaseErrorCode;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.DatabaseOperationException;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.procedure.JpaProcedureExecutor;
@@ -32,13 +34,27 @@ import java.util.UUID;
  * {@code DATETIME2(7)} son UTC por contrato de columna y se leen como {@link LocalDateTime} sin zona de la JVM.</p>
  */
 @Repository
-public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, SoporteBorradorDepuracionPort {
+public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, SoporteBorradorDepuracionPort, SoporteHuerfanoBorradoPort {
 
     static final String OP_REGISTRAR_SOPORTE = "registrarArchivoSoporte";
     static final String OP_CONSULTAR_SOPORTE = "consultarArchivoSoporteAutorizado";
 
     static final String OP_CONSULTAR_VENCIDOS = "consultarSoportesBorradorVencidos";
     static final String OP_MARCAR_HUERFANO = "marcarSoporteHuerfano";
+    static final String OP_CONSULTAR_PENDIENTES_BORRADO = "consultarSoportesHuerfanosPendientesBorrado";
+    static final String OP_MARCAR_OBJETO_BORRADO = "marcarObjetoSoporteBorrado";
+
+    static final String SQL_CONSULTAR_PENDIENTES_BORRADO = """
+            EXEC dbo.usp_consultar_soportes_huerfanos_pendientes_borrado
+                 @idCorrelacion = :idCorrelacion,
+                 @maximoRegistros = :maximoRegistros
+            """;
+
+    static final String SQL_MARCAR_OBJETO_BORRADO = """
+            EXEC dbo.usp_marcar_objeto_soporte_borrado
+                 @idArchivoSoporte = :idArchivoSoporte,
+                 @idCorrelacion = :idCorrelacion
+            """;
 
     static final String SQL_CONSULTAR_VENCIDOS = """
             EXEC dbo.usp_consultar_soportes_borrador_vencidos
@@ -148,6 +164,35 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
 
     @Override
     public void marcarHuerfano(final UUID idArchivoSoporte) {
+        marcarSoporte(OP_MARCAR_HUERFANO, SQL_MARCAR_HUERFANO, idArchivoSoporte, "La DB rechazo la marca de soporte huerfano.");
+    }
+
+    @Override
+    public List<SoporteHuerfanoPendiente> consultarPendientesBorrado(final int maximoRegistros) {
+        final UUID correlationId = CorrelationIdContext.require();
+        try {
+            return JpaQueryExecutor.execute(
+                    OP_CONSULTAR_PENDIENTES_BORRADO,
+                    "No fue posible consultar los soportes huerfanos pendientes de borrado desde base de datos.",
+                    () -> entityManager.createNativeQuery(SQL_CONSULTAR_PENDIENTES_BORRADO, SpSoporteHuerfanoPendienteBorradoEntity.class)
+                            .setParameter("idCorrelacion", correlationId)
+                            .setParameter("maximoRegistros", maximoRegistros)
+                            .getResultList().stream()
+                            .map(fila -> toPendiente((SpSoporteHuerfanoPendienteBorradoEntity) fila))
+                            .toList()
+            );
+        } catch (final DatabaseOperationException tecnico) {
+            throw new SoporteMetadataNoDisponibleException("No fue posible consultar los soportes huerfanos pendientes de borrado.", tecnico);
+        }
+    }
+
+    @Override
+    public void marcarObjetoBorrado(final UUID idArchivoSoporte) {
+        marcarSoporte(OP_MARCAR_OBJETO_BORRADO, SQL_MARCAR_OBJETO_BORRADO, idArchivoSoporte, "La DB rechazo la marca de objeto de soporte borrado.");
+    }
+
+    /** Comando de sistema por id de soporte (huerfano o borrado de objeto): mismas reglas de rechazo definitivo y fallo tecnico. */
+    private void marcarSoporte(final String operacion, final String sql, final UUID idArchivoSoporte, final String mensajeRechazo) {
         Objects.requireNonNull(idArchivoSoporte, "El id del soporte es obligatorio.");
         final UUID correlationId = CorrelationIdContext.require();
 
@@ -156,11 +201,11 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
         parametros.put("idCorrelacion", correlationId);
 
         try {
-            procedureExecutor.execute(OP_MARCAR_HUERFANO, SQL_MARCAR_HUERFANO, parametros, correlationId);
+            procedureExecutor.execute(operacion, sql, parametros, correlationId);
         } catch (final ApplicationException rechazo) {
             relanzarSiEsTransitorio(rechazo);
-            // ARC_007 (no elegible) / ARC_001 (inexistente): la DB respondio y no escribio nada.
-            throw new SoporteMetadataRechazadaException("La DB rechazo la marca de soporte huerfano.", rechazo);
+            // ARC_007 / ARC_008 (no elegible) o ARC_001 (inexistente): la DB respondio y no escribio nada.
+            throw new SoporteMetadataRechazadaException(mensajeRechazo, rechazo);
         } catch (final DatabaseOperationException tecnico) {
             throw clasificarFalloTecnico(tecnico);
         }
@@ -182,6 +227,10 @@ public class SoporteArchivoJpaRepository implements SoporteArchivoMetadataPort, 
 
     private static SoporteBorradorVencido toVencido(final SpSoporteBorradorVencidoEntity fila) {
         return new SoporteBorradorVencido(fila.idArchivoSoporte(), fila.usuarioPropietario(), toUtcInstant(fila.fechaRegistroUtc()));
+    }
+
+    private static SoporteHuerfanoPendiente toPendiente(final SpSoporteHuerfanoPendienteBorradoEntity fila) {
+        return new SoporteHuerfanoPendiente(fila.idArchivoSoporte(), fila.usuarioPropietario(), toUtcInstant(fila.fechaCambioEstadoUtc()));
     }
 
     private static RuntimeException clasificarFalloTecnico(final DatabaseOperationException tecnico) {
