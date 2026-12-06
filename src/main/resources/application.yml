@@ -251,6 +251,11 @@ app:
   sesiones:
     v2:
       enabled: ${APP_SESIONES_V2_ENABLED:true}
+    # UTC-ZONA-001: job diario (RecalculoSesionesFuturasZonaScheduler) que guarda la hora local y la zona IANA de las
+    # sesiones futuras y recalcula su instante UTC si cambian las reglas de la zona (usp_recalcular_sesiones_futuras_zona).
+    recalculo-zona:
+      retardo-inicial: ${SESIONES_RECALCULO_ZONA_RETARDO_INICIAL:PT10M}
+      tick: ${SESIONES_RECALCULO_ZONA_TICK:PT24H}
   # IDENT-001: limite de intentos por IP del endpoint publico de verificacion de correo (en memoria, por instancia).
   verificacion-correo:
     limite-por-minuto: ${VERIFICACION_CORREO_LIMITE_POR_MINUTO:20}
