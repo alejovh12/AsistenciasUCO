@@ -33,9 +33,10 @@ public final class DepuracionSoportesBorradorScheduler extends AbstractDaemonSch
     public void ejecutarPasada() {
         ejecutarConCorrelacion(() -> {
             final Resultado resultado = depurar.execute();
-            if (resultado.vencidos() > 0) {
-                LOGGER.info("Depuracion de soportes borrador: vencidos={}, depurados={}, fallidos={}",
-                        resultado.vencidos(), resultado.depurados(), resultado.fallidos());
+            if (resultado.vencidos() > 0 || resultado.huerfanosPendientes() > 0) {
+                LOGGER.info("Depuracion de soportes borrador: vencidos={}, depurados={}, fallidos={}, huerfanosPendientes={}, huerfanosBorrados={}, huerfanosFallidos={}",
+                        resultado.vencidos(), resultado.depurados(), resultado.fallidos(),
+                        resultado.huerfanosPendientes(), resultado.huerfanosBorrados(), resultado.huerfanosFallidos());
             }
         }, exception -> LOGGER.error("Fallo la pasada de depuracion de soportes borrador: {}", exception.getClass().getSimpleName()));
     }

@@ -5,6 +5,7 @@ import co.edu.uco.asistenciasuco.application.features.archivo.depurarsoportesbor
 import co.edu.uco.asistenciasuco.application.features.archivo.depurarsoportesborrador.usecase.impl.DepurarSoportesBorradorUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.FileStoragePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteBorradorDepuracionPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.storage.SoporteHuerfanoBorradoPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.scheduler.DepuracionSoportesBorradorScheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +25,17 @@ import java.time.Duration;
 public class DepuracionSoportesBorradorWiringConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DepuracionSoportesBorradorWiringConfiguration.class);
+
+    /** Depuracion con reintento por BD del borrado de objetos huerfanos (TD-130). Es el bean de produccion: el de tres argumentos solo aplica sin el puerto. */
+    @Bean
+    public DepurarSoportesBorradorUseCase depurarSoportesBorradorUseCase(
+            final SoporteBorradorDepuracionPort soportes,
+            final SoporteHuerfanoBorradoPort huerfanos,
+            final FileStoragePort fileStoragePort,
+            @Value("${app.archivo.depuracion-borrador.maximo-por-corrida:200}") final int maximoPorCorrida
+    ) {
+        return new DepurarSoportesBorradorUseCaseImpl(soportes, huerfanos, fileStoragePort, acotarMaximo(maximoPorCorrida));
+    }
 
     @Bean
     public DepurarSoportesBorradorUseCase depurarSoportesBorradorUseCase(
