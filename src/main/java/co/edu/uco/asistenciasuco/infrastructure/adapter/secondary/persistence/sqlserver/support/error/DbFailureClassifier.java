@@ -366,6 +366,8 @@ final class DbFailureClassifier {
             case "ALR_002", "ERR_CAPACIDAD_GRUPO_INVALIDA" -> DatabaseErrorCode.ERR_DB_TECHNICAL_REJECTION;
             // TD-007 (DEUDA-001 P1/P2): depuracion de soportes y procedencia temporal de la sesion.
             case "ARC_007" -> DatabaseErrorCode.ARC_007;
+            // TD-130 (DEUDA-002 C): ARC_008 el soporte no esta huerfano; no se registra el borrado del objeto (conflicto de estado).
+            case "ARC_008" -> CommonErrorCode.CONFLICT;
             case "SES_032" -> DatabaseErrorCode.SES_032;
             case "SES_033" -> DatabaseErrorCode.SES_033;
             default -> DatabaseErrorCode.ERR_DB_UNCLASSIFIED;

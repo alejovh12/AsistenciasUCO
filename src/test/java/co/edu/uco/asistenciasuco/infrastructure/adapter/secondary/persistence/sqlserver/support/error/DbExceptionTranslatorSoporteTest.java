@@ -26,6 +26,11 @@ class DbExceptionTranslatorSoporteTest {
     }
 
     @Test
+    void arc_008_soporte_no_huerfano_es_conflicto() {
+        assertThrows(ConflictException.class, () -> fallo("ARC_008"));
+    }
+
+    @Test
     void arc_003_es_validacion() {
         assertThrows(ValidationException.class, () -> fallo("ARC_003"));
     }
