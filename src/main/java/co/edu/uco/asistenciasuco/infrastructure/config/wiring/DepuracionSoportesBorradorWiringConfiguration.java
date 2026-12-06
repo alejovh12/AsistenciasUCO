@@ -26,7 +26,7 @@ public class DepuracionSoportesBorradorWiringConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DepuracionSoportesBorradorWiringConfiguration.class);
 
-    /** Depuracion con reintento por BD del borrado de objetos huerfanos (TD-130). Es el bean de produccion: el de tres argumentos solo aplica sin el puerto. */
+    /** Depuracion con reintento por BD del borrado de objetos huerfanos (TD-130). Es el unico bean de este caso de uso. */
     @Bean
     public DepurarSoportesBorradorUseCase depurarSoportesBorradorUseCase(
             final SoporteBorradorDepuracionPort soportes,
@@ -37,7 +37,7 @@ public class DepuracionSoportesBorradorWiringConfiguration {
         return new DepurarSoportesBorradorUseCaseImpl(soportes, huerfanos, fileStoragePort, acotarMaximo(maximoPorCorrida));
     }
 
-    @Bean
+    /** Variante sin reintento de huerfanos (contrato de TD-CULM001-D-04). No es un bean: Spring no admite {@code @Bean} sobrecargados. */
     public DepurarSoportesBorradorUseCase depurarSoportesBorradorUseCase(
             final SoporteBorradorDepuracionPort soportes,
             final FileStoragePort fileStoragePort,
