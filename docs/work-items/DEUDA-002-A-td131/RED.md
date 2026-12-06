@@ -3,7 +3,7 @@
 Rama `fix/deuda-002-td131-be`. Solo pruebas, inventario y generador; `src/main` intacto.
 
 - `scripts/testing/inventario_codigos_bd.py <repo-BD>` genera `src/test/resources/dbcode/codigos_dbcode_bd.txt` (290 codigos que la BD emite con `DBCODE=`: literales `@p_codigo = 'X'`, `DBCODE=X` y `'AAA_000'`/`'ERR_...'` en SP, funciones y triggers, sin comentarios; tipo del catalogo de mensajes de la BD).
-- `DbCodesParidadInventarioTd131Test` (249 casos): cada codigo de rechazo del inventario debe estar en `DbFailureClassifier`; las excepciones justificadas son los tipos de catalogo SUCCESS, INFORMATIVO e INFO; ningun codigo sin fila de catalogo; las cinco divergencias (CORR_001, KPI_002, FES_003, FES_009, AQR_006) quedan fijadas; con el arbol de la BD disponible (`-Duco.bd.path`, `UCO_BD_PATH` o `../GestioAsistenciaDB`) el inventario versionado debe coincidir con la extraccion del arbol.
+- `DbCodesParidadInventarioTd131Test` (249 casos): cada codigo de rechazo del inventario debe estar en `DbFailureClassifier`; las excepciones justificadas son los tipos de catalogo SUCCESS, INFORMATIVO e INFO; ningun codigo sin fila de catalogo; las cinco divergencias (CORR_001, KPI_002, FES_003, FES_009, AQR_006) se alinearon en la BD (ver DECISIONES.md 2): ya no hay divergencias; con el arbol de la BD disponible (`-Duco.bd.path`, `UCO_BD_PATH` o `../GestioAsistenciaDB`) el inventario versionado debe coincidir con la extraccion del arbol.
 
 ## Resultado: no hay rojo real
 

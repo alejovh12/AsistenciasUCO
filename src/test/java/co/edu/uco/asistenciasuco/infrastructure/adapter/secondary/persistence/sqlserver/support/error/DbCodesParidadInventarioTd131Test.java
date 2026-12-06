@@ -44,23 +44,6 @@ class DbCodesParidadInventarioTd131Test {
     private static final Set<String> TIPOS_SIN_RECHAZO = Set.of("SUCCESS", "INFORMATIVO", "INFO");
     private static final Set<String> TIPOS_TECNICOS = Set.of("SYSTEM_ERROR", "TECHNICAL_ERROR");
 
-    /**
-     * Divergencias vigentes entre el tipo del catalogo de la BD y el tipo con que el backend publica el codigo (DEUDA-001 P3b
-     * DECISIONES 4, DEUDA-002 A DECISIONES.md). Cualquier cambio de un lado obliga a revisar la decision.
-     */
-    private static final Map<String, ErrorKind> DIVERGENCIAS = Map.of(
-            "CORR_001", ErrorKind.TECHNICAL,
-            "KPI_002", ErrorKind.TECHNICAL,
-            "FES_003", ErrorKind.TECHNICAL,
-            "FES_009", ErrorKind.TECHNICAL,
-            "AQR_006", ErrorKind.CONFLICT);
-    private static final Map<String, String> TIPO_DE_CATALOGO_DE_DIVERGENCIAS = Map.of(
-            "CORR_001", "BUSINESS_ERROR",
-            "KPI_002", "BUSINESS_ERROR",
-            "FES_003", "VALIDATION_ERROR",
-            "FES_009", "BUSINESS_ERROR",
-            "AQR_006", "TECHNICAL_ERROR");
-
     private static final Pattern TUPLA = Pattern.compile(
             "^\\s*\\(\\s*'([A-Za-z][A-Za-z0-9_]*_[A-Za-z0-9_]+)'\\s*,\\s*'([A-Z_]+)'\\s*,\\s*'(?:BAJO|MEDIO|ALTO|CRITICO)'",
             Pattern.MULTILINE);
@@ -138,17 +121,34 @@ class DbCodesParidadInventarioTd131Test {
         assertEquals(List.of(), sinCatalogo, "codigos que la BD emite sin fila en el catalogo de mensajes");
     }
 
+    /**
+     * Sin divergencias (decision del orquestador, DEUDA-002 A): el tipo del catalogo de la BD coincide con lo que publica el backend.
+     * Un tipo tecnico (SYSTEM_ERROR, TECHNICAL_ERROR) se publica como {@code ErrorKind.TECHNICAL}; los demas, como no tecnico.
+     * CORR_001, KPI_002, FES_003 y FES_009 son TECHNICAL_ERROR en la BD (migracion 106) y AQR_006 es BUSINESS_ERROR.
+     */
+    @ParameterizedTest(name = "{0} ({1}) no diverge del ErrorKind publicado")
+    @MethodSource("rechazosEmitidos")
+    void ningun_codigo_diverge_entre_el_tipo_del_catalogo_y_el_kind_publicado(final String codigo, final String tipoCatalogo) {
+        final ErrorKind kind = DbFailureClassifier.classify(null, tecnico(codigo), null).kind();
+
+        if (TIPOS_TECNICOS.contains(tipoCatalogo)) {
+            assertEquals(ErrorKind.TECHNICAL, kind, codigo + " es tecnico en el catalogo de la BD (" + tipoCatalogo + ")");
+        } else {
+            assertNotEquals(ErrorKind.TECHNICAL, kind, codigo + " es de negocio en el catalogo de la BD (" + tipoCatalogo + ")");
+        }
+    }
+
     @Test
-    void las_divergencias_catalogo_clasificador_estan_fijadas_y_justificadas() {
+    void las_cinco_divergencias_de_td131_quedaron_alineadas_en_el_catalogo() {
         final Map<String, String> tipos = new TreeMap<>();
         inventario().forEach(f -> tipos.put(f.codigo(), f.tipo()));
 
-        DIVERGENCIAS.forEach((codigo, kindEsperado) -> {
-            assertEquals(TIPO_DE_CATALOGO_DE_DIVERGENCIAS.get(codigo), tipos.get(codigo),
-                    "el tipo del catalogo de " + codigo + " cambio: revisar DEUDA-002-A-td131/DECISIONES.md");
-            assertEquals(kindEsperado, DbFailureClassifier.classify(null, tecnico(codigo), null).kind(),
-                    "la clasificacion de " + codigo + " cambio: revisar DEUDA-002-A-td131/DECISIONES.md");
-        });
+        for (final String tecnico : List.of("CORR_001", "KPI_002", "FES_003", "FES_009")) {
+            assertEquals("TECHNICAL_ERROR", tipos.get(tecnico), tecnico);
+            assertEquals(ErrorKind.TECHNICAL, DbFailureClassifier.classify(null, tecnico(tecnico), null).kind(), tecnico);
+        }
+        assertEquals("BUSINESS_ERROR", tipos.get("AQR_006"));
+        assertEquals(ErrorKind.CONFLICT, DbFailureClassifier.classify(null, tecnico("AQR_006"), null).kind());
     }
 
     @Test

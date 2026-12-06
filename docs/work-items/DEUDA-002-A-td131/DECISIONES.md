@@ -65,16 +65,22 @@ Excepciones (regla de la prueba: tipo de catalogo SUCCESS, INFORMATIVO o INFO):
 | TOM_011 | `usp_cerrar_toma_asistencia` | SUCCESS | no aplica (estadoResultado = 1) |
 | VCE_006 | `usp_confirmar_verificacion_correo` | SUCCESS | no aplica (estadoResultado = 1) |
 
-## 2. Divergencias catalogo/clasificador (CORR_001, KPI_002, FES_003, FES_009, AQR_006)
+## 2. Divergencias catalogo/clasificador (CORR_001, KPI_002, FES_003, FES_009, AQR_006): decision final
 
-No se cambia ninguna: alinearlas cambia el estado HTTP publicado y choca con pruebas vigentes (`DbFailureClassifierTd007Test.TECNICOS_POR_DECISION/NEGOCIO_POR_DECISION`, `DbFailureClassifierA02Test`, `DbFailureClassifierSesionCanceladaFestivosTest`, `DbFailureClassifierTomaQrTest`; regla 4 del encargo: detenerse y reportar). La prueba nueva (`las_divergencias_catalogo_clasificador_estan_fijadas_y_justificadas`) fija ambos lados: si el tipo del catalogo de la BD o el `ErrorKind` del backend cambia, falla y obliga a revisar esta tabla.
+Decision del orquestador (el responsable le delego inferir y documentar los tipos): el contrato HTTP del backend NO cambia (sus estados ya estan fijados por las pruebas de TD-007, que se conservan). Se corrige el catalogo de la BD para que refleje lo publicado. Fix en el repo de BD (rama `fix/deuda-002-td131-bd`, migracion 106, semillas `04`, `18`, `34` y `35`, severidad sin cambio):
 
-| Codigo | SP / condicion | Catalogo BD | Backend hoy | Texto | Propuesta (decision del responsable) |
-|---|---|---|---|---|---|
-| CORR_001 | cualquier SP publico: `idCorrelacion` ausente o no UUID | BUSINESS_ERROR / CRITICO | 500 `ERR_DB_CATALOG_INCONSISTENT` | el usuario ve el mensaje generico de soporte | Mantener: el backend siempre propaga el correlativo, su ausencia es un defecto de integracion, no de negocio. Corregir el tipo en el seed de la BD a TECHNICAL_ERROR. |
-| KPI_002 | `usp_resolver_{programa_coordinador,facultad_decano,institucion_administrador}_interno` (KPI): faltan `ASISTENCIA/UMBRAL_ALERTA_*` en `CatalogoParametro` | BUSINESS_ERROR / CRITICO | 500 `ERR_DB_CATALOG_INCONSISTENT` | generico | Mantener (fallo de configuracion). Corregir el tipo en el seed de la BD a TECHNICAL_ERROR. |
-| FES_003 | `usp_cargar_dias_festivos_interno`: total de festivos fuera de `FESTIVOS/MINIMO_POR_ANIO..MAXIMO_POR_ANIO` | VALIDATION_ERROR | 500 (`FestivoErrorCode.FES_003`, TECHNICAL) con texto propio | "El listado de festivos no tiene una cantidad valida de dias." | Candidato a 400 (`ErrorKind.VALIDATION`): lo causa la entrada. Requiere cambiar las pruebas `DbFailureClassifierSesionCanceladaFestivosTest` y `Td007Test`, por eso queda como decision. |
-| FES_009 | `usp_aplicar_festivos_*`: grupos que fallaron al aplicar | BUSINESS_ERROR | 500 (`FestivoErrorCode.FES_009`, TECHNICAL) con texto propio | "Algunos grupos no se pudieron actualizar con los festivos." | Mantener 500 (fallo parcial interno, el detalle va al log) y corregir el tipo en el seed de la BD, o pasar a 409 si el responsable lo prefiere. |
-| AQR_006 | `usp_abrir_qr_toma` / rotacion: PIN repetido entre activos | TECHNICAL_ERROR / BAJO | 409 `AsistenciaQrErrorCode.AQR_006` (CONFLICT) | "No fue posible generar el codigo. Intenta de nuevo." | Mantener 409 (reintento inmediato); corregir el tipo en el seed de la BD a BUSINESS_ERROR. |
+| Codigo | SP / condicion | Tipo en el catalogo antes | Tipo ahora | Backend (sin cambio) |
+|---|---|---|---|---|
+| CORR_001 | cualquier SP publico: `idCorrelacion` ausente o no UUID | BUSINESS_ERROR | TECHNICAL_ERROR | 500 `ERR_DB_CATALOG_INCONSISTENT` |
+| KPI_002 | `usp_resolver_{programa_coordinador,facultad_decano,institucion_administrador}_interno` (KPI): faltan `ASISTENCIA/UMBRAL_ALERTA_*` | BUSINESS_ERROR | TECHNICAL_ERROR | 500 `ERR_DB_CATALOG_INCONSISTENT` |
+| FES_003 | `usp_cargar_dias_festivos_interno`: total fuera de `FESTIVOS/MINIMO_POR_ANIO..MAXIMO_POR_ANIO` | VALIDATION_ERROR | TECHNICAL_ERROR | 500 `FestivoErrorCode.FES_003` |
+| FES_009 | `usp_aplicar_festivos_automatico` / `_periodo`: grupos que fallaron al aplicar | BUSINESS_ERROR | TECHNICAL_ERROR | 500 `FestivoErrorCode.FES_009` |
+| AQR_006 | `usp_abrir_qr_toma` / `usp_rotar_token_asistencia_interno`: PIN repetido entre activos | TECHNICAL_ERROR | BUSINESS_ERROR | 409 `AsistenciaQrErrorCode.AQR_006` |
 
-Las correcciones de seed de la BD (CORR_001, KPI_002, FES_009, AQR_006) pertenecen al repo de BD y no se hacen aqui.
+Posible mejora (no es deuda): publicar FES_003 como 400 (`ErrorKind.VALIDATION`), porque lo causa la entrada del usuario. Queda descartado por ahora.
+
+### Cambio autorizado de una prueba congelada
+
+`DbCodesParidadInventarioTd131Test` fijaba las cinco divergencias como excepciones. Con el catalogo corregido ya no hay ninguna: el orquestador autorizo reemplazar `las_divergencias_catalogo_clasificador_estan_fijadas_y_justificadas` por `ningun_codigo_diverge_entre_el_tipo_del_catalogo_y_el_kind_publicado` (parametrizada: todo rechazo con tipo SYSTEM_ERROR/TECHNICAL_ERROR se publica como `ErrorKind.TECHNICAL`; el resto, no tecnico) y `las_cinco_divergencias_de_td131_quedaron_alineadas_en_el_catalogo`. El inventario versionado se regenero con `inventario_codigos_bd.py` contra la BD corregida y `TESTS_FROZEN.sha256` se recalculo. No se relajo ninguna asercion: la prueba es mas estricta (ahora exige "cero divergencias" para los 245 rechazos, no solo para los cinco).
+
+`src/test/resources/td007/db-error-codes.csv` (fixture congelado de `DbFailureClassifierTd007Test`) no se toca: conserva los tipos viejos y su prueba sigue valida con sus decisiones TECNICOS_POR_DECISION/NEGOCIO_POR_DECISION (el kind publicado no cambio).
