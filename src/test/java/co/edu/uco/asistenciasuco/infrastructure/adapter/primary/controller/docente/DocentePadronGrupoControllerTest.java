@@ -105,4 +105,17 @@ class DocentePadronGrupoControllerTest {
 
         verify(padron, never()).execute(any());
     }
+    @Test
+    void lote2_la_ruta_del_coordinador_usa_la_misma_consulta_paginada() throws Exception {
+        when(padron.execute(new ConsultarPadronGrupoDTO(GRUPO, ACTOR, 1, 15, "ana")))
+                .thenReturn(new PadronGrupoPaginaDTO(List.of(), 1, 15, 4L));
+
+        mvc.perform(get("/api/v1/coordinador/grupos/{grupoId}/estudiantes", GRUPO)
+                        .param("pagina", "1").param("tamano", "15").param("busqueda", "ana"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElementos").value(4))
+                .andExpect(jsonPath("$.tamanoPagina").value(15));
+        mvc.perform(get("/api/v1/coordinador/grupos/{grupoId}/estudiantes", GRUPO).param("tamano", "101"))
+                .andExpect(status().isBadRequest());
+    }
 }

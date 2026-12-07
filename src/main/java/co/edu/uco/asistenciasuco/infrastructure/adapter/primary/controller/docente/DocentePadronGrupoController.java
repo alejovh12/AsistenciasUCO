@@ -24,9 +24,12 @@ import java.util.UUID;
  * ({@code GET /api/v1/docente/grupos/{grupoId}/estudiantes?pagina&tamano&busqueda}). Es una ruta propia del docente porque
  * {@code GET /api/v1/grupos/{grupoId}/estudiantes} esta congelada en el Golden Path (lista completa). La titularidad la validan
  * Application y el SP; un grupo ajeno o inexistente responde 403 (SEC_002). No pertenece al golden path.
+ * PAG-SERVIDOR lote 2: la misma consulta atiende {@code GET /api/v1/coordinador/grupos/{grupoId}/estudiantes} (inscritos del
+ * grupo en «Materias» del coordinador): Application exige que el grupo sea de su programa y el SP solo devuelve estudiantes
+ * de sus programas. Cada ruta queda limitada a su rol en el catalogo de acceso.
  */
 @RestController
-@RequestMapping("/api/v1/docente/grupos")
+@RequestMapping("/api/v1")
 public final class DocentePadronGrupoController {
 
     private final ConsultarPadronGrupoInputPort consultarPadronGrupoInputPort;
@@ -42,7 +45,7 @@ public final class DocentePadronGrupoController {
                 "AuthenticatedUserResolver es obligatorio.");
     }
 
-    @GetMapping("/{grupoId}/estudiantes")
+    @GetMapping({"/docente/grupos/{grupoId}/estudiantes", "/coordinador/grupos/{grupoId}/estudiantes"})
     public ResponseEntity<ApiPageResponse<EstudianteGrupoDTO>> consultarPadron(
             @PathVariable final UUID grupoId,
             @RequestParam(name = "pagina", required = false) final Integer pagina,
