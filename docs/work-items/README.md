@@ -84,3 +84,7 @@ Ejemplo de work item técnico cerrado: [TECH-001](TECH-001-restaurar-gate-arquit
 ## REDIS-001 — 2026-11-25
 
 - [Caché de consultas y tiempo real entre réplicas](REDIS-001-cache-y-tiempo-real/PLAN.md): Redis opcional ([ADR-007](../adr/ADR-007-redis-cache-y-relevo-realtime.md)). Caché cache-aside del portal, indicadores y catálogos (`local` por defecto, `redis` o `none`), límite del QR compartido y relevo SSE entre réplicas (`redis-sse`, mitiga TD-003). Análisis por módulo en [cache-y-tiempo-real.md](../architecture/cache-y-tiempo-real.md). Pedido y aprobado por John.
+
+## UTC-ZONA-001 — 2026-12-06
+
+- [Hora local y zona IANA de las sesiones futuras](UTC-ZONA-001-sesiones-futuras/PLAN.md): job diario que guarda la hora local y la zona de cada sesión futura y recalcula su instante UTC si cambian las reglas de la zona (pedido del asesor; aprobado por John). Sin cambios de contrato HTTP.

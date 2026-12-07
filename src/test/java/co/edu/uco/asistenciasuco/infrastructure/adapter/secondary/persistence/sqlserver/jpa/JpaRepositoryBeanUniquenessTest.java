@@ -58,7 +58,8 @@ class JpaRepositoryBeanUniquenessTest {
     // Catalogos del sistema (solo lectura): + CatalogosSistemaJpaRepository = 76.
     // DEC-081: + RecesoAcademicoJpaRepository (receso academico del periodo) = 77.
     // INT-004: + ParametroCatalogoJpaRepository (usp_sincronizar_parametro_catalogo_externo) = 78.
-    private static final int EXPECTED_REPOSITORIES = 78;
+    // UTC-ZONA-001: + SesionHorarioLocalJpaRepository (job de hora local y zona de sesiones futuras) = 79.
+    private static final int EXPECTED_REPOSITORIES = 79;
 
     @Test
     void cada_port_tiene_exactamente_un_repository_activo_con_provider_sqlserver() {

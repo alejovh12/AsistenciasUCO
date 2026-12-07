@@ -611,6 +611,9 @@ class SqlStoredProcedureContractIT {
                         input("@anio", "int"),
                         input("@idCorrelacion", "uniqueidentifier")
                 )),
+                Arguments.of("usp_recalcular_sesiones_futuras_zona", List.of(
+                        input("@idCorrelacion", "uniqueidentifier")
+                )),
                 Arguments.of("usp_consultar_carga_festivos_anio", List.of(
                         input("@anio", "int"),
                         input("@idCorrelacion", "uniqueidentifier")
