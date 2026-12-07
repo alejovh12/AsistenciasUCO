@@ -5,6 +5,10 @@ import co.edu.uco.asistenciasuco.application.features.docente.consultarasignatur
 import co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.primaryports.interactor.ConsultarAsignaturasDocenteInteractor;
 import co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.usecase.ConsultarAsignaturasDocenteUseCase;
 import co.edu.uco.asistenciasuco.application.features.docente.consultarasignaturas.usecase.impl.ConsultarAsignaturasDocenteUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.docente.consultargrupospaginados.primaryports.ConsultarGruposDocentePaginadosInputPort;
+import co.edu.uco.asistenciasuco.application.features.docente.consultargrupospaginados.primaryports.interactor.ConsultarGruposDocentePaginadosInteractor;
+import co.edu.uco.asistenciasuco.application.features.docente.consultargrupospaginados.usecase.ConsultarGruposDocentePaginadosUseCase;
+import co.edu.uco.asistenciasuco.application.features.docente.consultargrupospaginados.usecase.impl.ConsultarGruposDocentePaginadosUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.docente.consultardetallereclamo.primaryports.ConsultarDetalleReclamoDocenteInputPort;
 import co.edu.uco.asistenciasuco.application.features.docente.consultardetallereclamo.primaryports.interactor.ConsultarDetalleReclamoDocenteInteractor;
 import co.edu.uco.asistenciasuco.application.features.docente.consultardetallereclamo.usecase.ConsultarDetalleReclamoDocenteUseCase;
@@ -114,6 +118,18 @@ public class DocenteWiringConfiguration {
     @Bean
     ConsultarAsignaturasDocenteInputPort consultarAsignaturasDocenteInputPort(final ConsultarAsignaturasDocenteUseCase useCase) {
         return new ConsultarAsignaturasDocenteInteractor(useCase);
+    }
+
+    /** PAG-SERVIDOR lote 1: "Mis grupos" del docente paginado y filtrado en la base. */
+    @Bean
+    ConsultarGruposDocentePaginadosUseCase consultarGruposDocentePaginadosUseCase(final InstitutionalScopePort scopePort,
+                                                                                  final AsignaturaDocenteQueryPort queryPort) {
+        return new ConsultarGruposDocentePaginadosUseCaseImpl(scopePort, queryPort);
+    }
+
+    @Bean
+    ConsultarGruposDocentePaginadosInputPort consultarGruposDocentePaginadosInputPort(final ConsultarGruposDocentePaginadosUseCase useCase) {
+        return new ConsultarGruposDocentePaginadosInteractor(useCase);
     }
 
     @Bean

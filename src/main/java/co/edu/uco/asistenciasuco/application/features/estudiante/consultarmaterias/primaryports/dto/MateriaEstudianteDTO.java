@@ -16,7 +16,17 @@ import java.util.UUID;
 public record MateriaEstudianteDTO(UUID idAsignatura, String nombreAsignatura, UUID idGrupo, String nombreGrupo,
                                    IndicadoresAsistenciaDTO indicadores, Integer creditos,
                                    BigDecimal horasProgramadas, Integer sesionesProgramadas,
-                                   String codigoEstadoMatricula, String nombreEstadoMatricula, boolean esMatriculaActiva) {
+                                   String codigoEstadoMatricula, String nombreEstadoMatricula, boolean esMatriculaActiva,
+                                   String codigoAsignatura, String nombreDocente) {
+
+    /** Sin codigo de la asignatura ni docente (PAG-SERVIDOR lote 1: solo la consulta paginada los trae). */
+    public MateriaEstudianteDTO(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo,
+                                   final IndicadoresAsistenciaDTO indicadores, final Integer creditos, final BigDecimal horasProgramadas,
+                                   final Integer sesionesProgramadas, final String codigoEstadoMatricula, final String nombreEstadoMatricula,
+                                   final boolean esMatriculaActiva) {
+        this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, indicadores, creditos, horasProgramadas, sesionesProgramadas,
+                codigoEstadoMatricula, nombreEstadoMatricula, esMatriculaActiva, null, null);
+    }
 
     /** Forma previa a E2E H-18: sin estado de matricula (activa por defecto). */
     public MateriaEstudianteDTO(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo,

@@ -12,6 +12,7 @@ public final class ConsultarMateriasEstudianteMapper {
         return new MateriaEstudianteDTO(domain.idAsignatura(), domain.nombreAsignatura(), domain.idGrupo(),
                 domain.nombreGrupo(), domain.indicadores(), domain.creditos(),
                 domain.horasProgramadas(), domain.sesionesProgramadas(),
-                domain.codigoEstadoMatricula(), domain.nombreEstadoMatricula(), domain.esMatriculaActiva());
+                domain.codigoEstadoMatricula(), domain.nombreEstadoMatricula(), domain.esMatriculaActiva(),
+                domain.codigoAsignatura(), domain.nombreDocente());
     }
 }

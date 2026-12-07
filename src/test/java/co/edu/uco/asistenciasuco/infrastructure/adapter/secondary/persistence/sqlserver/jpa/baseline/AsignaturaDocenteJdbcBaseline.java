@@ -49,6 +49,14 @@ public final class AsignaturaDocenteJdbcBaseline implements AsignaturaDocenteQue
                 JdbcBaselineValueMapper.toString(rs.getObject("nombrePeriodoAcademico"))
         ));
     }
+
+    /** PAG-SERVIDOR lote 1: la linea base JDBC solo cubre la consulta no paginada. */
+    @Override
+    public co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaAsignaturasDocenteProjection consultarAsignaturasDocentePaginadas(
+            final java.util.UUID usuarioEjecutor, final String busqueda, final java.util.UUID idTipoPrograma, final java.util.UUID idGrupo,
+            final int pagina, final int tamano) {
+        throw new UnsupportedOperationException("La linea base JDBC no cubre la consulta paginada.");
+    }
 }
 
 

@@ -614,6 +614,22 @@ class SqlStoredProcedureContractIT {
                 Arguments.of("usp_recalcular_sesiones_futuras_zona", List.of(
                         input("@idCorrelacion", "uniqueidentifier")
                 )),
+                Arguments.of("usp_consultar_grupos_docente_paginado", List.of(
+                        input("@idUsuario", "uniqueidentifier"),
+                        input("@busqueda", "nvarchar"),
+                        input("@idTipoPrograma", "uniqueidentifier"),
+                        input("@idGrupo", "uniqueidentifier"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int"),
+                        input("@idCorrelacion", "uniqueidentifier")
+                )),
+                Arguments.of("usp_consultar_materias_estudiante_paginado", List.of(
+                        input("@idUsuario", "uniqueidentifier"),
+                        input("@busqueda", "nvarchar"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int"),
+                        input("@idCorrelacion", "uniqueidentifier")
+                )),
                 Arguments.of("usp_consultar_carga_festivos_anio", List.of(
                         input("@anio", "int"),
                         input("@idCorrelacion", "uniqueidentifier")
