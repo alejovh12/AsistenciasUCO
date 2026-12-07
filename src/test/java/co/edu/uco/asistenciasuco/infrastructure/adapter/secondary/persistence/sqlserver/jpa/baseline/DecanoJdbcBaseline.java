@@ -73,4 +73,11 @@ public final class DecanoJdbcBaseline implements DecanoQueryPort, DecanoCommandP
     public ResultadoDecanoConFacultad crearDecanoConFacultad(final CrearDecanoConFacultadCommand command) {
         return commands.crearDecanoConFacultad(command);
     }
+
+    /** PAG-SERVIDOR lote 3: la linea base JDBC solo cubre la consulta no paginada. */
+    @Override
+    public co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection<DecanoProjection> consultarDecanosPaginados(
+            final java.util.UUID usuarioEjecutor, final String busqueda, final Boolean estaActivo, final int pagina, final int tamano) {
+        throw new UnsupportedOperationException("La linea base JDBC no cubre la consulta paginada.");
+    }
 }

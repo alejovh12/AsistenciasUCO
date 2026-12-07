@@ -1,5 +1,11 @@
 package co.edu.uco.asistenciasuco.infrastructure.config.wiring;
 
+import co.edu.uco.asistenciasuco.application.features.admin.consultarfacultadespaginadas.usecase.ConsultarFacultadesPaginadasUseCase;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarfacultadespaginadas.usecase.impl.ConsultarFacultadesPaginadasUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.admin.consultardecanospaginados.usecase.ConsultarDecanosPaginadosUseCase;
+import co.edu.uco.asistenciasuco.application.features.admin.consultardecanospaginados.usecase.impl.ConsultarDecanosPaginadosUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarareaspaginadas.usecase.ConsultarAreasPaginadasUseCase;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarareaspaginadas.usecase.impl.ConsultarAreasPaginadasUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.usuario.correoinstitucional.CorreoInstitucionalPolicy;
 import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.EvaluadorAlertasInasistencia;
 import co.edu.uco.asistenciasuco.application.features.identidad.sincronizarcuenta.SincronizarCuentaInstitucionalService;
@@ -102,6 +108,19 @@ public class AdminWiringConfiguration {
     @Bean CambiarEstadoFacultadUseCase cambiarEstadoFacultadUseCase(final FacultadCommandPort port) { return new CambiarEstadoFacultadUseCaseImpl(port); }
     @Bean CambiarEstadoFacultadInputPort cambiarEstadoFacultadInputPort(final CambiarEstadoFacultadUseCase useCase) { return new CambiarEstadoFacultadInteractor(useCase); }
     @Bean ConsultarAreasUseCase consultarAreasUseCase(final AreaQueryPort port) { return new ConsultarAreasUseCaseImpl(port); }
+
+    /** PAG-SERVIDOR lote 3: facultades, decanos y areas paginados y filtrados en la base. */
+    @Bean ConsultarFacultadesPaginadasUseCase consultarFacultadesPaginadasUseCase(final FacultadQueryPort port) {
+        return new ConsultarFacultadesPaginadasUseCaseImpl(port);
+    }
+
+    @Bean ConsultarDecanosPaginadosUseCase consultarDecanosPaginadosUseCase(final DecanoQueryPort port) {
+        return new ConsultarDecanosPaginadosUseCaseImpl(port);
+    }
+
+    @Bean ConsultarAreasPaginadasUseCase consultarAreasPaginadasUseCase(final AreaQueryPort port) {
+        return new ConsultarAreasPaginadasUseCaseImpl(port);
+    }
     @Bean ConsultarAreasInputPort consultarAreasInputPort(final ConsultarAreasUseCase useCase) { return new ConsultarAreasInteractor(useCase); }
     @Bean
     EjecutarCierreMasivoUseCase ejecutarCierreMasivoUseCase(
