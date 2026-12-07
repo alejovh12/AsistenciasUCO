@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.config.wiring;
 
+import co.edu.uco.asistenciasuco.application.features.coordinador.consultarperiodosacademicospaginados.usecase.ConsultarPeriodosAcademicosPaginadosUseCase;
+import co.edu.uco.asistenciasuco.application.features.coordinador.consultarperiodosacademicospaginados.usecase.impl.ConsultarPeriodosAcademicosPaginadosUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.coordinador.actualizarsemestreestudiante.primaryports.ActualizarSemestreEstudianteInputPort;
 import co.edu.uco.asistenciasuco.application.features.coordinador.actualizarsemestreestudiante.primaryports.interactor.ActualizarSemestreEstudianteInteractor;
 import co.edu.uco.asistenciasuco.application.features.coordinador.actualizarsemestreestudiante.usecase.ActualizarSemestreEstudianteUseCase;
@@ -60,6 +62,7 @@ public class CoordinadorWiringConfiguration {
     @Bean ConsultarAsignaturasPlanInputPort consultarAsignaturasPlanInputPort(final ConsultarAsignaturasPlanUseCase useCase) { return new ConsultarAsignaturasPlanInteractor(useCase); }
     @Bean ConsultarPeriodosAcademicosUseCase consultarPeriodosAcademicosUseCase(final PeriodoAcademicoQueryPort queryPort) { return new ConsultarPeriodosAcademicosUseCaseImpl(queryPort); }
     @Bean ConsultarPeriodosAcademicosInputPort consultarPeriodosAcademicosInputPort(final ConsultarPeriodosAcademicosUseCase useCase) { return new ConsultarPeriodosAcademicosInteractor(useCase); }
+    @Bean ConsultarPeriodosAcademicosPaginadosUseCase consultarPeriodosAcademicosPaginadosUseCase(final PeriodoAcademicoQueryPort queryPort) { return new ConsultarPeriodosAcademicosPaginadosUseCaseImpl(queryPort); }
     @Bean ConsultarEstudiantesProgramaUseCase consultarEstudiantesProgramaUseCase(final EstudianteProgramaQueryPort queryPort) { return new ConsultarEstudiantesProgramaUseCaseImpl(queryPort); }
     @Bean ConsultarEstudiantesProgramaInputPort consultarEstudiantesProgramaInputPort(final ConsultarEstudiantesProgramaUseCase useCase) { return new ConsultarEstudiantesProgramaInteractor(useCase); }
     @Bean ActualizarSemestreEstudianteUseCase actualizarSemestreEstudianteUseCase(final EstudianteSemestreCommandPort commandPort) { return new ActualizarSemestreEstudianteUseCaseImpl(commandPort); }

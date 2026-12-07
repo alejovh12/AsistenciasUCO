@@ -653,6 +653,20 @@ class SqlStoredProcedureContractIT {
                         input("@tamanoPagina", "int"),
                         input("@idCorrelacion", "uniqueidentifier")
                 )),
+                Arguments.of("usp_consultar_periodos_academicos_consulta_paginado", List.of(
+                        input("@idUsuario", "uniqueidentifier"),
+                        input("@busqueda", "nvarchar"),
+                        input("@estado", "varchar"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int"),
+                        input("@idCorrelacion", "uniqueidentifier")
+                )),
+                Arguments.of("usp_consultar_historial_cierres_masivos_paginado", List.of(
+                        input("@idUsuario", "uniqueidentifier"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int"),
+                        input("@idCorrelacion", "uniqueidentifier")
+                )),
                 Arguments.of("usp_consultar_carga_festivos_anio", List.of(
                         input("@anio", "int"),
                         input("@idCorrelacion", "uniqueidentifier")

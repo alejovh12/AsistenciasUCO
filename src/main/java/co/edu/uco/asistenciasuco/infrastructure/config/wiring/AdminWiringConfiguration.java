@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.config.wiring;
 
+import co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialcierrespaginado.usecase.ConsultarHistorialCierresPaginadoUseCase;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialcierrespaginado.usecase.impl.ConsultarHistorialCierresPaginadoUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarfacultadespaginadas.usecase.ConsultarFacultadesPaginadasUseCase;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarfacultadespaginadas.usecase.impl.ConsultarFacultadesPaginadasUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.admin.consultardecanospaginados.usecase.ConsultarDecanosPaginadosUseCase;
@@ -116,6 +118,10 @@ public class AdminWiringConfiguration {
 
     @Bean ConsultarDecanosPaginadosUseCase consultarDecanosPaginadosUseCase(final DecanoQueryPort port) {
         return new ConsultarDecanosPaginadosUseCaseImpl(port);
+    }
+
+    @Bean ConsultarHistorialCierresPaginadoUseCase consultarHistorialCierresPaginadoUseCase(final HistorialCierrePeriodoQueryPort port) {
+        return new ConsultarHistorialCierresPaginadoUseCaseImpl(port);
     }
 
     @Bean ConsultarAreasPaginadasUseCase consultarAreasPaginadasUseCase(final AreaQueryPort port) {

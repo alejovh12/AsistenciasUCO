@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.admin;
 
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.PaginacionRequestValidator;
 import co.edu.uco.asistenciasuco.application.features.festivos.consultarfestivos.primaryports.ConsultarFestivosAnioInputPort;
 import co.edu.uco.asistenciasuco.application.features.festivos.consultarsesionesfestivo.primaryports.ConsultarSesionesFestivoConAsistenciaInputPort;
 import co.edu.uco.asistenciasuco.application.features.festivos.recargarfestivos.primaryports.RecargarFestivosAnioInputPort;
@@ -51,10 +52,16 @@ public class AdminFestivoController {
     @GetMapping
     public ResponseEntity<ApiDataResponse<FestivosAnioResponse>> consultarFestivos(
             @RequestParam("anio") final int anio,
-            @RequestParam(name = "incluirInactivos", required = false, defaultValue = "false") final boolean incluirInactivos
+            @RequestParam(name = "incluirInactivos", required = false, defaultValue = "false") final boolean incluirInactivos,
+            @RequestParam(name = "pagina", required = false) final Integer pagina,
+            @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
+        // PAG-SERVIDOR lote 4: con pagina/tamano la respuesta trae solo esa pagina; sin ellos, el anio completo (como antes).
+        final PaginacionRequestValidator.Pagina paginacion = pagina == null && tamano == null
+                ? null : PaginacionRequestValidator.resolver(pagina, tamano);
         final var resultado = consultarFestivos.execute(new ConsultarFestivosAnioInputPort.Comando(
-                anio, incluirInactivos, authenticatedUserResolver.requireAuthenticatedUserId()));
+                anio, incluirInactivos, authenticatedUserResolver.requireAuthenticatedUserId(),
+                paginacion == null ? null : paginacion.numero(), paginacion == null ? null : paginacion.tamano()));
         return ResponseEntity.ok(new ApiDataResponse<>(true, FestivosAnioResponse.from(resultado)));
     }
 

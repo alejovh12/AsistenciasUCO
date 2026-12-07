@@ -14,7 +14,15 @@ import java.util.UUID;
 public interface ConsultarFestivosAnioInputPort
         extends InteractorWithReturn<ConsultarFestivosAnioInputPort.Comando, ConsultarFestivosAnioInputPort.Resultado> {
 
-    record Comando(int anio, boolean incluirInactivos, UUID usuarioEjecutor) {
+    /**
+     * PAG-SERVIDOR lote 4: {@code pagina} y {@code tamano} opcionales; sin ellos se pide una sola pagina amplia (comportamiento previo)
+     * y {@code totalFestivos} es siempre el total del anio.
+     */
+    record Comando(int anio, boolean incluirInactivos, UUID usuarioEjecutor, Integer pagina, Integer tamano) {
+
+        public Comando(final int anio, final boolean incluirInactivos, final UUID usuarioEjecutor) {
+            this(anio, incluirInactivos, usuarioEjecutor, null, null);
+        }
     }
 
     record Resultado(int anio, String fuenteUltimaCarga, LocalDateTime fechaUltimaCargaUtc, Integer diferenciasCalculoLocal,

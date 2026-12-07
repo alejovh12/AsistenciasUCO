@@ -8,7 +8,8 @@ import java.util.Objects;
 
 /**
  * CULM-001 B.1 (§3.2.2): {@code usp_consultar_dias_festivos} (RBAC ADMINISTRADOR en la DB). Un anio tiene a lo sumo
- * {@code FESTIVOS/MAXIMO_POR_ANIO} festivos activos, asi que se pide una sola pagina amplia.
+ * {@code FESTIVOS/MAXIMO_POR_ANIO} festivos activos, asi que sin pagina pedida se pide una sola pagina amplia; con
+ * {@code pagina}/{@code tamano} (PAG-SERVIDOR lote 4) la tabla recibe solo esa pagina y el total del anio.
  */
 public final class ConsultarFestivosAnioUseCaseImpl implements ConsultarFestivosAnioUseCase {
 
@@ -27,7 +28,10 @@ public final class ConsultarFestivosAnioUseCaseImpl implements ConsultarFestivos
         Objects.requireNonNull(comando, "El comando para consultar festivos es obligatorio.");
         parametros.exigirAnioValido(comando.anio());
         final DiaFestivoRepositoryPort.PaginaFestivos pagina = repositorio.consultarFestivos(
-                comando.anio(), comando.incluirInactivos(), 1, TAMANO_PAGINA, comando.usuarioEjecutor());
+                comando.anio(), comando.incluirInactivos(),
+                comando.pagina() == null ? 1 : comando.pagina(),
+                comando.tamano() == null ? TAMANO_PAGINA : comando.tamano(),
+                comando.usuarioEjecutor());
         return new Resultado(
                 comando.anio(),
                 pagina.fuenteUltimaCarga(),

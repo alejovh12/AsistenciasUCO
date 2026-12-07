@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialcierres.usecase.impl;
 
+import co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialcierres.usecase.mapper.HistorialCierreRepositoryMapper;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialcierres.usecase.ConsultarHistorialCierresMasivosUseCase;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialcierres.usecase.domain.CierrePeriodoReporteDomain;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.HistorialCierrePeriodoQueryPort;
@@ -21,17 +22,7 @@ public final class ConsultarHistorialCierresMasivosUseCaseImpl implements Consul
     @Override
     public List<CierrePeriodoReporteDomain> execute() {
         return queryPort.consultarHistorialCierres().stream()
-                .map(p -> new CierrePeriodoReporteDomain(
-                        p.id(),
-                        p.periodoCodigo(),
-                        p.fechaEjecucion(),
-                        p.totalEstudiantesProcesados(),
-                        p.totalMateriasAfectadas(),
-                        p.totalAprobadosAsistencia(),
-                        p.totalReprobadosFallas(),
-                        p.estado(),
-                        p.ejecutadoPor()
-                ))
+                .map(HistorialCierreRepositoryMapper::toDomain)
                 .toList();
     }
 }

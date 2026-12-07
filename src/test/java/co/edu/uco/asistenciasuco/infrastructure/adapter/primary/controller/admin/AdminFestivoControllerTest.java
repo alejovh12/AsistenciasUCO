@@ -21,6 +21,8 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -76,6 +78,28 @@ class AdminFestivoControllerTest {
                 .andExpect(jsonPath("$.datos.fuenteUltimaCarga").value(nullValue()))
                 .andExpect(jsonPath("$.datos.fechaUltimaCargaUtc").value(nullValue()))
                 .andExpect(jsonPath("$.datos.festivos[0].fecha").value(nullValue()));
+    }
+
+    @Test
+    void get_festivos_con_pagina_pide_solo_esa_pagina_y_conserva_el_total_del_anio() throws Exception {
+        when(consultar.execute(new ConsultarFestivosAnioInputPort.Comando(2026, false, ADMIN, 2, 15))).thenReturn(
+                new ConsultarFestivosAnioInputPort.Resultado(2026, null, null, null, "t", "u",
+                        List.of(new ConsultarFestivosAnioInputPort.Festivo(LocalDate.of(2026, 12, 8), "Inmaculada", "CALCULO_LOCAL", true)),
+                        18));
+
+        mvc.perform(get("/api/v1/admin/festivos").param("anio", "2026").param("pagina", "2").param("tamano", "15"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos.festivos[0].nombre").value("Inmaculada"))
+                .andExpect(jsonPath("$.datos.totalFestivos").value(18));
+        mvc.perform(get("/api/v1/admin/festivos").param("anio", "2026").param("tamano", "15"));
+        verify(consultar).execute(new ConsultarFestivosAnioInputPort.Comando(2026, false, ADMIN, 1, 15));
+    }
+
+    @Test
+    void get_festivos_con_pagina_invalida_responde_400_sin_consultar() throws Exception {
+        mvc.perform(get("/api/v1/admin/festivos").param("anio", "2026").param("pagina", "0")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/admin/festivos").param("anio", "2026").param("tamano", "101")).andExpect(status().isBadRequest());
+        verify(consultar, never()).execute(any());
     }
 
     @Test
