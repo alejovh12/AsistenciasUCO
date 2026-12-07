@@ -25,6 +25,10 @@ import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmateri
 import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmaterias.primaryports.interactor.ConsultarMateriasEstudianteInteractor;
 import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmaterias.usecase.ConsultarMateriasEstudianteUseCase;
 import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmaterias.usecase.impl.ConsultarMateriasEstudianteUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmateriaspaginadas.primaryports.ConsultarMateriasEstudiantePaginadasInputPort;
+import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmateriaspaginadas.primaryports.interactor.ConsultarMateriasEstudiantePaginadasInteractor;
+import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmateriaspaginadas.usecase.ConsultarMateriasEstudiantePaginadasUseCase;
+import co.edu.uco.asistenciasuco.application.features.estudiante.consultarmateriaspaginadas.usecase.impl.ConsultarMateriasEstudiantePaginadasUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.ResumenAsistenciaQueryPort;
 import co.edu.uco.asistenciasuco.application.features.estudiante.consultarresumenmaterias.primaryports.ConsultarResumenMateriasEstudianteInputPort;
 import co.edu.uco.asistenciasuco.application.features.estudiante.consultarresumenmaterias.primaryports.interactor.ConsultarResumenMateriasEstudianteInteractor;
@@ -106,6 +110,20 @@ public class EstudianteWiringConfiguration {
     @Bean
     ConsultarMateriasEstudianteInputPort consultarMateriasEstudianteInputPort(final ConsultarMateriasEstudianteUseCase useCase) {
         return new ConsultarMateriasEstudianteInteractor(useCase);
+    }
+
+    /** PAG-SERVIDOR lote 1: "Mis materias" del estudiante buscado y paginado en la base, con los mismos indicadores. */
+    @Bean
+    ConsultarMateriasEstudiantePaginadasUseCase consultarMateriasEstudiantePaginadasUseCase(
+            final InstitutionalScopePort scopePort, final MateriaEstudianteQueryPort queryPort,
+            final ResumenAsistenciaQueryPort resumenAsistenciaQueryPort, final HorasProgramadasEstudianteQueryPort horasProgramadasQueryPort) {
+        return new ConsultarMateriasEstudiantePaginadasUseCaseImpl(scopePort, queryPort, resumenAsistenciaQueryPort, horasProgramadasQueryPort);
+    }
+
+    @Bean
+    ConsultarMateriasEstudiantePaginadasInputPort consultarMateriasEstudiantePaginadasInputPort(
+            final ConsultarMateriasEstudiantePaginadasUseCase useCase) {
+        return new ConsultarMateriasEstudiantePaginadasInteractor(useCase);
     }
 
     /** CIERRE-W2B: indicadores del tablero del estudiante calculados en la base con las mismas materias del listado. */

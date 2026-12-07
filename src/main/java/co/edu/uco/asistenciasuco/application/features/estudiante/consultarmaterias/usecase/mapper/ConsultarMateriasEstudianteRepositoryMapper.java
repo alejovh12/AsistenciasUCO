@@ -13,6 +13,6 @@ public final class ConsultarMateriasEstudianteRepositoryMapper {
                 projection.idGrupo(), projection.nombreGrupo(),
                 co.edu.uco.asistenciasuco.application.features.asistencia.common.dto.IndicadoresAsistenciaDTO.sinSesiones(null, null),
                 projection.creditos(), null, null, projection.codigoEstadoMatricula(), projection.nombreEstadoMatricula(),
-                projection.esMatriculaActiva());
+                projection.esMatriculaActiva(), projection.codigoAsignatura(), projection.nombreDocente());
     }
 }

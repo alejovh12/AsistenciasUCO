@@ -4,6 +4,9 @@ import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsignaturaD
 import org.springframework.stereotype.Repository;
 
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.AsignaturaDocenteProjection;
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaAsignaturasDocenteProjection;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.query.NativeRowValues;
+import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.mapper.AcademicViewJpaProjectionMapper;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.UvDocenteEntity;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.UvProgramaEntity;
@@ -113,5 +116,57 @@ public class AsignaturaDocenteJpaRepository implements AsignaturaDocenteQueryPor
             datos.put((UUID) fila[0], new Object[] {fila[1], fila[2], fila[3], fila[4]});
         }
         return datos;
+    }
+
+    /** PAG-SERVIDOR lote 1: grupos del docente titular, filtrados y paginados en la base (16 columnas, la ultima el total). */
+    static final String SQL_GRUPOS_PAGINADOS = """
+            EXEC dbo.usp_consultar_grupos_docente_paginado
+                 @idUsuario = :idUsuario,
+                 @busqueda = :busqueda,
+                 @idTipoPrograma = :idTipoPrograma,
+                 @idGrupo = :idGrupo,
+                 @numeroPagina = :numeroPagina,
+                 @tamanoPagina = :tamanoPagina,
+                 @idCorrelacion = :idCorrelacion
+            """;
+    static final int COLUMNAS_GRUPOS_PAGINADOS = 16;
+
+    @Override
+    public PaginaAsignaturasDocenteProjection consultarAsignaturasDocentePaginadas(final UUID usuarioEjecutor, final String busqueda,
+                                                                                  final UUID idTipoPrograma, final UUID idGrupo,
+                                                                                  final int pagina, final int tamano) {
+        final UUID correlationId = CorrelationIdContext.require();
+        return JpaQueryExecutor.execute("consultarAsignaturasDocentePaginadas",
+                "No fue posible consultar los grupos del docente desde base de datos.", () -> {
+                    final List<?> filas = entityManager.createNativeQuery(SQL_GRUPOS_PAGINADOS)
+                            .setParameter("idUsuario", usuarioEjecutor)
+                            .setParameter("busqueda", busqueda)
+                            .setParameter("idTipoPrograma", idTipoPrograma)
+                            .setParameter("idGrupo", idGrupo)
+                            .setParameter("numeroPagina", pagina)
+                            .setParameter("tamanoPagina", tamano)
+                            .setParameter("idCorrelacion", correlationId)
+                            .getResultList();
+                    long total = 0;
+                    final List<AsignaturaDocenteProjection> grupos = new java.util.ArrayList<>();
+                    for (final Object fila : filas) {
+                        final Object[] c = (Object[]) fila;
+                        if (c.length != COLUMNAS_GRUPOS_PAGINADOS) {
+                            throw new IllegalStateException("usp_consultar_grupos_docente_paginado debe devolver "
+                                    + COLUMNAS_GRUPOS_PAGINADOS + " columnas.");
+                        }
+                        grupos.add(new AsignaturaDocenteProjection(NativeRowValues.uuid(c[0]), NativeRowValues.texto(c[1]),
+                                NativeRowValues.uuid(c[3]), NativeRowValues.texto(c[4]), NativeRowValues.uuid(c[6]),
+                                NativeRowValues.texto(c[7]), NativeRowValues.uuid(c[8]), NativeRowValues.texto(c[9]),
+                                enteroONulo(c[10]), enteroONulo(c[11]), NativeRowValues.texto(c[12]), NativeRowValues.uuid(c[13]),
+                                NativeRowValues.texto(c[14]), NativeRowValues.texto(c[2])));
+                        total = NativeRowValues.entero(c[15]);
+                    }
+                    return new PaginaAsignaturasDocenteProjection(grupos, total);
+                }, DbCodeTranslator::traducir);
+    }
+
+    private static Integer enteroONulo(final Object valor) {
+        return valor == null ? null : NativeRowValues.entero(valor);
     }
 }

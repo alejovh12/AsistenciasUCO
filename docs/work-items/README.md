@@ -88,3 +88,7 @@ Ejemplo de work item técnico cerrado: [TECH-001](TECH-001-restaurar-gate-arquit
 ## UTC-ZONA-001 — 2026-12-06
 
 - [Hora local y zona IANA de las sesiones futuras](UTC-ZONA-001-sesiones-futuras/PLAN.md): job diario que guarda la hora local y la zona de cada sesión futura y recalcula su instante UTC si cambian las reglas de la zona (pedido del asesor; aprobado por John). Sin cambios de contrato HTTP.
+
+## PAG-SERVIDOR lote 1 — 2026-12-06
+
+- [Mis grupos del docente y Mis materias del estudiante paginados en el servidor](PAG-SERVIDOR-lote1/PLAN.md): `GET /docente/grupos` y `GET /estudiante/materias/paginadas` buscan, filtran y paginan en la BD (migración 108); las listas completas no cambian. Decisión de John (todas las tablas en el servidor, por lotes).

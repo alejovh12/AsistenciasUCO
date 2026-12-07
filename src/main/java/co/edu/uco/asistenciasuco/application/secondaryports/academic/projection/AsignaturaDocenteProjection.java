@@ -18,8 +18,15 @@ public record AsignaturaDocenteProjection(
         String nombreDocente,
         /** E2E H-32: periodo academico del grupo (uv_grupo / uv_periodo_academico); nulo si no se conoce. */
         UUID idPeriodoAcademico,
-        String nombrePeriodoAcademico
+        String nombrePeriodoAcademico,
+        /** PAG-SERVIDOR lote 1: codigo de la asignatura (solo la consulta paginada lo trae; nulo en las demas). */
+        String codigoAsignatura
 ) {
+    /** Compatibilidad: sin codigo de la asignatura. */
+    public AsignaturaDocenteProjection(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo, final UUID idPrograma, final String nombrePrograma, final UUID idTipoPrograma, final String nombreTipoPrograma, final Integer estudiantesActivos, final Integer capacidadMaximaPermitida, final String nombreDocente, final UUID idPeriodoAcademico, final String nombrePeriodoAcademico) {
+        this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, idPrograma, nombrePrograma, idTipoPrograma, nombreTipoPrograma, estudiantesActivos, capacidadMaximaPermitida, nombreDocente, idPeriodoAcademico, nombrePeriodoAcademico, null);
+    }
+
     /** Compatibilidad: sin periodo academico del grupo. */
     public AsignaturaDocenteProjection(final UUID idAsignatura, final String nombreAsignatura, final UUID idGrupo, final String nombreGrupo, final UUID idPrograma, final String nombrePrograma, final UUID idTipoPrograma, final String nombreTipoPrograma, final Integer estudiantesActivos, final Integer capacidadMaximaPermitida, final String nombreDocente) {
         this(idAsignatura, nombreAsignatura, idGrupo, nombreGrupo, idPrograma, nombrePrograma, idTipoPrograma, nombreTipoPrograma, estudiantesActivos, capacidadMaximaPermitida, nombreDocente, null, null);

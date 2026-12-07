@@ -13,6 +13,6 @@ public final class ConsultarAsignaturasDocenteRepositoryMapper {
                 projection.idGrupo(), projection.nombreGrupo(), projection.idPrograma(), projection.nombrePrograma(),
                 projection.idTipoPrograma(), projection.nombreTipoPrograma(), projection.estudiantesActivos(),
                 projection.capacidadMaximaPermitida(), projection.nombreDocente(),
-                projection.idPeriodoAcademico(), projection.nombrePeriodoAcademico());
+                projection.idPeriodoAcademico(), projection.nombrePeriodoAcademico(), projection.codigoAsignatura());
     }
 }
