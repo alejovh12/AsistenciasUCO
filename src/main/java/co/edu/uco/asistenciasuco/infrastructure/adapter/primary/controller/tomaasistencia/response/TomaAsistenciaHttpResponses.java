@@ -7,10 +7,16 @@ import co.edu.uco.asistenciasuco.application.features.asistencia.common.dto.Resu
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.abrirtoma.primaryports.AbrirTomaAsistenciaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.cerrartoma.primaryports.CerrarTomaAsistenciaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciaTomaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciaTomaFiltradaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciasTomaFiltradas;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ConteosToma;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.FaltanteTomaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.RegistroSesionFila;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ResumenTomasSesionFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ResumenTomasSesionPaginadaFila;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.TomaAsistenciaResumen;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultartomassesion.primaryports.ConsultarTomasSesionInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.marcarasistenciastomamasivo.primaryports.MarcarAsistenciasTomaMasivoInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.registrarasistenciastoma.primaryports.RegistrarAsistenciasTomaInputPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.ApiPageResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.CancelacionSesionResponse;
@@ -166,6 +172,73 @@ public final class TomaAsistenciaHttpResponses {
     public static <T, R> ApiPageResponse<R> pagina(final PaginaResultado<T> pagina, final Function<T, R> mapper) {
         return ApiPageResponse.of(pagina.elementos().stream().map(mapper).toList(), pagina.numeroPagina(), pagina.tamanoPagina(),
                 pagina.totalElementos());
+    }
+
+    /** PAG-SERVIDOR lote 6: fila de la toma filtrada en la BD, con las banderas de pendiente de validar. */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record AsistenciaTomaFiltradaResponse(UUID estudianteId, String nombreCompleto, String estado, boolean registradoPorEstudiante,
+                                                 String fechaRegistroUtc, boolean esFaltante, boolean fueMarcadoAlCerrar) {
+
+        public static AsistenciaTomaFiltradaResponse from(final AsistenciaTomaFiltradaFila f) {
+            return new AsistenciaTomaFiltradaResponse(f.estudianteId(), f.nombreCompleto(), f.estado(), f.registradoPorEstudiante(),
+                    utc(f.fechaRegistroUtc()), f.esFaltante(), f.fueMarcadoAlCerrar());
+        }
+    }
+
+    /** PAG-SERVIDOR lote 6: conteos de toda la toma (sin filtro ni busqueda). */
+    public record ConteosTomaResponse(int totalEstudiantes, int totalPresentes, int totalAusentes, int totalExcusas, int totalSinRegistro,
+                                      int totalMarcadosAlCerrar) {
+
+        public static ConteosTomaResponse from(final ConteosToma c) {
+            return new ConteosTomaResponse(c.totalEstudiantes(), c.totalPresentes(), c.totalAusentes(), c.totalExcusas(),
+                    c.totalSinRegistro(), c.totalMarcadosAlCerrar());
+        }
+    }
+
+    /** PAG-SERVIDOR lote 6: misma forma que {@link ApiPageResponse} mas {@code conteos}. */
+    public record AsistenciasTomaFiltradasResponse(boolean exitoso, List<AsistenciaTomaFiltradaResponse> elementos, int numeroPagina,
+                                                   int tamanoPagina, long totalElementos, int totalPaginas, ConteosTomaResponse conteos) {
+
+        public static AsistenciasTomaFiltradasResponse from(final AsistenciasTomaFiltradas r) {
+            final ApiPageResponse<AsistenciaTomaFiltradaResponse> pagina = pagina(r.pagina(), AsistenciaTomaFiltradaResponse::from);
+            return new AsistenciasTomaFiltradasResponse(true, pagina.elementos(), pagina.numeroPagina(), pagina.tamanoPagina(),
+                    pagina.totalElementos(), pagina.totalPaginas(), ConteosTomaResponse.from(r.conteos()));
+        }
+    }
+
+    /** PAG-SERVIDOR lote 6: resultado de la accion masiva ({@code totalRegistros}: estudiantes cambiados). */
+    public record AccionMasivaTomaResponse(UUID idToma, UUID idSesion, int totalRegistros) {
+
+        public static AccionMasivaTomaResponse from(final MarcarAsistenciasTomaMasivoInputPort.Resultado r) {
+            return new AccionMasivaTomaResponse(r.idToma(), r.idSesion(), r.totalRegistros());
+        }
+    }
+
+    /** PAG-SERVIDOR lote 6: estado del estudiante en una toma de la sesion ({@code estado} nulo sin registro). */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record EstadoEnTomaResponse(UUID tomaId, String estado) {
+    }
+
+    /** PAG-SERVIDOR lote 6: fila del resumen paginado = {@link ResumenTomasEstudianteResponse} mas el estado en cada toma. */
+    public record ResumenTomasEstudiantePaginadoResponse(UUID estudianteId, String nombreCompleto, int minutosSesion, int minutosAsistidos,
+                                                         int minutosFalta, int minutosExcusa, int minutosSinRegistro, String estado,
+                                                         int tomasAusentes, List<EstadoEnTomaResponse> tomas) {
+
+        public static ResumenTomasEstudiantePaginadoResponse from(final ResumenTomasSesionPaginadaFila fila) {
+            final ResumenTomasSesionFila f = fila.resumen();
+            return new ResumenTomasEstudiantePaginadoResponse(f.idEstudiante(), f.nombreCompleto(), f.minutosSesion(), f.minutosAsistidos(),
+                    f.minutosFalta(), f.minutosExcusa(), f.minutosSinRegistro(), f.estado(), f.tomasAusentes(),
+                    fila.estadosTomas().stream().map(e -> new EstadoEnTomaResponse(e.idToma(), e.estado())).toList());
+        }
+    }
+
+    /** PAG-SERVIDOR lote 6: estudiante del detalle de la sesion con su ultimo registro ({@code estado} nulo sin registro). */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record RegistroSesionResponse(UUID estudianteId, String documento, String nombreCompleto, String estado) {
+
+        public static RegistroSesionResponse from(final RegistroSesionFila f) {
+            return new RegistroSesionResponse(f.estudianteId(), f.documento(), f.nombreCompleto(), f.estado());
+        }
     }
 
     static String utc(final Instant instante) {

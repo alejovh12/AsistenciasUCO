@@ -14,6 +14,9 @@ import co.edu.uco.asistenciasuco.application.features.tomaasistencia.cerrartoma.
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastoma.primaryports.ConsultarAsistenciasTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarfaltantestoma.primaryports.ConsultarFaltantesTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesion.primaryports.ConsultarResumenTomasSesionInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesionpaginado.primaryports.ConsultarResumenTomasSesionPaginadoInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastomafiltradas.primaryports.ConsultarAsistenciasTomaFiltradasInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.marcarasistenciastomamasivo.primaryports.MarcarAsistenciasTomaMasivoInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultartomassesion.primaryports.ConsultarTomasSesionInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.registrarasistenciastoma.primaryports.RegistrarAsistenciasTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.usuario.verificarcorreo.primaryports.VerificarCorreoInputPort;
@@ -79,9 +82,11 @@ class BeanValidationControllersTest {
         final AuthenticatedUserResolver usuario = () -> ACTOR;
         mvc = MockMvcBuilders.standaloneSetup(
                         new SesionTomaController(abrirToma, mock(ConsultarTomasSesionInputPort.class),
-                                mock(ConsultarResumenTomasSesionInputPort.class), usuario),
+                                mock(ConsultarResumenTomasSesionInputPort.class),
+                                mock(ConsultarResumenTomasSesionPaginadoInputPort.class), usuario),
                         new TomaAsistenciaController(mock(CerrarTomaAsistenciaInputPort.class), registrarToma,
-                                mock(ConsultarAsistenciasTomaInputPort.class), mock(ConsultarFaltantesTomaInputPort.class), usuario),
+                                mock(ConsultarAsistenciasTomaInputPort.class), mock(ConsultarFaltantesTomaInputPort.class),
+                                mock(ConsultarAsistenciasTomaFiltradasInputPort.class), mock(MarcarAsistenciasTomaMasivoInputPort.class), usuario),
                         new AsignaturaPlanController(asignaturaPlan, usuario),
                         new CoordinadorPortalController(mock(ConsultarPeriodosAcademicosInputPort.class),
                                 mock(ConsultarEstudiantesProgramaInputPort.class), planEstudio, asignatura, usuario),

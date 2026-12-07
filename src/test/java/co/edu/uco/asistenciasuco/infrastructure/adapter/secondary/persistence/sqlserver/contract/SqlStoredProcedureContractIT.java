@@ -667,6 +667,38 @@ class SqlStoredProcedureContractIT {
                         input("@tamanoPagina", "int"),
                         input("@idCorrelacion", "uniqueidentifier")
                 )),
+                // PAG-SERVIDOR lote 6 (migracion BD 111)
+                Arguments.of("usp_consultar_asistencias_toma_filtrada_paginado", List.of(
+                        input("@idUsuarioEjecutor", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@idToma", "uniqueidentifier"),
+                        input("@filtroEstado", "varchar"),
+                        input("@busqueda", "nvarchar"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int")
+                )),
+                Arguments.of("usp_marcar_asistencias_toma_masivo", List.of(
+                        input("@idToma", "uniqueidentifier"),
+                        input("@accion", "varchar"),
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@idUsuarioEjecutor", "uniqueidentifier")
+                )),
+                Arguments.of("usp_consultar_resumen_tomas_sesion_paginado", List.of(
+                        input("@idUsuarioEjecutor", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@idSesion", "uniqueidentifier"),
+                        input("@busqueda", "nvarchar"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int")
+                )),
+                Arguments.of("usp_consultar_registros_sesion_paginado", List.of(
+                        input("@idUsuarioEjecutor", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@idSesion", "uniqueidentifier"),
+                        input("@busqueda", "nvarchar"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int")
+                )),
                 Arguments.of("usp_consultar_carga_festivos_anio", List.of(
                         input("@anio", "int"),
                         input("@idCorrelacion", "uniqueidentifier")

@@ -180,6 +180,9 @@ public class SecurityConfig {
                 // una toma (cierre, lote, consultas, QR). Titularidad en Application y en la DB.
                 .requestMatchers(HttpMethod.GET, "/api/v1/sesiones/*/tomas").hasRole(ROLE_DOCENTE)
                 .requestMatchers(HttpMethod.GET, "/api/v1/sesiones/*/tomas/resumen").hasRole(ROLE_DOCENTE)
+                // PAG-SERVIDOR lote 6: resumen de la sesion y detalle de la sesion paginados en la DB (docente titular).
+                .requestMatchers(HttpMethod.GET, "/api/v1/sesiones/*/tomas/resumen/paginado").hasRole(ROLE_DOCENTE)
+                .requestMatchers(HttpMethod.GET, "/api/v1/sesiones/*/registros/paginados").hasRole(ROLE_DOCENTE)
                 .requestMatchers("/api/v1/tomas/**").hasRole(ROLE_DOCENTE)
                 // Sesiones agrupadas por grupo: usadas por el docente para elegir la sesion sobre
                 // la que va a tomar asistencia. La titularidad sobre el grupo se valida en

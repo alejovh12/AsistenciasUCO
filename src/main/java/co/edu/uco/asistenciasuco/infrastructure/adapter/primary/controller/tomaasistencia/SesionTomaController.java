@@ -2,9 +2,13 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.toma
 
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.abrirtoma.primaryports.AbrirTomaAsistenciaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesion.primaryports.ConsultarResumenTomasSesionInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesionpaginado.primaryports.ConsultarResumenTomasSesionPaginadoInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultartomassesion.primaryports.ConsultarTomasSesionInputPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.ApiDataResponse;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.ApiPageResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.request.TomaAsistenciaRequests;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses.ResumenTomasEstudiantePaginadoResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses.ResumenTomasEstudianteResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses.TomaAsistenciaResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses.TomaCerradaAnteriorResponse;
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -36,17 +41,21 @@ public final class SesionTomaController {
     private final AbrirTomaAsistenciaInputPort abrirToma;
     private final ConsultarTomasSesionInputPort consultarTomas;
     private final ConsultarResumenTomasSesionInputPort consultarResumen;
+    private final ConsultarResumenTomasSesionPaginadoInputPort consultarResumenPaginado;
     private final AuthenticatedUserResolver authenticatedUserResolver;
 
     public SesionTomaController(
             final AbrirTomaAsistenciaInputPort abrirToma,
             final ConsultarTomasSesionInputPort consultarTomas,
             final ConsultarResumenTomasSesionInputPort consultarResumen,
+            final ConsultarResumenTomasSesionPaginadoInputPort consultarResumenPaginado,
             final AuthenticatedUserResolver authenticatedUserResolver
     ) {
         this.abrirToma = Objects.requireNonNull(abrirToma, "AbrirTomaAsistenciaInputPort es obligatorio.");
         this.consultarTomas = Objects.requireNonNull(consultarTomas, "ConsultarTomasSesionInputPort es obligatorio.");
         this.consultarResumen = Objects.requireNonNull(consultarResumen, "ConsultarResumenTomasSesionInputPort es obligatorio.");
+        this.consultarResumenPaginado = Objects.requireNonNull(consultarResumenPaginado,
+                "ConsultarResumenTomasSesionPaginadoInputPort es obligatorio.");
         this.authenticatedUserResolver = Objects.requireNonNull(authenticatedUserResolver, "AuthenticatedUserResolver es obligatorio.");
     }
 
@@ -75,5 +84,18 @@ public final class SesionTomaController {
         return ResponseEntity.ok(new ApiDataResponse<>(true, consultarResumen.execute(
                         new ConsultarResumenTomasSesionInputPort.Consulta(sesionId, authenticatedUserResolver.requireAuthenticatedUserId()))
                 .stream().map(ResumenTomasEstudianteResponse::from).toList()));
+    }
+
+    /** PAG-SERVIDOR lote 6: resumen paginado en la BD, con la busqueda por nombre y el estado de cada estudiante en cada toma. */
+    @GetMapping("/resumen/paginado")
+    public ResponseEntity<ApiPageResponse<ResumenTomasEstudiantePaginadoResponse>> resumenPaginado(
+            @PathVariable final UUID sesionId,
+            @RequestParam(name = "busqueda", required = false) final String busqueda,
+            @RequestParam(name = "pagina", required = false) final Integer pagina,
+            @RequestParam(name = "tamano", required = false) final Integer tamano
+    ) {
+        return ResponseEntity.ok(TomaAsistenciaHttpResponses.pagina(consultarResumenPaginado.execute(
+                new ConsultarResumenTomasSesionPaginadoInputPort.Consulta(sesionId, busqueda, pagina, tamano,
+                        authenticatedUserResolver.requireAuthenticatedUserId())), ResumenTomasEstudiantePaginadoResponse::from));
     }
 }
