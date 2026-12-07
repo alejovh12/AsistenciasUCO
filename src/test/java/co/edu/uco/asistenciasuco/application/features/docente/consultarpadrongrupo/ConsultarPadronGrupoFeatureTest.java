@@ -119,4 +119,28 @@ class ConsultarPadronGrupoFeatureTest {
         assertEquals(1, pagina.numeroPagina());
         assertEquals(10, pagina.tamanoPagina());
     }
+    @Test
+    void lote2_un_coordinador_con_el_grupo_en_su_programa_consulta_la_pagina() {
+        when(scope.findDocenteIdByUsuario(ACTOR)).thenReturn(Optional.empty());
+        when(scope.findCoordinadorIdByUsuario(ACTOR)).thenReturn(Optional.of(UUID.randomUUID()));
+        when(scope.canCoordinadorAccessGrupo(ACTOR, GRUPO)).thenReturn(true);
+        when(query.consultarPadronPagina(GRUPO, ACTOR, 1, 15, "ana")).thenReturn(new PadronGrupoPaginaProjection(List.of(), 3L));
+
+        final PadronGrupoPaginaDTO pagina = interactor.execute(new ConsultarPadronGrupoDTO(GRUPO, ACTOR, 1, 15, "ana"));
+
+        assertEquals(3L, pagina.totalRegistros());
+        verify(query).consultarPadronPagina(GRUPO, ACTOR, 1, 15, "ana");
+    }
+
+    @Test
+    void lote2_un_coordinador_sin_el_grupo_en_su_programa_recibe_forbidden_y_sql_no_se_consulta() {
+        when(scope.findDocenteIdByUsuario(ACTOR)).thenReturn(Optional.empty());
+        when(scope.findCoordinadorIdByUsuario(ACTOR)).thenReturn(Optional.of(UUID.randomUUID()));
+        when(scope.canCoordinadorAccessGrupo(ACTOR, GRUPO)).thenReturn(false);
+
+        final var dto = new ConsultarPadronGrupoDTO(GRUPO, ACTOR, 1, 10, null);
+        assertThrows(ForbiddenException.class, () -> interactor.execute(dto));
+
+        verifyNoInteractions(query);
+    }
 }

@@ -13,9 +13,11 @@ import co.edu.uco.asistenciasuco.application.secondaryports.security.Institution
 import java.util.Objects;
 
 /**
- * Padron paginado del grupo del docente titular. Application exige que el usuario sea un docente institucional titular del
- * grupo (defensa adicional, como {@code ConsultarEstudiantesGrupoUseCaseImpl}); el SP valida ademas el ambito antes de leer
- * filas y resuelve busqueda, orden y paginacion.
+ * Padron paginado del grupo. CIERRE-W1A: ruta del docente titular; PAG-SERVIDOR lote 2: tambien la del coordinador
+ * ({@code GET /api/v1/coordinador/grupos/{grupoId}/estudiantes}). Application exige un docente titular del grupo o un
+ * coordinador con el grupo en su programa (defensa adicional); el SP valida ademas el ambito antes de leer filas (al
+ * coordinador solo le devuelve estudiantes de sus programas; grupo ajeno o inexistente: SEC_002 -> 403) y resuelve busqueda,
+ * orden y paginacion. El catalogo de acceso limita cada ruta a su rol.
  */
 public final class ConsultarPadronGrupoUseCaseImpl implements ConsultarPadronGrupoUseCase {
 
@@ -29,8 +31,7 @@ public final class ConsultarPadronGrupoUseCaseImpl implements ConsultarPadronGru
 
     @Override
     public PadronGrupoPaginaDomain execute(final ConsultarPadronGrupoDomain domain) {
-        if (scopePort.findDocenteIdByUsuario(domain.usuarioEjecutor()).isEmpty()
-                || !scopePort.canDocenteAccessGrupo(domain.usuarioEjecutor(), domain.grupoId())) {
+        if (!puedeConsultar(domain)) {
             throw new ForbiddenException(MensajeUsuarioErrorCode.ACC_APP_001);
         }
         final PadronGrupoPaginaProjection pagina = queryPort.consultarPadronPagina(
@@ -38,5 +39,14 @@ public final class ConsultarPadronGrupoUseCaseImpl implements ConsultarPadronGru
         return new PadronGrupoPaginaDomain(
                 pagina.estudiantes().stream().map(ConsultarPadronGrupoRepositoryMapper::toDomain).toList(),
                 domain.pagina(), domain.tamano(), pagina.totalRegistros());
+    }
+
+    /** Docente titular del grupo o coordinador con el grupo en su programa; cualquier otro perfil no consulta. */
+    private boolean puedeConsultar(final ConsultarPadronGrupoDomain domain) {
+        if (scopePort.findDocenteIdByUsuario(domain.usuarioEjecutor()).isPresent()) {
+            return scopePort.canDocenteAccessGrupo(domain.usuarioEjecutor(), domain.grupoId());
+        }
+        return scopePort.findCoordinadorIdByUsuario(domain.usuarioEjecutor()).isPresent()
+                && scopePort.canCoordinadorAccessGrupo(domain.usuarioEjecutor(), domain.grupoId());
     }
 }
