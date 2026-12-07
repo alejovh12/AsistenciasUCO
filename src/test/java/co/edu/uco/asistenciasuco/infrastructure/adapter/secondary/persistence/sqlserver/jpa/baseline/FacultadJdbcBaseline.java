@@ -86,6 +86,11 @@ public final class FacultadJdbcBaseline implements FacultadQueryPort {
                 totalEstudiantes == null ? 0 : ((Number) totalEstudiantes).intValue()
         );
     }
+
+    /** PAG-SERVIDOR lote 3: la linea base JDBC solo cubre la consulta no paginada. */
+    @Override
+    public co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection<FacultadProjection> consultarFacultadesPaginadas(
+            final java.util.UUID usuarioEjecutor, final String busqueda, final Boolean estaActiva, final int pagina, final int tamano) {
+        throw new UnsupportedOperationException("La linea base JDBC no cubre la consulta paginada.");
+    }
 }
-
-

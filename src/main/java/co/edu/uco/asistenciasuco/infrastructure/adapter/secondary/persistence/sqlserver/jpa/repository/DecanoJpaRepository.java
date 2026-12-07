@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.DatabaseErrorCode;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.error.DatabaseOperationException;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.query.NativeRowValues;
@@ -229,5 +230,35 @@ public class DecanoJpaRepository implements DecanoQueryPort, DecanoCommandPort {
         parametros.put("idTipoIdIdentificacion", command.tipoIdentificacionId());
 
         return procedureExecutor.execute(OP_CREAR_DECANO, SQL_CREAR_DECANO, parametros, correlationId);
+    }
+
+    /** PAG-SERVIDOR lote 3: decanos filtrados y paginados en la base (14 columnas, la ultima el total). */
+    static final String SQL_DECANOS_PAGINADOS = """
+            EXEC dbo.usp_consultar_decanos_paginado
+                 @idUsuario = :idUsuario,
+                 @busqueda = :busqueda,
+                 @estaActivo = :estaActivo,
+                 @numeroPagina = :numeroPagina,
+                 @tamanoPagina = :tamanoPagina,
+                 @idCorrelacion = :idCorrelacion
+            """;
+    static final int COLUMNAS_DECANOS_PAGINADOS = 14;
+
+    @Override
+    public PaginaProjection<DecanoProjection> consultarDecanosPaginados(final UUID usuarioEjecutor, final String busqueda,
+                                                                       final Boolean estaActivo, final int pagina, final int tamano) {
+        final Map<String, Object> parametros = new LinkedHashMap<>();
+        parametros.put("idUsuario", usuarioEjecutor);
+        parametros.put("busqueda", busqueda);
+        parametros.put("estaActivo", estaActivo);
+        parametros.put("numeroPagina", pagina);
+        parametros.put("tamanoPagina", tamano);
+        return PaginaNativaSp.ejecutar(entityManager, "consultarDecanosPaginados",
+                "No fue posible consultar los decanos desde base de datos.", SQL_DECANOS_PAGINADOS, parametros,
+                COLUMNAS_DECANOS_PAGINADOS, c -> new DecanoProjection(NativeRowValues.uuid(c[0]), NativeRowValues.uuid(c[1]),
+                        c[2] == null ? null : String.valueOf(c[2]), NativeRowValues.texto(c[3]), NativeRowValues.uuid(c[4]),
+                        NativeRowValues.texto(c[5]), NativeRowValues.bit(c[6]), NativeRowValues.texto(c[7]), NativeRowValues.texto(c[8]),
+                        NativeRowValues.texto(c[9]), NativeRowValues.texto(c[10]), NativeRowValues.texto(c[11]),
+                        NativeRowValues.texto(c[12])));
     }
 }

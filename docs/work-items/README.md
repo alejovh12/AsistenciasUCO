@@ -96,3 +96,7 @@ Ejemplo de work item técnico cerrado: [TECH-001](TECH-001-restaurar-gate-arquit
 ## PAG-SERVIDOR lote 2 — 2026-12-07
 
 - [Inscritos del grupo (coordinador) y padrón del modal de información del grupo paginados en el servidor](PAG-SERVIDOR-lote2/PLAN.md): `GET /coordinador/grupos/{grupoId}/estudiantes` reutiliza el caso de uso y el SP del padrón paginado del docente; sin cambios de BD.
+
+## PAG-SERVIDOR lote 3 — 2026-12-07
+
+- [Facultades, decanos y áreas paginados en el servidor](PAG-SERVIDOR-lote3/PLAN.md): `GET /admin/facultades/paginadas`, `GET /admin/decanos/paginados` y `GET /admin/areas/paginadas` buscan, filtran por estado y paginan en la BD (migración 109); las listas completas no cambian.

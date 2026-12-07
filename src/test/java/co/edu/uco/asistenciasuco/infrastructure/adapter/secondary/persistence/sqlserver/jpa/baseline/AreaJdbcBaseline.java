@@ -29,6 +29,11 @@ public final class AreaJdbcBaseline implements AreaQueryPort {
                 rs.getBoolean("estaActivaArea")
         ));
     }
+
+    /** PAG-SERVIDOR lote 3: la linea base JDBC solo cubre la consulta no paginada. */
+    @Override
+    public co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection<AreaProjection> consultarAreasPaginadas(
+            final java.util.UUID usuarioEjecutor, final String busqueda, final int pagina, final int tamano) {
+        throw new UnsupportedOperationException("La linea base JDBC no cubre la consulta paginada.");
+    }
 }
-
-

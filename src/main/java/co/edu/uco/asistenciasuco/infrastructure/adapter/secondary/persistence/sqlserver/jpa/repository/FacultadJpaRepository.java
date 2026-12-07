@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.query.NativeRowValues;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.FacultadCommandPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.FacultadQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.FacultadProjection;
@@ -144,5 +146,35 @@ public class FacultadJpaRepository implements FacultadQueryPort, FacultadCommand
                         .findFirst()
                         .map(AcademicViewJpaProjectionMapper::toFacultad)
         );
+    }
+
+    /** PAG-SERVIDOR lote 3: facultades filtradas y paginadas en la base (11 columnas, la ultima el total). */
+    static final String SQL_FACULTADES_PAGINADAS = """
+            EXEC dbo.usp_consultar_facultades_resumen_paginado
+                 @idUsuario = :idUsuario,
+                 @busqueda = :busqueda,
+                 @estaActiva = :estaActiva,
+                 @numeroPagina = :numeroPagina,
+                 @tamanoPagina = :tamanoPagina,
+                 @idCorrelacion = :idCorrelacion
+            """;
+    static final int COLUMNAS_FACULTADES_PAGINADAS = 11;
+
+    @Override
+    public PaginaProjection<FacultadProjection> consultarFacultadesPaginadas(final UUID usuarioEjecutor, final String busqueda,
+                                                                             final Boolean estaActiva, final int pagina,
+                                                                             final int tamano) {
+        final Map<String, Object> parametros = new LinkedHashMap<>();
+        parametros.put("idUsuario", usuarioEjecutor);
+        parametros.put("busqueda", busqueda);
+        parametros.put("estaActiva", estaActiva);
+        parametros.put("numeroPagina", pagina);
+        parametros.put("tamanoPagina", tamano);
+        return PaginaNativaSp.ejecutar(entityManager, "consultarFacultadesPaginadas",
+                "No fue posible consultar las facultades desde base de datos.", SQL_FACULTADES_PAGINADAS, parametros,
+                COLUMNAS_FACULTADES_PAGINADAS, c -> new FacultadProjection(NativeRowValues.uuid(c[0]), NativeRowValues.texto(c[1]),
+                        NativeRowValues.uuid(c[2]), NativeRowValues.texto(c[3]), NativeRowValues.uuid(c[4]), NativeRowValues.texto(c[5]),
+                        NativeRowValues.bit(c[6]), NativeRowValues.texto(c[7]), NativeRowValues.entero(c[8]),
+                        NativeRowValues.entero(c[9])));
     }
 }

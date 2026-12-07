@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.secondaryports.academic;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.FacultadProjection;
 
 import java.util.List;
@@ -11,4 +12,8 @@ public interface FacultadQueryPort {
     List<FacultadProjection> consultarFacultades();
 
     Optional<FacultadProjection> consultarFacultadPorId(UUID idFacultad);
+
+    /** PAG-SERVIDOR lote 3: una pagina de facultades ({@code usp_consultar_facultades_resumen_paginado}); {@code estaActiva} nulo = todas. */
+    PaginaProjection<FacultadProjection> consultarFacultadesPaginadas(UUID usuarioEjecutor, String busqueda, Boolean estaActiva,
+                                                                      int pagina, int tamano);
 }
