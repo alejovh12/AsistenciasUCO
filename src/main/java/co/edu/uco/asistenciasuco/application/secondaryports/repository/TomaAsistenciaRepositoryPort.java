@@ -2,8 +2,11 @@ package co.edu.uco.asistenciasuco.application.secondaryports.repository;
 
 import co.edu.uco.asistenciasuco.application.features.asistencia.common.PaginaResultado;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciaTomaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciasTomaFiltradas;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.FaltanteTomaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.RegistroSesionFila;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ResumenTomasSesionFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ResumenTomasSesionPaginadaFila;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.TomaAsistenciaResumen;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.TomasSesionResumen;
 
@@ -66,4 +69,22 @@ public interface TomaAsistenciaRepositoryPort {
     PaginaResultado<AsistenciaTomaFila> consultarAsistencias(UUID tomaId, int numeroPagina, int tamanoPagina, UUID usuarioEjecutor);
 
     PaginaResultado<FaltanteTomaFila> consultarFaltantes(UUID tomaId, int numeroPagina, int tamanoPagina, UUID usuarioEjecutor);
+
+    /**
+     * PAG-SERVIDOR lote 6: pagina filtrada de la toma y conteos de toda la toma
+     * ({@code usp_consultar_asistencias_toma_filtrada_paginado}); {@code estado} y {@code busqueda} nulos = sin filtro.
+     */
+    AsistenciasTomaFiltradas consultarAsistenciasFiltradas(UUID tomaId, String estado, String busqueda, int numeroPagina, int tamanoPagina,
+                                                          UUID usuarioEjecutor);
+
+    /** PAG-SERVIDOR lote 6: accion masiva PRESENTES o FALTANTES ({@code usp_marcar_asistencias_toma_masivo}). */
+    LoteRegistrado marcarMasivo(UUID tomaId, String accion, UUID usuarioEjecutor);
+
+    /** PAG-SERVIDOR lote 6: resumen de la sesion paginado con el estado por toma ({@code usp_consultar_resumen_tomas_sesion_paginado}). */
+    PaginaResultado<ResumenTomasSesionPaginadaFila> consultarResumenTomasSesionPaginado(UUID sesionId, String busqueda, int numeroPagina,
+                                                                                       int tamanoPagina, UUID usuarioEjecutor);
+
+    /** PAG-SERVIDOR lote 6: detalle de la sesion paginado ({@code usp_consultar_registros_sesion_paginado}). */
+    PaginaResultado<RegistroSesionFila> consultarRegistrosSesion(UUID sesionId, String busqueda, int numeroPagina, int tamanoPagina,
+                                                                 UUID usuarioEjecutor);
 }

@@ -25,6 +25,9 @@ import co.edu.uco.asistenciasuco.application.features.tomaasistencia.exception.T
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastoma.primaryports.ConsultarAsistenciasTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarfaltantestoma.primaryports.ConsultarFaltantesTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesion.primaryports.ConsultarResumenTomasSesionInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesionpaginado.primaryports.ConsultarResumenTomasSesionPaginadoInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastomafiltradas.primaryports.ConsultarAsistenciasTomaFiltradasInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.marcarasistenciastomamasivo.primaryports.MarcarAsistenciasTomaMasivoInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultartomassesion.primaryports.ConsultarTomasSesionInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.registrarasistenciastoma.primaryports.RegistrarAsistenciasTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.sesion.common.dto.CancelacionSesionDTO;
@@ -104,8 +107,10 @@ class TomaAsistenciaControllersTest {
         resumen = mock(ConsultarResumenAsistenciaGrupoInputPort.class);
         final AuthenticatedUserResolver usuario = () -> ACTOR;
         mvc = MockMvcBuilders.standaloneSetup(
-                        new SesionTomaController(abrir, consultarTomas, consultarResumenTomas, usuario),
-                        new TomaAsistenciaController(cerrar, lote, asistencias, faltantes, usuario),
+                        new SesionTomaController(abrir, consultarTomas, consultarResumenTomas,
+                                mock(ConsultarResumenTomasSesionPaginadoInputPort.class), usuario),
+                        new TomaAsistenciaController(cerrar, lote, asistencias, faltantes, mock(ConsultarAsistenciasTomaFiltradasInputPort.class),
+                                mock(MarcarAsistenciasTomaMasivoInputPort.class), usuario),
                         new TomaQrController(abrirQr, rotarQr, cerrarQr, usuario),
                         new EstudianteAsistenciaQrController(registrarQr, new NetworkClientIpResolver(Optional::empty), usuario),
                         new DocenteResumenAsistenciaController(resumen, usuario))

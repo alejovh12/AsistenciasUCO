@@ -14,12 +14,20 @@ import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.Toma
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.TomaAsistenciaEventos;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastoma.primaryports.ConsultarAsistenciasTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastoma.usecase.impl.ConsultarAsistenciasTomaUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastomafiltradas.primaryports.ConsultarAsistenciasTomaFiltradasInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarasistenciastomafiltradas.usecase.impl.ConsultarAsistenciasTomaFiltradasUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarfaltantestoma.primaryports.ConsultarFaltantesTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarfaltantestoma.usecase.impl.ConsultarFaltantesTomaUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarregistrossesion.primaryports.ConsultarRegistrosSesionInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarregistrossesion.usecase.impl.ConsultarRegistrosSesionUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesion.primaryports.ConsultarResumenTomasSesionInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesion.usecase.impl.ConsultarResumenTomasSesionUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesionpaginado.primaryports.ConsultarResumenTomasSesionPaginadoInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultarresumensesionpaginado.usecase.impl.ConsultarResumenTomasSesionPaginadoUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultartomassesion.primaryports.ConsultarTomasSesionInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.consultartomassesion.usecase.impl.ConsultarTomasSesionUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.marcarasistenciastomamasivo.primaryports.MarcarAsistenciasTomaMasivoInputPort;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.marcarasistenciastomamasivo.usecase.impl.MarcarAsistenciasTomaMasivoUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.registrarasistenciastoma.primaryports.RegistrarAsistenciasTomaInputPort;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.registrarasistenciastoma.usecase.impl.RegistrarAsistenciasTomaUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
@@ -108,5 +116,32 @@ public class TomaAsistenciaWiringConfiguration {
     public ConsultarResumenAsistenciaGrupoInputPort consultarResumenAsistenciaGrupoInputPort(final InstitutionalScopePort scope,
                                                                                              final ResumenAsistenciaQueryPort resumen) {
         return new ConsultarResumenAsistenciaGrupoUseCaseImpl(scope, resumen);
+    }
+
+    // PAG-SERVIDOR lote 6: toma filtrada, acciones masivas, resumen y detalle de la sesion paginados en la BD.
+    @Bean
+    public ConsultarAsistenciasTomaFiltradasInputPort consultarAsistenciasTomaFiltradasInputPort(final TomaAsistenciaAcceso acceso,
+                                                                                                 final TomaAsistenciaRepositoryPort repositorio) {
+        return new ConsultarAsistenciasTomaFiltradasUseCaseImpl(acceso, repositorio);
+    }
+
+    @Bean
+    public MarcarAsistenciasTomaMasivoInputPort marcarAsistenciasTomaMasivoInputPort(final TomaAsistenciaAcceso acceso,
+                                                                                     final TomaAsistenciaRepositoryPort repositorio,
+                                                                                     final TomaAsistenciaEventos eventos,
+                                                                                     final EvaluadorAlertasInasistencia evaluador) {
+        return new MarcarAsistenciasTomaMasivoUseCaseImpl(acceso, repositorio, eventos, evaluador);
+    }
+
+    @Bean
+    public ConsultarResumenTomasSesionPaginadoInputPort consultarResumenTomasSesionPaginadoInputPort(final SesionTitularAcceso sesiones,
+                                                                                                     final TomaAsistenciaRepositoryPort repositorio) {
+        return new ConsultarResumenTomasSesionPaginadoUseCaseImpl(sesiones, repositorio);
+    }
+
+    @Bean
+    public ConsultarRegistrosSesionInputPort consultarRegistrosSesionInputPort(final SesionTitularAcceso sesiones,
+                                                                               final TomaAsistenciaRepositoryPort repositorio) {
+        return new ConsultarRegistrosSesionUseCaseImpl(sesiones, repositorio);
     }
 }

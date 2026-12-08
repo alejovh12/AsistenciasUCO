@@ -31,4 +31,8 @@ public final class TomaAsistenciaRequests {
             @NotNull(message = "El lote debe tener entre 1 y 200 registros.") @Size(min = 1, max = 200, message = "El lote debe tener entre 1 y 200 registros.") @Valid List<RegistroToma> registros
     ) {
     }
+
+    /** PAG-SERVIDOR lote 6: {@code PRESENTES} o {@code FALTANTES}. */
+    public record AccionMasiva(@NotBlank(message = "La accion debe ser PRESENTES o FALTANTES.") String accion) {
+    }
 }

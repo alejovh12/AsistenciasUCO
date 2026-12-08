@@ -2,8 +2,13 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.s
 
 import co.edu.uco.asistenciasuco.application.features.asistencia.common.PaginaResultado;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciaTomaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciaTomaFiltradaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.AsistenciasTomaFiltradas;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ConteosToma;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.FaltanteTomaFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.RegistroSesionFila;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ResumenTomasSesionFila;
+import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.ResumenTomasSesionPaginadaFila;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.TomaAsistenciaResumen;
 import co.edu.uco.asistenciasuco.application.features.tomaasistencia.common.TomasSesionResumen;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.TomaAsistenciaRepositoryPort;
@@ -16,6 +21,7 @@ import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.Correl
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -47,6 +53,7 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
     private static final String C_GRUPO = "idGrupo";
     private static final String C_ESTUDIANTE = "idEstudiante";
     private static final String C_TOTAL = "totalRegistros";
+    private static final String P_BUSQUEDA = "busqueda";
 
     static final String SQL_ABRIR = """
             EXEC dbo.usp_abrir_toma_asistencia
@@ -81,6 +88,28 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
             EXEC dbo.usp_consultar_faltantes_toma_paginado
                  @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion, @idToma = :idToma,
                  @numeroPagina = :numeroPagina, @tamanoPagina = :tamanoPagina
+            """;
+    // PAG-SERVIDOR lote 6: toma filtrada con conteos, accion masiva, resumen y detalle de la sesion paginados en la BD.
+    static final String SQL_ASISTENCIAS_FILTRADAS = """
+            EXEC dbo.usp_consultar_asistencias_toma_filtrada_paginado
+                 @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion, @idToma = :idToma,
+                 @filtroEstado = :filtroEstado, @busqueda = :busqueda,
+                 @numeroPagina = :numeroPagina, @tamanoPagina = :tamanoPagina
+            """;
+    static final String SQL_MARCAR_MASIVO = """
+            EXEC dbo.usp_marcar_asistencias_toma_masivo
+                 @idToma = :idToma, @accion = :accion,
+                 @idCorrelacion = :idCorrelacion, @idUsuarioEjecutor = :idUsuarioEjecutor
+            """;
+    static final String SQL_RESUMEN_TOMAS_SESION_PAGINADO = """
+            EXEC dbo.usp_consultar_resumen_tomas_sesion_paginado
+                 @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion, @idSesion = :idSesion,
+                 @busqueda = :busqueda, @numeroPagina = :numeroPagina, @tamanoPagina = :tamanoPagina
+            """;
+    static final String SQL_REGISTROS_SESION = """
+            EXEC dbo.usp_consultar_registros_sesion_paginado
+                 @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion, @idSesion = :idSesion,
+                 @busqueda = :busqueda, @numeroPagina = :numeroPagina, @tamanoPagina = :tamanoPagina
             """;
     static final String HQL_TOMA = "select t from UvTomaAsistenciaEntity t where t.idToma = :idToma";
 
@@ -209,11 +238,7 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
                     P_SESION, sesionId));
             final List<ResumenTomasSesionFila> resumen = new ArrayList<>(filas.size());
             for (final Tuple f : filas) {
-                resumen.add(new ResumenTomasSesionFila(NativeRowValues.uuid(f.get(C_ESTUDIANTE)),
-                        NativeRowValues.texto(f.get(PARAM_NOMBRE_COMPLETO_ESTUDIANTE)), NativeRowValues.entero(f.get("minutosSesion")),
-                        NativeRowValues.entero(f.get("minutosAsistidos")), NativeRowValues.entero(f.get("minutosFalta")),
-                        NativeRowValues.entero(f.get("minutosExcusa")), NativeRowValues.entero(f.get("minutosSinRegistro")),
-                        NativeRowValues.texto(f.get("codigoEstadoSesionEstudiante")), NativeRowValues.entero(f.get("tomasAusentes"))));
+                resumen.add(resumenFila(f));
             }
             return resumen;
         }, excepcion -> DbCodeTranslator.traducir(excepcion, "sesion"));
@@ -249,6 +274,117 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
             }
             return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas));
         }, excepcion -> DbCodeTranslator.traducir(excepcion, "toma"));
+    }
+
+    @Override
+    public AsistenciasTomaFiltradas consultarAsistenciasFiltradas(final UUID tomaId, final String estado, final String busqueda,
+                                                                 final int numeroPagina, final int tamanoPagina, final UUID usuarioEjecutor) {
+        final UUID correlacion = CorrelationIdContext.require();
+        return JpaQueryExecutor.execute("consultarAsistenciasTomaFiltradas", "No fue posible consultar las asistencias de la toma.", () -> {
+            final Map<String, Object> parametros = paginacion(tomaId, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion);
+            parametros.put("filtroEstado", estado);
+            parametros.put(P_BUSQUEDA, busqueda);
+            final List<Tuple> filas = tuplas(SQL_ASISTENCIAS_FILTRADAS, parametros);
+            final List<AsistenciaTomaFiltradaFila> elementos = new ArrayList<>(filas.size());
+            for (final Tuple f : filas) {
+                // Pagina vacia: el SP devuelve una fila sin estudiante que solo lleva los conteos.
+                if (f.get(C_ESTUDIANTE) != null) {
+                    elementos.add(new AsistenciaTomaFiltradaFila(NativeRowValues.uuid(f.get(C_ESTUDIANTE)),
+                            NativeRowValues.texto(f.get(PARAM_NOMBRE_COMPLETO_ESTUDIANTE)), NativeRowValues.texto(f.get("codigoRazonCausa")),
+                            NativeRowValues.bit(f.get("registradoPorEstudiante")), NativeRowValues.instanteUtc(f.get("fechaRegistroUtc")),
+                            NativeRowValues.bit(f.get("esFaltante")), NativeRowValues.bit(f.get("fueMarcadoAlCerrar"))));
+                }
+            }
+            final ConteosToma conteos = filas.isEmpty() ? ConteosToma.VACIOS : conteos(filas.getFirst());
+            return new AsistenciasTomaFiltradas(new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas)), conteos);
+        }, excepcion -> DbCodeTranslator.traducir(excepcion, "toma"));
+    }
+
+    @Override
+    public LoteRegistrado marcarMasivo(final UUID tomaId, final String accion, final UUID usuarioEjecutor) {
+        final UUID correlacion = CorrelationIdContext.require();
+        final Map<String, Object> parametros = new LinkedHashMap<>();
+        parametros.put(P_TOMA, tomaId);
+        parametros.put("accion", accion);
+        parametros.put(P_CORRELACION, correlacion);
+        parametros.put(P_USUARIO, usuarioEjecutor);
+        // idToma, idSesion, idGrupo, totalRegistros (como el lote de la toma)
+        final ProcedureRow fila = procedureExecutor.executeWithExtras("marcarAsistenciasTomaMasivo", SQL_MARCAR_MASIVO, parametros, correlacion, 4);
+        final List<Object> c = fila.extras();
+        return new LoteRegistrado(NativeRowValues.uuid(c.get(0)), NativeRowValues.uuid(c.get(1)), NativeRowValues.uuid(c.get(2)),
+                NativeRowValues.entero(c.get(3)));
+    }
+
+    @Override
+    public PaginaResultado<ResumenTomasSesionPaginadaFila> consultarResumenTomasSesionPaginado(final UUID sesionId, final String busqueda,
+                                                                                              final int numeroPagina, final int tamanoPagina,
+                                                                                              final UUID usuarioEjecutor) {
+        final UUID correlacion = CorrelationIdContext.require();
+        return JpaQueryExecutor.execute("consultarResumenTomasSesionPaginado", "No fue posible consultar el resumen de tomas de la sesion.", () -> {
+            final List<Tuple> filas = tuplas(SQL_RESUMEN_TOMAS_SESION_PAGINADO,
+                    paginacionSesion(sesionId, busqueda, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion));
+            final List<ResumenTomasSesionPaginadaFila> elementos = new ArrayList<>(filas.size());
+            for (final Tuple f : filas) {
+                elementos.add(new ResumenTomasSesionPaginadaFila(resumenFila(f), estadosTomas(NativeRowValues.texto(f.get("estadosTomasJson")))));
+            }
+            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas));
+        }, excepcion -> DbCodeTranslator.traducir(excepcion, "sesion"));
+    }
+
+    @Override
+    public PaginaResultado<RegistroSesionFila> consultarRegistrosSesion(final UUID sesionId, final String busqueda, final int numeroPagina,
+                                                                       final int tamanoPagina, final UUID usuarioEjecutor) {
+        final UUID correlacion = CorrelationIdContext.require();
+        return JpaQueryExecutor.execute("consultarRegistrosSesion", "No fue posible consultar el detalle de la sesion.", () -> {
+            final List<Tuple> filas = tuplas(SQL_REGISTROS_SESION,
+                    paginacionSesion(sesionId, busqueda, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion));
+            final List<RegistroSesionFila> elementos = new ArrayList<>(filas.size());
+            for (final Tuple f : filas) {
+                elementos.add(new RegistroSesionFila(NativeRowValues.uuid(f.get(C_ESTUDIANTE)), NativeRowValues.texto(f.get("documento")),
+                        NativeRowValues.texto(f.get("nombreCompleto")), NativeRowValues.texto(f.get("codigoRazonCausa"))));
+            }
+            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas));
+        }, excepcion -> DbCodeTranslator.traducir(excepcion, "sesion"));
+    }
+
+    private static ResumenTomasSesionFila resumenFila(final Tuple f) {
+        return new ResumenTomasSesionFila(NativeRowValues.uuid(f.get(C_ESTUDIANTE)),
+                NativeRowValues.texto(f.get(PARAM_NOMBRE_COMPLETO_ESTUDIANTE)), NativeRowValues.entero(f.get("minutosSesion")),
+                NativeRowValues.entero(f.get("minutosAsistidos")), NativeRowValues.entero(f.get("minutosFalta")),
+                NativeRowValues.entero(f.get("minutosExcusa")), NativeRowValues.entero(f.get("minutosSinRegistro")),
+                NativeRowValues.texto(f.get("codigoEstadoSesionEstudiante")), NativeRowValues.entero(f.get("tomasAusentes")));
+    }
+
+    private static ConteosToma conteos(final Tuple f) {
+        return new ConteosToma(NativeRowValues.entero(f.get("totalEstudiantes")), NativeRowValues.entero(f.get("totalPresentes")),
+                NativeRowValues.entero(f.get("totalAusentes")), NativeRowValues.entero(f.get("totalExcusas")),
+                NativeRowValues.entero(f.get("totalSinRegistro")), NativeRowValues.entero(f.get("totalMarcadosAlCerrar")));
+    }
+
+    /** {@code [{"idToma":"uuid","codigo":"AN|SJC|EX|null"}]} en orden de toma; nulo o vacio = sin tomas. */
+    static List<ResumenTomasSesionPaginadaFila.EstadoEnToma> estadosTomas(final String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        final List<ResumenTomasSesionPaginadaFila.EstadoEnToma> estados = new ArrayList<>();
+        for (final JsonNode nodo : JSON.readTree(json)) {
+            final JsonNode codigo = nodo.get("codigo");
+            estados.add(new ResumenTomasSesionPaginadaFila.EstadoEnToma(UUID.fromString(nodo.get(P_TOMA).asString()),
+                    codigo == null || codigo.isNull() ? null : codigo.asString()));
+        }
+        return estados;
+    }
+
+    private static Map<String, Object> paginacionSesion(final UUID sesionId, final String busqueda, final int numeroPagina,
+                                                        final int tamanoPagina, final UUID usuarioEjecutor, final UUID correlacion) {
+        final Map<String, Object> parametros = new LinkedHashMap<>();
+        parametros.put(P_USUARIO, usuarioEjecutor);
+        parametros.put(P_CORRELACION, correlacion);
+        parametros.put(P_SESION, sesionId);
+        parametros.put(P_BUSQUEDA, busqueda);
+        parametros.put("numeroPagina", numeroPagina);
+        parametros.put("tamanoPagina", tamanoPagina);
+        return parametros;
     }
 
     @SuppressWarnings("unchecked")
