@@ -143,8 +143,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/**").hasRole(ROLE_ADMINISTRADOR)
                 // CULM-001 A.2-3 (F-TRX-018, DEC-022 §2): el ADMINISTRADOR no opera las vistas de decano ni de coordinador.
                 .requestMatchers("/api/v1/decano/**").hasRole(ROLE_DECANO)
-                // Unica excepcion: el catalogo de periodos lo consume la pantalla del administrador (admin-periodos, admin-system).
-                .requestMatchers(HttpMethod.GET, "/api/v1/coordinador/periodos-academicos")
+                // Unica excepcion: el catalogo de periodos lo consume la pantalla del administrador (admin-periodos, admin-system),
+                // tambien en su version paginada (PAG-SERVIDOR lote 4).
+                .requestMatchers(HttpMethod.GET, "/api/v1/coordinador/periodos-academicos", "/api/v1/coordinador/periodos-academicos/paginados")
                     .hasAnyRole(ROLE_DECANO, ROLE_COORDINADOR, ROLE_ADMINISTRADOR)
                 // CULM-001 B2NM: asociar es una operacion del coordinador; el decano solo consulta la malla.
                 .requestMatchers(HttpMethod.GET, "/api/v1/coordinador/planes-estudio/*/asignaturas-asociables").hasRole(ROLE_COORDINADOR)

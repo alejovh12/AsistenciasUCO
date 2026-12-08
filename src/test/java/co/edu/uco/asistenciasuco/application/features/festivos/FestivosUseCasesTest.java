@@ -255,6 +255,18 @@ class FestivosUseCasesTest {
     // ---------------- ConsultarFestivosAnioUseCaseImpl ----------------
 
     @Test
+    void consultar_con_pagina_pide_solo_esa_pagina_y_entrega_el_total_del_anio() {
+        when(repositorio.consultarFestivos(2026, false, 2, 15, ADMIN)).thenReturn(new PaginaFestivos(
+                List.of(new FestivoRegistrado(LocalDate.of(2026, 12, 8), "Inmaculada", "CALCULO_LOCAL", true)), 18, null, null, null));
+
+        final ConsultarFestivosAnioInputPort.Resultado resultado = new ConsultarFestivosAnioUseCaseImpl(parametros, repositorio)
+                .execute(new ConsultarFestivosAnioInputPort.Comando(2026, false, ADMIN, 2, 15));
+
+        assertEquals(1, resultado.festivos().size());
+        assertEquals(18, resultado.totalFestivos());
+    }
+
+    @Test
     void consultar_entrega_los_festivos_la_ultima_carga_y_la_atribucion_de_los_parametros() {
         final LocalDateTime carga = LocalDateTime.of(2026, 11, 7, 5, 0);
         when(repositorio.consultarFestivos(2026, true, 1, 100, ADMIN)).thenReturn(new PaginaFestivos(

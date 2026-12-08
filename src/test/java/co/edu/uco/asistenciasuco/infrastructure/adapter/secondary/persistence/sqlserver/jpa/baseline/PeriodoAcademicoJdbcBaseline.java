@@ -45,6 +45,13 @@ public final class PeriodoAcademicoJdbcBaseline implements PeriodoAcademicoQuery
     }
 
     @Override
+    public co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection<PeriodoAcademicoProjection>
+            consultarPeriodosAcademicosPaginados(final UUID usuarioEjecutor, final String busqueda, final String estado,
+                                                 final int pagina, final int tamano) {
+        throw new UnsupportedOperationException("El baseline JDBC no cubre la consulta paginada de periodos (PAG-SERVIDOR lote 4).");
+    }
+
+    @Override
     public Optional<PeriodoAcademicoProjection> consultarPeriodoAcademicoPorId(final UUID idPeriodoAcademico) {
         final List<PeriodoAcademicoProjection> result = jdbcOperations.query("""
                 SELECT id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado

@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.PeriodoAcademicoQueryPort;
 import org.springframework.stereotype.Repository;
 
@@ -93,6 +94,30 @@ public class PeriodoAcademicoJpaRepository implements PeriodoAcademicoQueryPort 
             }
             return new PaginaPeriodosAdminProjection(periodos, total);
         }, DbCodeTranslator::traducir);
+    }
+
+    static final String SQL_PERIODOS_PAGINADOS = """
+            EXEC dbo.usp_consultar_periodos_academicos_consulta_paginado
+                 @idUsuario = :idUsuario, @busqueda = :busqueda, @estado = :estado,
+                 @numeroPagina = :numeroPagina, @tamanoPagina = :tamanoPagina, @idCorrelacion = :idCorrelacion
+            """;
+    static final int COLUMNAS_PERIODOS_PAGINADOS = 10;
+
+    @Override
+    public PaginaProjection<PeriodoAcademicoProjection> consultarPeriodosAcademicosPaginados(final UUID usuarioEjecutor, final String busqueda,
+                                                                                            final String estado, final int pagina,
+                                                                                            final int tamano) {
+        final java.util.Map<String, Object> parametros = new java.util.LinkedHashMap<>();
+        parametros.put("idUsuario", usuarioEjecutor);
+        parametros.put("busqueda", busqueda);
+        parametros.put("estado", estado);
+        parametros.put("numeroPagina", pagina);
+        parametros.put("tamanoPagina", tamano);
+        return PaginaNativaSp.ejecutar(entityManager, "consultarPeriodosAcademicosPaginados",
+                "No fue posible consultar los periodos desde base de datos.", SQL_PERIODOS_PAGINADOS, parametros,
+                COLUMNAS_PERIODOS_PAGINADOS, c -> new PeriodoAcademicoProjection(NativeRowValues.uuid(c[0]), NativeRowValues.uuid(c[1]),
+                        NativeRowValues.texto(c[2]), NativeRowValues.texto(c[3]), NativeRowValues.texto(c[4]), fecha(c[5]), fecha(c[6]),
+                        c[7] == null ? null : NativeRowValues.entero(c[7]), NativeRowValues.texto(c[8])));
     }
 
     private static java.time.LocalDate fecha(final Object valor) {
