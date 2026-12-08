@@ -100,4 +100,11 @@ Ejemplo de work item técnico cerrado: [TECH-001](TECH-001-restaurar-gate-arquit
 ## PAG-SERVIDOR lote 3 — 2026-12-07
 
 - [Facultades, decanos y áreas paginados en el servidor](PAG-SERVIDOR-lote3/PLAN.md): `GET /admin/facultades/paginadas`, `GET /admin/decanos/paginados` y `GET /admin/areas/paginadas` buscan, filtran por estado y paginan en la BD (migración 109); las listas completas no cambian.
+
+## PAG-SERVIDOR lote 4 — 2026-12-07
+
 - [Periodos, historial de cierre masivo y festivos paginados en el servidor](PAG-SERVIDOR-lote4/PLAN.md): `GET /coordinador/periodos-academicos/paginados` y `GET /admin/cierre-masivo/historial/paginado` paginan en la BD (migración 110) y `GET /admin/festivos` acepta `pagina`/`tamano`; las listas completas no cambian.
+
+## PAG-SERVIDOR lote 5 — 2026-12-07
+
+- [Comparativas de indicadores paginadas en el servidor](PAG-SERVIDOR-lote5/PLAN.md): `GET /decano/comparativa-programas/paginada` y `GET /admin/comparativa-facultades/paginada` cortan la página sobre la comparativa cacheada (el SP es un agregado sin paginar por diseño); sin cambios de BD. Sesiones del grupo e inicio del decano usan rutas que ya paginaban.

@@ -1,7 +1,9 @@
 package co.edu.uco.asistenciasuco.infrastructure.config.wiring;
 
 import co.edu.uco.asistenciasuco.application.features.admin.consultarcomparativafacultades.primaryports.ConsultarComparativaFacultadesInputPort;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarcomparativafacultades.primaryports.ConsultarComparativaFacultadesPaginadaInputPort;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarcomparativafacultades.primaryports.interactor.ConsultarComparativaFacultadesInteractor;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarcomparativafacultades.primaryports.interactor.ConsultarComparativaFacultadesPaginadaInteractor;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarcomparativafacultades.usecase.ConsultarComparativaFacultadesUseCase;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarcomparativafacultades.usecase.impl.ConsultarComparativaFacultadesUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarkpisinstitucion.primaryports.ConsultarKpisInstitucionInputPort;
@@ -25,6 +27,8 @@ public class AdminIndicadoresWiringConfiguration {
 
     @Bean ConsultarComparativaFacultadesUseCase consultarComparativaFacultadesUseCase(final AdminIndicadoresQueryPort queryPort) { return new ConsultarComparativaFacultadesUseCaseImpl(queryPort); }
     @Bean ConsultarComparativaFacultadesInputPort consultarComparativaFacultadesInputPort(final ConsultarComparativaFacultadesUseCase useCase) { return new ConsultarComparativaFacultadesInteractor(useCase); }
+    /** PAG-SERVIDOR lote 5: recibe el puerto ya decorado con la cache de indicadores. */
+    @Bean ConsultarComparativaFacultadesPaginadaInputPort consultarComparativaFacultadesPaginadaInputPort(final ConsultarComparativaFacultadesInputPort comparativa) { return new ConsultarComparativaFacultadesPaginadaInteractor(comparativa); }
 
     @Bean ConsultarTendenciaAusentismoUseCase consultarTendenciaAusentismoUseCase(final AdminIndicadoresQueryPort queryPort) { return new ConsultarTendenciaAusentismoUseCaseImpl(queryPort); }
     @Bean ConsultarTendenciaAusentismoInputPort consultarTendenciaAusentismoInputPort(final ConsultarTendenciaAusentismoUseCase useCase) { return new ConsultarTendenciaAusentismoInteractor(useCase); }

@@ -5,7 +5,9 @@ import co.edu.uco.asistenciasuco.application.features.decano.consultaraforogrupo
 import co.edu.uco.asistenciasuco.application.features.decano.consultaraforogrupos.usecase.ConsultarAforoGruposUseCase;
 import co.edu.uco.asistenciasuco.application.features.decano.consultaraforogrupos.usecase.impl.ConsultarAforoGruposUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.decano.consultarcomparativaprogramas.primaryports.ConsultarComparativaProgramasInputPort;
+import co.edu.uco.asistenciasuco.application.features.decano.consultarcomparativaprogramas.primaryports.ConsultarComparativaProgramasPaginadaInputPort;
 import co.edu.uco.asistenciasuco.application.features.decano.consultarcomparativaprogramas.primaryports.interactor.ConsultarComparativaProgramasInteractor;
+import co.edu.uco.asistenciasuco.application.features.decano.consultarcomparativaprogramas.primaryports.interactor.ConsultarComparativaProgramasPaginadaInteractor;
 import co.edu.uco.asistenciasuco.application.features.decano.consultarcomparativaprogramas.usecase.ConsultarComparativaProgramasUseCase;
 import co.edu.uco.asistenciasuco.application.features.decano.consultarcomparativaprogramas.usecase.impl.ConsultarComparativaProgramasUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.decano.consultarkpisdecano.primaryports.ConsultarKpisDecanoInputPort;
@@ -26,6 +28,8 @@ public class DecanoIndicadoresWiringConfiguration {
 
     @Bean ConsultarComparativaProgramasUseCase consultarComparativaProgramasUseCase(final InstitutionalScopePort scopePort, final DecanoIndicadoresQueryPort queryPort) { return new ConsultarComparativaProgramasUseCaseImpl(scopePort, queryPort); }
     @Bean ConsultarComparativaProgramasInputPort consultarComparativaProgramasInputPort(final ConsultarComparativaProgramasUseCase useCase) { return new ConsultarComparativaProgramasInteractor(useCase); }
+    /** PAG-SERVIDOR lote 5: recibe el puerto ya decorado con la cache de indicadores. */
+    @Bean ConsultarComparativaProgramasPaginadaInputPort consultarComparativaProgramasPaginadaInputPort(final ConsultarComparativaProgramasInputPort comparativa) { return new ConsultarComparativaProgramasPaginadaInteractor(comparativa); }
 
     @Bean ConsultarAforoGruposUseCase consultarAforoGruposUseCase(final InstitutionalScopePort scopePort, final DecanoIndicadoresQueryPort queryPort) { return new ConsultarAforoGruposUseCaseImpl(scopePort, queryPort); }
     @Bean ConsultarAforoGruposInputPort consultarAforoGruposInputPort(final ConsultarAforoGruposUseCase useCase) { return new ConsultarAforoGruposInteractor(useCase); }
