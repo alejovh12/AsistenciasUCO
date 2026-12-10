@@ -4,7 +4,15 @@ import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenExcepti
 import co.edu.uco.asistenciasuco.application.exception.business.ResourceNotFoundException;
 import co.edu.uco.asistenciasuco.application.features.identidad.accesocuenta.primaryports.dto.AccesoCuentaDTO;
 import co.edu.uco.asistenciasuco.application.features.identidad.accesocuenta.primaryports.dto.EstadoAccesoCuenta;
+import co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.AsegurarCuentaIdentidadService;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.EstadoCuentaAprovisionada;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.ResultadoCuentaIdentidad;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.SolicitudCuentaIdentidad;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.UsuarioRepositoryPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.UsuarioIdentidadRepositoryProjection;
+import org.mockito.ArgumentCaptor;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort.IdentityProviderException;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CuentaIdentidadDTO;
@@ -47,7 +55,11 @@ class AccesoCuentaServiceTest {
     private final AccessProfilePort profiles = mock(AccessProfilePort.class);
     private final UsuarioSincronizacionIdentidadPort desfases = mock(UsuarioSincronizacionIdentidadPort.class);
     private final ExternalIdentityLinkPort links = mock(ExternalIdentityLinkPort.class);
-    private final AccesoCuentaService service = new AccesoCuentaService(scope, identity, profiles, desfases, links);
+    private final UsuarioRepositoryPort usuarios = mock(UsuarioRepositoryPort.class);
+    private final AsegurarCuentaIdentidadService cuentas = mock(AsegurarCuentaIdentidadService.class);
+    private final ActivacionCuentaService activacion = mock(ActivacionCuentaService.class);
+    private final AccesoCuentaService service =
+            new AccesoCuentaService(scope, identity, profiles, desfases, links, usuarios, cuentas, activacion);
 
     @BeforeEach
     void escenarioBase() {
@@ -330,6 +342,104 @@ class AccesoCuentaServiceTest {
         verify(profiles).revocar(CORREO, InstitutionalRole.COORDINADOR);
         verify(identity).deshabilitarCuenta(EXTERNO);
         verify(profiles, never()).sincronizar(eq(CORREO), any());
+    }
+
+    // ---- F-12 / F-13: la reconciliacion crea la cuenta que falta (decano creado con Keycloak caido) ----
+
+    private void pdpResponde() {
+        when(profiles.sincronizar(eq(CORREO), any())).thenReturn(new Resultado(Estado.ASIGNADO, "ok"));
+        when(profiles.revocar(eq(CORREO), any())).thenReturn(new Resultado(Estado.NO_ASIGNADO, "ok"));
+    }
+
+    private void usuarioConDatos() {
+        when(usuarios.consultarUsuarioPorId(DESTINO)).thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
+                DESTINO, UUID.randomUUID(), 1017555444, "Ana", "Gomez", CORREO)));
+    }
+
+    @Test
+    void F12_reconciliar_crea_la_cuenta_que_falta_con_verificacion_de_correo_y_avisa_la_activacion() {
+        actorAdministrador();
+        pdpResponde();
+        destinoConRol(InstitutionalRole.DECANO);
+        usuarioConDatos();
+        when(identity.buscarCuentaPorIdUsuario(DESTINO))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(new CuentaIdentidadDTO(EXTERNO, true)));
+        cuentaConRoles(InstitutionalRole.DECANO);
+        perfil(InstitutionalRole.DECANO, Estado.ASIGNADO);
+        when(cuentas.asegurar(any())).thenReturn(
+                new ResultadoCuentaIdentidad(EstadoCuentaAprovisionada.PENDIENTE_VERIFICACION, false));
+
+        service.reconciliar(ACTOR, CORREO);
+
+        final ArgumentCaptor<SolicitudCuentaIdentidad> solicitud = ArgumentCaptor.forClass(SolicitudCuentaIdentidad.class);
+        verify(cuentas).asegurar(solicitud.capture());
+        assertEquals(DESTINO, solicitud.getValue().idUsuario());
+        assertEquals("1017555444", solicitud.getValue().username());
+        assertEquals(CORREO, solicitud.getValue().correo());
+        assertEquals(InstitutionalRole.DECANO, solicitud.getValue().rol());
+        assertTrue(solicitud.getValue().requiereVerificacionCorreo());
+        verify(activacion).avisar(DESTINO, "Ana", InstitutionalRole.DECANO);
+        // La cuenta recien creada espera la verificacion del titular: la reconciliacion no la habilita por su cuenta.
+        verify(identity, never()).habilitarCuenta(any());
+    }
+
+    @Test
+    void F12_si_el_proveedor_sigue_caido_la_reconciliacion_no_intenta_crear_la_cuenta() {
+        actorAdministrador();
+        pdpResponde();
+        destinoConRol(InstitutionalRole.DECANO);
+        when(identity.buscarCuentaPorIdUsuario(DESTINO)).thenThrow(new IdentityProviderException("sin conexion"));
+        perfil(InstitutionalRole.DECANO, Estado.NO_ASIGNADO);
+
+        service.reconciliar(ACTOR, CORREO);
+
+        verify(cuentas, never()).asegurar(any());
+        verify(activacion, never()).avisar(any(), any(), any());
+    }
+
+    @Test
+    void F12_un_usuario_inactivo_o_sin_roles_esperados_no_recibe_cuenta_nueva() {
+        actorAdministrador();
+        pdpResponde();
+        destinoConRol();
+        when(identity.buscarCuentaPorIdUsuario(DESTINO)).thenReturn(Optional.empty());
+
+        service.reconciliar(ACTOR, CORREO);
+
+        verify(cuentas, never()).asegurar(any());
+    }
+
+    @Test
+    void F12_si_la_creacion_vuelve_a_fallar_queda_pendiente_sin_avisar_la_activacion() {
+        actorAdministrador();
+        pdpResponde();
+        destinoConRol(InstitutionalRole.DECANO);
+        usuarioConDatos();
+        when(identity.buscarCuentaPorIdUsuario(DESTINO)).thenReturn(Optional.empty());
+        perfil(InstitutionalRole.DECANO, Estado.NO_ASIGNADO);
+        when(cuentas.asegurar(any())).thenReturn(
+                new ResultadoCuentaIdentidad(EstadoCuentaAprovisionada.PENDIENTE_SINCRONIZACION, false));
+
+        final AccesoCuentaDTO acceso = service.reconciliar(ACTOR, CORREO);
+
+        verify(activacion, never()).avisar(any(), any(), any());
+        assertEquals(EstadoAccesoCuenta.PROBLEMA, acceso.estado());
+    }
+
+    @Test
+    void F12_sin_datos_del_usuario_no_crea_la_cuenta_y_deja_el_desfase() {
+        actorAdministrador();
+        pdpResponde();
+        destinoConRol(InstitutionalRole.DECANO);
+        when(usuarios.consultarUsuarioPorId(DESTINO)).thenReturn(Optional.empty());
+        when(identity.buscarCuentaPorIdUsuario(DESTINO)).thenReturn(Optional.empty());
+        perfil(InstitutionalRole.DECANO, Estado.NO_ASIGNADO);
+
+        service.reconciliar(ACTOR, CORREO);
+
+        verify(cuentas, never()).asegurar(any());
+        verify(desfases).registrar(eq(DESTINO), anyString(), anyString());
     }
 
     @Test

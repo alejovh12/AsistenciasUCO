@@ -12,6 +12,7 @@ import co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicat
 import co.edu.uco.asistenciasuco.application.features.grupo.registrarestudianteengrupo.usecase.domain.RegistrarEstudianteDomain;
 import co.edu.uco.asistenciasuco.application.features.grupo.registrarestudianteengrupo.usecase.entity.RegistrarEstudianteResultadoEntity;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CrearCuentaIdentidadDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CuentaIdentidadDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.GrupoRepositoryPort;
@@ -256,31 +257,33 @@ class RegistrarEstudianteUseCaseImplTest {
     }
 
     // -------------------------------------------------------------------------
-    // Caso H: Identity falla despues de DB success -> error controlado, sin rollback ni eliminarCuenta
+    // Caso H (N2, ola 5): Identity falla despues de DB success -> la matricula se conserva, el desfase queda registrado
+    // (PENDIENTE_SINCRONIZACION, mismo criterio que el alta de decano) y no hay 500 ni rollback ni eliminarCuenta
     // -------------------------------------------------------------------------
 
     @Test
-    void caso_H_fallo_identity_posterior_a_db_success_no_intenta_rollback_ni_eliminar_cuenta() {
+    void caso_H_N2_fallo_identity_posterior_a_db_success_deja_pendiente_de_sincronizacion_y_no_responde_500() {
         final AtomicInteger spLlamadas = new AtomicInteger();
         final FakeIdentityProviderPort identityProviderPort = FakeIdentityProviderPort.fallido();
+        final List<String> desfases = new ArrayList<>();
         final RegistrarEstudianteUseCaseImpl useCase = useCase(
                 grupoRepositoryPort(dto -> {
                     spLlamadas.incrementAndGet();
                     return new RegistrarEstudianteRepositoryProjection("Estudiante registrado.");
                 }),
                 usuarioRepositoryPort(null, Arrays.asList(null, USUARIO_NUEVO_ID)),
-                identityProviderPort
+                identityProviderPort,
+                aviso -> { },
+                (idUsuario, operacion, error) -> desfases.add(idUsuario + "|" + operacion)
         );
 
-        final var domainValido = domainValido();
-        final InternalApplicationException exception = assertThrows(
-                InternalApplicationException.class, () -> useCase.execute(domainValido)
-        );
+        final var resultado = useCase.execute(domainValido());
 
+        assertTrue(resultado.isExitoso());
         assertEquals(1, spLlamadas.get());
         assertEquals(1, identityProviderPort.crearCuentaCount.get());
         assertEquals(0, identityProviderPort.eliminarCuentaCount.get());
-        assertNotEquals(null, exception.getCause());
+        assertEquals(List.of(USUARIO_NUEVO_ID + "|APROVISIONAR"), desfases);
     }
 
     @Test
@@ -495,8 +498,7 @@ class RegistrarEstudianteUseCaseImplTest {
                 avisos::add
         );
 
-        final var domain = domainValido();
-        assertThrows(InternalApplicationException.class, () -> useCase.execute(domain));
+        assertTrue(useCase.execute(domainValido()).isExitoso());
 
         assertTrue(avisos.isEmpty());
     }
@@ -515,6 +517,17 @@ class RegistrarEstudianteUseCaseImplTest {
             final UsuarioRepositoryPort usuarioRepositoryPort,
             final IdentityProviderPort identityProviderPort,
             final NotificacionPort notificacionPort
+    ) {
+        return useCase(grupoRepositoryPort, usuarioRepositoryPort, identityProviderPort, notificacionPort,
+                (idUsuario, operacion, error) -> { });
+    }
+
+    private static RegistrarEstudianteUseCaseImpl useCase(
+            final GrupoRepositoryPort grupoRepositoryPort,
+            final UsuarioRepositoryPort usuarioRepositoryPort,
+            final IdentityProviderPort identityProviderPort,
+            final NotificacionPort notificacionPort,
+            final UsuarioSincronizacionIdentidadPort desfases
     ) {
         final ParameterCatalogPort parametros = new ParameterCatalogPort() {
             @Override
@@ -551,7 +564,7 @@ class RegistrarEstudianteUseCaseImplTest {
         return new RegistrarEstudianteUseCaseImpl(
                 grupoRepositoryPort, usuarioRepositoryPort, identityProviderPort,
                 new CorreoInstitucionalPolicy(parametros, mensajes),
-                new ActivacionCuentaService(notificacionPort)
+                new ActivacionCuentaService(notificacionPort), desfases
         );
     }
 

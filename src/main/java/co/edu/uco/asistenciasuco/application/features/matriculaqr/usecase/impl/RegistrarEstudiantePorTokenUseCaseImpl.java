@@ -6,6 +6,7 @@ import co.edu.uco.asistenciasuco.application.exception.validation.ValidationExce
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.MatriculaQrAccesoPolicy;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.usecase.RegistrarEstudiantePorTokenUseCase;
 import co.edu.uco.asistenciasuco.application.features.usuario.correoinstitucional.CorreoInstitucionalPolicy;
+import co.edu.uco.asistenciasuco.application.features.usuario.domain.rules.PasswordRegistroRule;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CrearCuentaIdentidadDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion;
@@ -85,6 +86,8 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
         acceso.exigirRedCampus(comando.direccionIp());
         ValidarTokenMatriculaUseCaseImpl.exigirUnaSolaCredencial(comando.token(), comando.pin());
         exigirDatos(comando);
+        // V2B-211: la misma politica de clave del resto del sistema, antes de tocar la DB o el IdP.
+        PasswordRegistroRule.resolver(comando.password(), comando.numeroIdentificacion());
         // IDENT-001: se rechaza antes de tocar la DB o el IdP; el SP repite la regla como autoridad final.
         correoPolicy.exigir(comando.correo());
 

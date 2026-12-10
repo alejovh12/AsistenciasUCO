@@ -590,6 +590,31 @@ class MatriculaQrPublicoUseCasesTest {
     }
 
     @Test
+    void V2B211_una_clave_debil_se_rechaza_con_politica_invalida_antes_de_la_db() {
+        final var useCase = registro();
+        final var debil = new RegistrarEstudiantePorTokenInputPort.Comando(
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "aaaaaaaa");
+
+        final var error = assertThrows(ValidationException.class, () -> useCase.execute(debil));
+
+        assertEquals("ERR_PASSWORD_POLITICA_INVALIDA", error.getCode());
+        verifyNoInteractions(repositorio);
+        verifyNoInteractions(identidad);
+    }
+
+    @Test
+    void V2B211_una_clave_igual_al_documento_se_rechaza_antes_de_la_db() {
+        final var useCase = registro();
+        final var igual = new RegistrarEstudiantePorTokenInputPort.Comando(
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "1017555444");
+
+        final var error = assertThrows(ValidationException.class, () -> useCase.execute(igual));
+
+        assertEquals("ERR_PASSWORD_IGUAL_IDENTIFICACION", error.getCode());
+        verifyNoInteractions(repositorio);
+    }
+
+    @Test
     void si_la_db_no_devuelve_el_usuario_creado_falla_de_forma_controlada() {
         final var useCase = registro();
         when(repositorio.registrarPublico(any()))

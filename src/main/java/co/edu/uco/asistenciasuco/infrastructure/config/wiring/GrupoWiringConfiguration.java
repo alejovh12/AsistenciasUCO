@@ -35,6 +35,7 @@ import co.edu.uco.asistenciasuco.application.features.grupo.registrarestudiantee
 import co.edu.uco.asistenciasuco.application.features.grupo.registrarestudianteengrupo.usecase.RegistrarEstudianteUseCase;
 import co.edu.uco.asistenciasuco.application.features.grupo.registrarestudianteengrupo.usecase.impl.RegistrarEstudianteUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.EstudianteRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.GrupoRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.UsuarioRepositoryPort;
@@ -98,11 +99,12 @@ public class GrupoWiringConfiguration {
             final UsuarioRepositoryPort usuarioRepositoryPort,
             final IdentityProviderPort identityProviderPort,
             final CorreoInstitucionalPolicy correoInstitucionalPolicy,
-            final ActivacionCuentaService activacionCuentaService
+            final ActivacionCuentaService activacionCuentaService,
+            final UsuarioSincronizacionIdentidadPort usuarioSincronizacionIdentidadPort
     ) {
         return new RegistrarEstudianteUseCaseImpl(
                 grupoRepositoryPort, usuarioRepositoryPort, identityProviderPort,
-                correoInstitucionalPolicy, activacionCuentaService
+                correoInstitucionalPolicy, activacionCuentaService, usuarioSincronizacionIdentidadPort
         );
     }
 

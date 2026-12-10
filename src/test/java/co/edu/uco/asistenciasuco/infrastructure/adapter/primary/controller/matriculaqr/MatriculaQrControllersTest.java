@@ -202,6 +202,23 @@ class MatriculaQrControllersTest {
     }
 
     @Test
+    void V2B212_el_registro_publico_rechaza_nombres_y_apellidos_con_digitos_o_simbolos() {
+        final var validator = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.validation.MatriculaQrRequestValidator();
+        final var conDigito = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
+                TOKEN, null, UUID.randomUUID(), 1017555444L, "Pru3ba", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
+        final var resultado = validator.validarRegistro(conDigito);
+        org.junit.jupiter.api.Assertions.assertFalse(resultado.isValid());
+
+        final var apellidoConSimbolo = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
+                TOKEN, null, UUID.randomUUID(), 1017555444L, "Ana", "María", "Gómez#", null, "ana@uco.edu.co", "Clave-segura-1");
+        org.junit.jupiter.api.Assertions.assertFalse(validator.validarRegistro(apellidoConSimbolo).isValid());
+
+        final var validos = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
+                TOKEN, null, UUID.randomUUID(), 1017555444L, "María", "José", "O'Brien", "De-la Cruz", "ana@uco.edu.co", "Clave-segura-1");
+        org.junit.jupiter.api.Assertions.assertTrue(validator.validarRegistro(validos).isValid());
+    }
+
+    @Test
     void T16_matricular_grupo_autenticado_responde_201_con_el_grupo() throws Exception {
         when(matricular.execute(new MatricularEstudianteAutenticadoInputPort.Comando(null, "482913", "127.0.0.1", ACTOR)))
                 .thenReturn(new MatricularEstudianteAutenticadoInputPort.Resultado(GRUPO));
