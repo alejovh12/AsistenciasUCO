@@ -12,6 +12,7 @@ import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionPro
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.dto.CrearSesionRepositoryDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.SesionProcedenciaRepositoryProjection;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.CalendarioDeGrupoDePrueba;
 import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,10 +25,12 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -90,9 +93,12 @@ class SesionCalendarioSqlServerIT {
     void la_solicitud_pendiente_va_a_la_lista_del_docente_y_solo_entra_al_calendario_al_aprobarse() {
         final UUID coordinador = coordinadorDelGrupo();
         // DEC-072: la sesion empieza y termina el mismo dia LOCAL; la hora se elige en la zona institucional y se guarda en UTC.
-        final ZoneId zona = ZoneId.of(zonaIana());
-        final LocalDate dia = LocalDate.now(zona).plusDays(300 + RANDOM.nextInt(300));
-        final LocalDateTime inicio = dia.atTime(6 + RANDOM.nextInt(12), 0).atZone(zona).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
+        // E2E P2 (migracion 116): el dia cae dentro del periodo del grupo (SES_035), no es festivo (SES_036) y la hora cabe en la ventana
+        // 06:00-22:00 (HOR_008); va despues de las sesiones del docente (SES_017). Antes se usaban 300-600 dias, fuera del periodo.
+        final ZonedDateTime inicioLocal = CalendarioDeGrupoDePrueba.de(jdbcTemplate, fixture.grupoId()).inicioLibre(Duration.ofHours(1), RANDOM);
+        assertEquals(ZoneId.of(zonaIana()), inicioLocal.getZone(), "La zona del calendario es la institucional (TIEMPO/ZONA_HORARIA_IANA)");
+        final LocalDate dia = inicioLocal.toLocalDate();
+        final LocalDateTime inicio = inicioLocal.withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
         final String nombre = "IT-ATA-D6D7-" + UUID.randomUUID().toString().substring(0, 8);
         sesionRepositoryPort.crearSesion(new CrearSesionRepositoryDTO(
                 fixture.grupoId(), nombre, inicio, inicio.plusHours(1), fixture.docenteUsuarioId(), ContratoHorarioSesion.UTC_CONFIRMADO_V2));
