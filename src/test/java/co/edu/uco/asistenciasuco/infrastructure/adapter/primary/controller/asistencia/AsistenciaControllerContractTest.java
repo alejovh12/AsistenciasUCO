@@ -102,10 +102,10 @@ class AsistenciaControllerContractTest {
     void reviewWithTomaIdCarriesItToApplicationAndWithoutItStaysLegacy() throws Exception {
         final java.util.UUID toma = java.util.UUID.fromString("99999999-9999-9999-9999-999999999999");
         mvc.perform(post("/api/v1/asistencias/revisiones").contentType("application/json")
-                        .content("{\"sesionId\":\"" + SESSION + "\",\"tomaId\":\"" + toma + "\",\"categoria\":\"MED\",\"justificacion\":\"Cita\"}"))
+                        .content("{\"sesionId\":\"" + SESSION + "\",\"tomaId\":\"" + toma + "\",\"categoria\":\"MED\",\"justificacion\":\"Cita medica programada\"}"))
                 .andExpect(status().isAccepted());
         mvc.perform(post("/api/v1/asistencias/revisiones").contentType("application/json")
-                        .content("{\"sesionId\":\"" + SESSION + "\",\"categoria\":\"MED\",\"justificacion\":\"Cita\"}"))
+                        .content("{\"sesionId\":\"" + SESSION + "\",\"categoria\":\"MED\",\"justificacion\":\"Cita medica programada\"}"))
                 .andExpect(status().isAccepted());
         final var captor = ArgumentCaptor.forClass(SolicitarRevisionAsistenciaDTO.class);
         verify(review, times(2)).execute(captor.capture());
@@ -131,7 +131,7 @@ class AsistenciaControllerContractTest {
     void reviewWithoutSupportsSendsAnEmptyList() throws Exception {
         mvc.perform(post("/api/v1/asistencias/revisiones").contentType("application/json")
                         .content("""
-                                {"sesionId":"%s","categoria":"CAL","justificacion":"Calamidad"}
+                                {"sesionId":"%s","categoria":"CAL","justificacion":"Calamidad domestica"}
                                 """.formatted(SESSION)))
                 .andExpect(status().isAccepted());
         final var captor = ArgumentCaptor.forClass(SolicitarRevisionAsistenciaDTO.class);
@@ -183,7 +183,7 @@ class AsistenciaControllerContractTest {
 
         mvc.perform(post("/api/v1/asistencias/revisiones").contentType("application/json")
                         .content("""
-                                {"sesionId":"%s","categoria":"CAL","justificacion":"Calamidad"}
+                                {"sesionId":"%s","categoria":"CAL","justificacion":"Calamidad domestica"}
                                 """.formatted(SESSION)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ERR_PLAZO_JUSTIFICACION_VENCIDO"));

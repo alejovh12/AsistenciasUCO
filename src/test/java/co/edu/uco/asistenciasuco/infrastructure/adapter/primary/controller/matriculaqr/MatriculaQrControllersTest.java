@@ -6,7 +6,7 @@ import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.M
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.RegistrarEstudiantePorTokenInputPort;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.RotarVentanaMatriculaInputPort;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.ValidarTokenMatriculaInputPort;
-import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.SecurityErrorCode;
+import co.edu.uco.asistenciasuco.application.features.matriculaqr.exception.MatriculaQrErrorCode;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.filter.MatriculaQrRateLimitFilter;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.filter.NetworkClientIpResolver;
 import co.edu.uco.asistenciasuco.infrastructure.ratelimit.SlidingWindowRateLimiter;
@@ -283,7 +283,7 @@ class MatriculaQrControllersTest {
         filtro.doFilter(tercera, respuesta, bloqueada);
 
         assertNull(bloqueada.getRequest(), "el tercer intento no debia llegar a la cadena");
-        verify(writer).write(tercera, respuesta, HttpStatus.TOO_MANY_REQUESTS, SecurityErrorCode.TOO_MANY_REQUESTS);
+        verify(writer).write(tercera, respuesta, HttpStatus.TOO_MANY_REQUESTS, MatriculaQrErrorCode.MQR_003);
     }
 
     @Test

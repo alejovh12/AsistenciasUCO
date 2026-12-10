@@ -36,6 +36,6 @@ public record SesionCalendarioResponse(
     }
 
     private static String texto(final Instant instante) {
-        return instante == null ? null : instante.toString();
+        return UtcInstantText.of(instante);
     }
 }

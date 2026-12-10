@@ -13,6 +13,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.Query;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -108,11 +111,24 @@ public class AsistenciaProgramaJpaRepository implements AsistenciaProgramaQueryP
                                                                  final int pagina, final int tamano) {
         return consultar("consultarSesionesGrupo", "No fue posible consultar las sesiones del grupo.",
                 SQL_SESIONES, SpSesionGrupoPaginadoEntity.class, idUsuarioEjecutor, pagina, tamano,
-                q -> q.setParameter("idGrupo", idGrupo).setParameter("fechaDesde", desde)
-                        .setParameter("fechaHasta", hasta),
+                q -> q.setParameter("idGrupo", idGrupo).setParameter("fechaDesde", inicioDiaUtc(desde))
+                        .setParameter("fechaHasta", finDiaUtc(hasta)),
                 SpSesionGrupoPaginadoEntity::totalRegistros,
                 e -> new SesionGrupoProjection(e.id(), e.idGrupo(), e.codigoGrupo(), e.nombreGrupo(), e.nombre(),
                         e.numero(), e.codigo(), e.numeroSemana(), e.fechaHoraInicio(), e.fechaHoraFin()));
+    }
+
+    /** E2E P2 F-03: las sesiones se guardan en UTC; el dia del filtro es el de la institucion (America/Bogota), no el UTC. */
+    static final ZoneId ZONA_INSTITUCIONAL = ZoneId.of("America/Bogota");
+
+    /** Primer instante (UTC) del dia institucional {@code dia}; nulo si no hay filtro. */
+    static LocalDateTime inicioDiaUtc(final LocalDate dia) {
+        return dia == null ? null : dia.atStartOfDay(ZONA_INSTITUCIONAL).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
+    }
+
+    /** Ultimo instante (UTC, precision de DATETIME2) del dia institucional {@code dia}: el limite {@code hasta} es inclusivo. */
+    static LocalDateTime finDiaUtc(final LocalDate dia) {
+        return dia == null ? null : dia.plusDays(1).atStartOfDay(ZONA_INSTITUCIONAL).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime().minusNanos(100);
     }
 
     @Override

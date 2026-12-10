@@ -6,8 +6,10 @@ import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResultBuilder
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.HttpUtcInstantCodec;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.RequestValidationGuard;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +37,8 @@ final class SesionV2RequestParser {
     private static final Pattern UUID_PATTERN =
             Pattern.compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
     private static final int NOMBRE_MAXIMO = 50;
+    /** Zona institucional: las horas de las sesiones siempre se interpretan en ella (E2E P2 F-02). */
+    private static final ZoneId ZONA_INSTITUCIONAL = ZoneId.of("America/Bogota");
     private static final String MENSAJE_INSTANTE =
             "Debe ser fecha-hora RFC3339 con segundos, 0 a 7 decimales y offset Z o +/-HH:mm.";
 
@@ -134,16 +138,16 @@ final class SesionV2RequestParser {
     }
 
     /**
-     * DEC-072: una sesion nueva empieza y termina el mismo dia en la zona del cliente (el offset que envia con el inicio).
-     * Solo en la creacion: al editar, el frontend reenvia los instantes originales de una sesion antigua que cruza la
-     * medianoche para poder renombrarla; ese caso lo decide la base de datos, que conoce los valores guardados.
+     * DEC-072 y E2E P2 F-02: una sesion nueva empieza y termina el mismo dia de la INSTITUCION (America/Bogota). El offset que envia el cliente solo
+     * identifica el instante: las horas de una sesion siempre se interpretan en la zona institucional, aunque el navegador este en otra (el frontend
+     * debe armar el instante desde la hora de Bogota). Solo en la creacion: al editar, el frontend reenvia los instantes originales de una sesion
+     * antigua que cruza la medianoche para poder renombrarla; ese caso lo decide la base de datos, que conoce los valores guardados.
      */
     private static void exigirMismoDiaLocal(final ValidationResultBuilder builder, final Map<String, Object> body) {
         try {
-            final OffsetDateTime inicio = OffsetDateTime.parse((String) body.get(FIELD_INICIO));
-            final OffsetDateTime fin = OffsetDateTime.parse((String) body.get(FIELD_FIN))
-                    .withOffsetSameInstant(inicio.getOffset());
-            if (!inicio.toLocalDate().equals(fin.toLocalDate())) {
+            final LocalDate diaInicio = OffsetDateTime.parse((String) body.get(FIELD_INICIO)).atZoneSameInstant(ZONA_INSTITUCIONAL).toLocalDate();
+            final LocalDate diaFin = OffsetDateTime.parse((String) body.get(FIELD_FIN)).atZoneSameInstant(ZONA_INSTITUCIONAL).toLocalDate();
+            if (!diaInicio.equals(diaFin)) {
                 builder.add(FIELD_FIN, ValidationErrorType.OUT_OF_RANGE,
                         "La sesion debe terminar el mismo dia en que empieza; no puede pasar de la medianoche.");
             }
