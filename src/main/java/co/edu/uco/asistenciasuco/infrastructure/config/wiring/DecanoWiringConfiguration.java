@@ -28,9 +28,10 @@ public class DecanoWiringConfiguration {
             final InstitutionalScopePort scopePort,
             final UsuarioRepositoryPort usuarioRepositoryPort,
             final ActivacionCuentaService activacionCuentaService,
-            final IdentityProviderPort identityProviderPort
+            final IdentityProviderPort identityProviderPort,
+            final co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort desfases
     ) {
-        return new CrearCoordinadorUseCaseImpl(commandPort, scopePort, usuarioRepositoryPort, activacionCuentaService, identityProviderPort);
+        return new CrearCoordinadorUseCaseImpl(commandPort, scopePort, usuarioRepositoryPort, activacionCuentaService, identityProviderPort, desfases);
     }
     @Bean CrearCoordinadorInputPort crearCoordinadorInputPort(final CrearCoordinadorUseCase useCase, final CorreoInstitucionalPolicy correoInstitucionalPolicy) { return new CrearCoordinadorInteractor(useCase, correoInstitucionalPolicy); }
 }

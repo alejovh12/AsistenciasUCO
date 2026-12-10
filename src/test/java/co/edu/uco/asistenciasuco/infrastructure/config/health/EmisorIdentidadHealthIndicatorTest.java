@@ -74,6 +74,32 @@ class EmisorIdentidadHealthIndicatorTest {
         assertEquals("ConnectException", salud.getDetails().get("error"));
     }
 
+    /**
+     * F-13: tras reiniciar Keycloak (docker stop/start) el indicador debe volver a UP por si solo, sin reiniciar el backend,
+     * aunque el cliente conserve una conexion persistente muerta del servidor anterior.
+     */
+    @Test
+    void F13_el_emisor_que_se_reinicia_vuelve_a_up_sin_reiniciar_el_indicador() throws Exception {
+        final String emisor = emisorQueResponde(200);
+        final int puerto = servidor.getAddress().getPort();
+        final EmisorIdentidadHealthIndicator indicador = new EmisorIdentidadHealthIndicator(emisor);
+        assertEquals(Status.UP, indicador.health().getStatus());
+
+        servidor.stop(0);
+        assertEquals(Status.DOWN, indicador.health().getStatus());
+
+        servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), puerto), 0);
+        servidor.createContext("/", intercambio -> {
+            final byte[] cuerpo = "{}".getBytes(StandardCharsets.UTF_8);
+            intercambio.sendResponseHeaders(200, cuerpo.length);
+            intercambio.getResponseBody().write(cuerpo);
+            intercambio.close();
+        });
+        servidor.start();
+
+        assertEquals(Status.UP, indicador.health().getStatus());
+    }
+
     @Test
     void sin_emisor_no_se_construye() {
         assertThrows(NullPointerException.class, () -> new EmisorIdentidadHealthIndicator(null));

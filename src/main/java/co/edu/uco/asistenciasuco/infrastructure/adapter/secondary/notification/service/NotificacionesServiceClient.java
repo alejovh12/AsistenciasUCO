@@ -22,6 +22,7 @@ import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -51,6 +52,8 @@ public final class NotificacionesServiceClient {
     private final NotificacionesServiceProperties properties;
     private final CircuitBreaker circuitBreaker;
     private final ObjectMapper objectMapper;
+    /** TD-124: agrega la credencial a cada peticion (X-Api-Key o Authorization Bearer). */
+    private final Consumer<HttpRequest.Builder> autenticacion;
 
     public NotificacionesServiceClient(
             final HttpClient httpClient,
@@ -58,10 +61,27 @@ public final class NotificacionesServiceClient {
             final CircuitBreaker circuitBreaker,
             final ObjectMapper objectMapper
     ) {
+        this(httpClient, properties, circuitBreaker, objectMapper, null);
+    }
+
+    /**
+     * @param autenticacion forma de autenticar cada peticion; {@code null} = {@code X-Api-Key} con la clave de la configuracion
+     *                      (modo predeterminado). Con OAuth2 agrega {@code Authorization: Bearer} y no envia la clave.
+     */
+    public NotificacionesServiceClient(
+            final HttpClient httpClient,
+            final NotificacionesServiceProperties properties,
+            final CircuitBreaker circuitBreaker,
+            final ObjectMapper objectMapper,
+            final Consumer<HttpRequest.Builder> autenticacion
+    ) {
         this.httpClient = Objects.requireNonNull(httpClient, "El HttpClient es obligatorio.");
         this.properties = Objects.requireNonNull(properties, "NotificacionesServiceProperties es obligatorio.");
         this.circuitBreaker = Objects.requireNonNull(circuitBreaker, "El circuit breaker del servicio es obligatorio.");
         this.objectMapper = Objects.requireNonNull(objectMapper, "El ObjectMapper es obligatorio.");
+        this.autenticacion = autenticacion == null
+                ? constructor -> constructor.header("X-Api-Key", properties.apiKey())
+                : autenticacion;
     }
 
     /** {@code true} cuando hay una URL configurada. */
@@ -122,8 +142,8 @@ public final class NotificacionesServiceClient {
         }
         final HttpRequest.Builder builder = HttpRequest.newBuilder(destino(ruta, consultaCodificada(consulta)))
                 .timeout(properties.readTimeout())
-                .header("Accept", "application/json")
-                .header("X-Api-Key", properties.apiKey());
+                .header("Accept", "application/json");
+        autenticacion.accept(builder);
         final var correlacion = CorrelationIdContext.get();
         if (correlacion != null) {
             builder.header("X-Correlation-Id", correlacion.toString());
