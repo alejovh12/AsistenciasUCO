@@ -190,7 +190,8 @@ public final class AdminPortalController {
 
     // HU168 (CULM-001 D.3): los parametros viven en AdminParametroController (GET paginado, PUT y cambios).
 
-    @AuditableOperation(action = "CIERRE_MASIVO_PERIODO", resourceType = "PERIODO_ACADEMICO", resourceIdRequestField = "idPeriodoAcademico")
+    // E2E P3 N10: sin @AuditableOperation. Esta operacion se audita UNA sola vez, dentro de la transaccion de usp_ejecutar_cierre_masivo_periodo
+    // (el historial de cierres lee su metadato `procesados` y el job lo ejecuta con actor SYSTEM); con la anotacion quedaban dos eventos.
     @PostMapping("/cierre-masivo")
     public ResponseEntity<ApiMessageResponse> ejecutarCierreMasivo(@Valid @RequestBody final CierreMasivoRequest request) {
         RequestValidationGuard.validate(CIERRE_MASIVO_VALIDATOR.validate(request));

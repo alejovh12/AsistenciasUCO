@@ -4,6 +4,8 @@ import co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialci
 import co.edu.uco.asistenciasuco.application.features.admin.consultarhistorialcierrespaginado.usecase.impl.ConsultarHistorialCierresPaginadoUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarfacultadespaginadas.usecase.ConsultarFacultadesPaginadasUseCase;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarfacultadespaginadas.usecase.impl.ConsultarFacultadesPaginadasUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarindicadoresfacultades.usecase.ConsultarIndicadoresFacultadesUseCase;
+import co.edu.uco.asistenciasuco.application.features.admin.consultarindicadoresfacultades.usecase.impl.ConsultarIndicadoresFacultadesUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.admin.consultardecanospaginados.usecase.ConsultarDecanosPaginadosUseCase;
 import co.edu.uco.asistenciasuco.application.features.admin.consultardecanospaginados.usecase.impl.ConsultarDecanosPaginadosUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.admin.consultarareaspaginadas.usecase.ConsultarAreasPaginadasUseCase;
@@ -114,6 +116,11 @@ public class AdminWiringConfiguration {
     /** PAG-SERVIDOR lote 3: facultades, decanos y areas paginados y filtrados en la base. */
     @Bean ConsultarFacultadesPaginadasUseCase consultarFacultadesPaginadasUseCase(final FacultadQueryPort port) {
         return new ConsultarFacultadesPaginadasUseCaseImpl(port);
+    }
+
+    /** E2E P3 F5: indicadores de la cabecera de Facultades calculados en la base. */
+    @Bean ConsultarIndicadoresFacultadesUseCase consultarIndicadoresFacultadesUseCase(final FacultadQueryPort port) {
+        return new ConsultarIndicadoresFacultadesUseCaseImpl(port);
     }
 
     @Bean ConsultarDecanosPaginadosUseCase consultarDecanosPaginadosUseCase(final DecanoQueryPort port) {

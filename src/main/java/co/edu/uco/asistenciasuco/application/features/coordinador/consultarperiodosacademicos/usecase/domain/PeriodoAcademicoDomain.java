@@ -15,8 +15,23 @@ public record PeriodoAcademicoDomain(
         LocalDate fechaInicio,
         LocalDate fechaFin,
         Integer anio,
-        String estado
+        String estado,
+        Boolean cierreEjecutado
 ) {
+
+    public PeriodoAcademicoDomain(
+            final UUID id,
+            final UUID idInstitucion,
+            final String nombreInstitucion,
+            final String nombre,
+            final String codigo,
+            final LocalDate fechaInicio,
+            final LocalDate fechaFin,
+            final Integer anio,
+            final String estado
+    ) {
+        this(id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado, null);
+    }
 
     public PeriodoAcademicoDomain(
             final UUID id,
@@ -28,6 +43,6 @@ public record PeriodoAcademicoDomain(
             final LocalDate fechaFin,
             final Integer anio
     ) {
-        this(id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, null);
+        this(id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, null, null);
     }
 }

@@ -18,7 +18,8 @@ public final class ConsultarPeriodosAcademicosMapper {
                 domain.fechaInicio(),
                 domain.fechaFin(),
                 domain.anio(),
-                domain.estado()
+                domain.estado(),
+                domain.cierreEjecutado()
         );
     }
 }

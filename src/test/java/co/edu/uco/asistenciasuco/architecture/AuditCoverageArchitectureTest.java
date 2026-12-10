@@ -32,6 +32,14 @@ class AuditCoverageArchitectureTest {
     private static final String EXCEPCION_VISTA_PREVIA_SIN_PERSISTENCIA =
             "co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.admin.AdminNotificacionController"
                     + ".generarVistaPrevia";
+    /**
+     * E2E P3 N10: el cierre masivo se audita UNA sola vez, dentro de {@code usp_ejecutar_cierre_masivo} (su fila de auditoria es
+     * tambien el dato que lee el historial de cierres y el job); anotarlo aqui duplicaba el evento. Mismo criterio que
+     * {@code AdminMutacionesAuditadasTest}.
+     */
+    private static final String EXCEPCION_AUDITADA_EN_EL_SP =
+            "co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.admin.AdminPortalController"
+                    + ".ejecutarCierreMasivo";
 
     private static JavaClasses importedClasses;
 
@@ -51,7 +59,8 @@ class AuditCoverageArchitectureTest {
                     || method.isAnnotatedWith(PatchMapping.class)
                     || method.isAnnotatedWith(DeleteMapping.class);
             final String nombreCalificado = method.getOwner().getFullName() + "." + method.getName();
-            return esMutante && !nombreCalificado.equals(EXCEPCION_VISTA_PREVIA_SIN_PERSISTENCIA);
+            return esMutante && !nombreCalificado.equals(EXCEPCION_VISTA_PREVIA_SIN_PERSISTENCIA)
+                    && !nombreCalificado.equals(EXCEPCION_AUDITADA_EN_EL_SP);
         }
     };
 

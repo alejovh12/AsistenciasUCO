@@ -5,6 +5,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sq
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.FacultadCommandPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.FacultadQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.FacultadProjection;
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.IndicadoresFacultadesProjection;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.mapper.AcademicViewJpaProjectionMapper;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.UvFacultadEntity;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.support.procedure.JpaProcedureExecutor;
@@ -160,6 +161,14 @@ public class FacultadJpaRepository implements FacultadQueryPort, FacultadCommand
             """;
     static final int COLUMNAS_FACULTADES_PAGINADAS = 11;
 
+    /** E2E P3 F5: indicadores de la cabecera de Facultades en una fila de cuatro columnas (total, activas, inactivas, conDecano). */
+    static final String SQL_INDICADORES_FACULTADES = """
+            EXEC dbo.usp_consultar_indicadores_facultades
+                 @idUsuario = :idUsuario,
+                 @idCorrelacion = :idCorrelacion
+            """;
+    static final int COLUMNAS_INDICADORES_FACULTADES = 4;
+
     @Override
     public PaginaProjection<FacultadProjection> consultarFacultadesPaginadas(final UUID usuarioEjecutor, final String busqueda,
                                                                              final Boolean estaActiva, final int pagina,
@@ -176,5 +185,21 @@ public class FacultadJpaRepository implements FacultadQueryPort, FacultadCommand
                         NativeRowValues.uuid(c[2]), NativeRowValues.texto(c[3]), NativeRowValues.uuid(c[4]), NativeRowValues.texto(c[5]),
                         NativeRowValues.bit(c[6]), NativeRowValues.texto(c[7]), NativeRowValues.entero(c[8]),
                         NativeRowValues.entero(c[9])));
+    }
+
+    @Override
+    public IndicadoresFacultadesProjection consultarIndicadoresFacultades(final UUID usuarioEjecutor) {
+        return JpaQueryExecutor.execute("consultarIndicadoresFacultades", "No fue posible consultar los indicadores de facultades desde base de datos.", () -> {
+            final List<?> filas = entityManager.createNativeQuery(SQL_INDICADORES_FACULTADES)
+                    .setParameter("idUsuario", usuarioEjecutor)
+                    .setParameter(PARAM_ID_CORRELACION, CorrelationIdContext.require())
+                    .getResultList();
+            if (filas.size() != 1 || ((Object[]) filas.getFirst()).length != COLUMNAS_INDICADORES_FACULTADES) {
+                throw new IllegalStateException("usp_consultar_indicadores_facultades debe devolver una fila de " + COLUMNAS_INDICADORES_FACULTADES + " columnas.");
+            }
+            final Object[] c = (Object[]) filas.getFirst();
+            return new IndicadoresFacultadesProjection(NativeRowValues.entero(c[0]), NativeRowValues.entero(c[1]), NativeRowValues.entero(c[2]),
+                    NativeRowValues.entero(c[3]));
+        }, DbCodeTranslator::traducir);
     }
 }

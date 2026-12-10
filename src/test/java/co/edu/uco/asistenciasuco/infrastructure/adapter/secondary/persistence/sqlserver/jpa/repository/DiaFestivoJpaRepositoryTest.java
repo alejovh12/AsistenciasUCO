@@ -263,4 +263,33 @@ class DiaFestivoJpaRepositoryTest {
         field.setAccessible(true);
         field.set(objeto, valor);
     }
+
+    @Test
+    void consultar_destinatarios_aplicacion_mapea_las_doce_columnas_y_exige_ese_ancho() {
+        final UUID usuario = UUID.randomUUID();
+        final UUID sesion = UUID.randomUUID();
+        final UUID grupo = UUID.randomUUID();
+        when(query.getResultList()).thenReturn(java.util.Collections.<Object>singletonList(
+                new Object[]{"ESTUDIANTE", usuario, "Ana Perez", "ana@uco.edu.co", sesion, grupo, "Calculo", "G01", "Maria Docente",
+                        Timestamp.valueOf("2027-05-01 13:00:00"), Timestamp.valueOf("2027-05-01 15:00:00"), "Festivo: Dia del Trabajo"}));
+
+        final var destinatarios = repository.consultarDestinatariosAplicacion(ADMIN);
+
+        verify(entityManager).createNativeQuery(DiaFestivoJpaRepository.SQL_DESTINATARIOS_APLICACION);
+        verify(query).setParameter("idCorrelacion", correlacion);
+        verify(query).setParameter("idUsuarioEjecutor", ADMIN);
+        assertEquals(1, destinatarios.size());
+        final var d = destinatarios.getFirst();
+        assertEquals("ESTUDIANTE", d.rolDestinatario());
+        assertEquals(usuario, d.idUsuario());
+        assertEquals(sesion, d.idSesion());
+        assertEquals(grupo, d.idGrupo());
+        assertEquals("Calculo", d.nombreAsignatura());
+        assertEquals(LocalDateTime.of(2027, 5, 1, 13, 0), d.fechaHoraInicio());
+        assertEquals(LocalDateTime.of(2027, 5, 1, 15, 0), d.fechaHoraFin());
+        assertEquals("Festivo: Dia del Trabajo", d.motivoCancelacion());
+
+        when(query.getResultList()).thenReturn(java.util.Collections.<Object>singletonList(new Object[]{"ESTUDIANTE", usuario}));
+        assertThrows(IllegalStateException.class, () -> repository.consultarDestinatariosAplicacion(ADMIN));
+    }
 }
