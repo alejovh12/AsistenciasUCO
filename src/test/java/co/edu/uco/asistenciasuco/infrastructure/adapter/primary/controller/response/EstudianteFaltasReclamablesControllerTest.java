@@ -55,7 +55,7 @@ class EstudianteFaltasReclamablesControllerTest {
     void devuelve_la_pagina_con_el_contrato_exacto() throws Exception {
         when(consultar.execute(new Comando(ACTOR, 2, 10))).thenReturn(new Resultado(List.of(falta()), 2, 10, 11));
 
-        mvc.perform(get(RUTA).param("numeroPagina", "2").param("tamanoPagina", "10"))
+        mvc.perform(get(RUTA).param("pagina", "2").param("tamano", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.exitoso").value(true))
                 .andExpect(jsonPath("$.numeroPagina").value(2))
@@ -102,12 +102,12 @@ class EstudianteFaltasReclamablesControllerTest {
         when(consultar.execute(new Comando(ACTOR, 0, 20))).thenThrow(new ValidationException("PAG_001", "Pagina invalida."));
 
         mvc.perform(get(RUTA)).andExpect(status().isForbidden());
-        mvc.perform(get(RUTA).param("numeroPagina", "0").param("tamanoPagina", "20")).andExpect(status().isBadRequest());
+        mvc.perform(get(RUTA).param("pagina", "0").param("tamano", "20")).andExpect(status().isBadRequest());
     }
 
     @Test
     void un_parametro_no_numerico_responde_400_sin_invocar_el_caso_de_uso() throws Exception {
-        mvc.perform(get(RUTA).param("numeroPagina", "uno")).andExpect(status().isBadRequest());
+        mvc.perform(get(RUTA).param("pagina", "uno")).andExpect(status().isBadRequest());
     }
 
     @Test

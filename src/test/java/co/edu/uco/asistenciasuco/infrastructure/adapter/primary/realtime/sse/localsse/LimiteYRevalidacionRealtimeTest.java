@@ -176,4 +176,33 @@ class LimiteYRevalidacionRealtimeTest {
                 .verify(Duration.ofSeconds(2));
         assertEquals(0, gateway.conexionesActivas(USUARIO));
     }
+
+    /** E2E P3 (Ola 3): un stream armado y abortado antes de suscribirse no deja el cupo tomado. */
+    @Test
+    void un_stream_que_nunca_se_suscribe_libera_su_cupo_pasado_el_tiempo_de_gracia() throws InterruptedException {
+        gateway.conGraciaSinSuscribir(50).conMaximoConexionesPorUsuario(2);
+        when(resolver.execute(new ResolverAudienciaRealtimeInputPort.Comando(USUARIO, GRUPO))).thenReturn(TITULAR);
+
+        gateway.subscribe(USUARIO, GRUPO);
+        gateway.subscribe(USUARIO, GRUPO);
+        assertEquals(2, gateway.conexionesActivas(USUARIO));
+
+        final long limite = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+        while (gateway.conexionesActivas(USUARIO) > 0 && System.nanoTime() < limite) {
+            Thread.sleep(20);
+        }
+        assertEquals(0, gateway.conexionesActivas(USUARIO));
+    }
+
+    @Test
+    void un_stream_suscrito_no_se_libera_por_el_tiempo_de_gracia_y_se_libera_una_sola_vez_al_cerrar() throws InterruptedException {
+        gateway.conGraciaSinSuscribir(50);
+        when(resolver.execute(new ResolverAudienciaRealtimeInputPort.Comando(USUARIO, GRUPO))).thenReturn(TITULAR);
+
+        final Disposable activa = gateway.subscribe(USUARIO, GRUPO).subscribe();
+        Thread.sleep(300);
+        assertEquals(1, gateway.conexionesActivas(USUARIO));
+        activa.dispose();
+        assertEquals(0, gateway.conexionesActivas(USUARIO));
+    }
 }

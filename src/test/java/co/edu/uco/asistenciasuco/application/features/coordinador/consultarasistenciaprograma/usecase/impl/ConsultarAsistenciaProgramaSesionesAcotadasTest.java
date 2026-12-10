@@ -8,6 +8,7 @@ import co.edu.uco.asistenciasuco.application.features.sesion.common.EstadoHorari
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort.Pagina;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort.SesionGrupoProjection;
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeAudienciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionProcedenciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.CancelacionSesionProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.SesionProcedenciaRepositoryProjection;
@@ -62,11 +63,13 @@ class ConsultarAsistenciaProgramaSesionesAcotadasTest {
     private final AsistenciaProgramaQueryPort queryPort = mock(AsistenciaProgramaQueryPort.class);
     private final InstitutionalScopePort scopePort = mock(InstitutionalScopePort.class);
     private final SesionProcedenciaQueryPort procedenciaPort = mock(SesionProcedenciaQueryPort.class);
+    private final RealtimeAudienciaQueryPort ambitoGrupoPort = mock(RealtimeAudienciaQueryPort.class);
     private ConsultarAsistenciaProgramaUseCaseImpl useCase;
 
     @BeforeEach
     void preparar() {
-        useCase = new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, procedenciaPort);
+        useCase = new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, procedenciaPort, ambitoGrupoPort);
+        when(ambitoGrupoPort.consultar(any(), any())).thenReturn(new RealtimeAudienciaQueryPort.Audiencias(false, false, true));
         when(scopePort.findProgramaIdByCoordinadorUsuario(COORDINADOR)).thenReturn(Optional.of(PROGRAMA));
     }
 

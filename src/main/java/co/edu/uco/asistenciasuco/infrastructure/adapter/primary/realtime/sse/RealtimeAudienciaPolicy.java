@@ -39,6 +39,8 @@ public final class RealtimeAudienciaPolicy {
     private static final Set<Audiencia> AMBITO_Y_TITULAR = EnumSet.of(Audiencia.AMBITO_GRUPO, Audiencia.DOCENTE_TITULAR);
     private static final Set<Audiencia> ESTUDIANTES_AMBITO_Y_TITULAR =
             EnumSet.of(Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO, Audiencia.DOCENTE_TITULAR);
+    private static final Set<Audiencia> ESTUDIANTES_AMBITO_TITULAR_Y_DESTINATARIO =
+            EnumSet.of(Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO, Audiencia.DOCENTE_TITULAR, Audiencia.DESTINATARIO);
     private static final Set<Audiencia> SOLO_ADMINISTRADOR = EnumSet.of(Audiencia.ADMINISTRADOR);
     private static final Set<Audiencia> SOLO_DESTINATARIO = EnumSet.of(Audiencia.DESTINATARIO);
     private static final Set<Audiencia> TITULAR_Y_DESTINATARIO = EnumSet.of(Audiencia.DOCENTE_TITULAR, Audiencia.DESTINATARIO);
@@ -60,7 +62,8 @@ public final class RealtimeAudienciaPolicy {
         tabla.put("SESION_CANCELADA", GRUPO_COMPLETO_Y_DESTINATARIO);
         // CULM-001 / DEC-064: sesion creada manualmente. Estudiantes del grupo y ambito de lectura (coordinador del programa).
         // DEC-065 (2): ademas el docente titular, que ve aprobada su solicitud al instante.
-        tabla.put("SESION_MANUAL_CREADA", ESTUDIANTES_AMBITO_Y_TITULAR);
+        // E2E P3 (Ola 3 F-04): ademas los estudiantes del grupo por su canal de usuario, para que «Mi horario» recargue al aprobarse.
+        tabla.put("SESION_MANUAL_CREADA", ESTUDIANTES_AMBITO_TITULAR_Y_DESTINATARIO);
         // DEC-065 (2): solicitud de sesion extraordinaria pendiente. Sin estudiantes: ambito de lectura (coordinador) y titular.
         tabla.put("SESION_SOLICITUD_CREADA", AMBITO_Y_TITULAR);
         // ATA D6: solicitud rechazada. Misma audiencia (coordinador y titular recargan su menu de solicitudes); nunca los estudiantes.

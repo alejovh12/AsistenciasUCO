@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -164,7 +166,12 @@ public final class NotificarSesionManualUseCaseImpl implements NotificarSesionMa
         payload.put("docente", destinatarios.stream().map(DestinatarioSesionManual::nombreDocente).filter(Objects::nonNull)
                 .findFirst().orElse(""));
         try {
-            realtime.publish(RealtimeEvent.of(tipo, payload));
+            // Ola 3 F-04: la sesion creada ya aprobada llega ademas a los estudiantes del grupo por su canal de usuario; la solicitud no.
+            final Set<UUID> estudiantes = EVENTO_SESION_MANUAL_CREADA.equals(tipo)
+                    ? AvisoSesionSupport.deTipo(destinatarios, DestinatarioSesionManual.TIPO_ESTUDIANTE).stream()
+                            .map(DestinatarioSesionManual::idUsuario).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet())
+                    : Set.of();
+            realtime.publish(estudiantes.isEmpty() ? RealtimeEvent.of(tipo, payload) : RealtimeEvent.paraDestinatarios(tipo, payload, estudiantes));
             return true;
         } catch (final RuntimeException exception) {
             LOGGER.warn("No fue posible publicar el evento {} de la sesion {}: {}", tipo, sesion.sesion(), exception.getClass().getSimpleName());

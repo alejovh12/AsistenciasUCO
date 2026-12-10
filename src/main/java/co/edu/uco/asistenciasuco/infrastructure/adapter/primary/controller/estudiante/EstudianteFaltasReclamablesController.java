@@ -35,15 +35,13 @@ public final class EstudianteFaltasReclamablesController {
 
     @GetMapping
     public ResponseEntity<ApiPageResponse<FaltaReclamableResponse>> consultar(
-            @RequestParam(name = "numeroPagina", required = false) final Integer numeroPagina,
-            @RequestParam(name = "tamanoPagina", required = false) final Integer tamanoPagina,
             @RequestParam(name = "pagina", required = false) final Integer pagina,
             @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
         final Resultado resultado = consultar.execute(new ConsultarFaltasReclamablesInputPort.Comando(
                 authenticatedUserResolver.requireAuthenticatedUserId(),
-                numeroPagina != null ? numeroPagina : pagina,
-                tamanoPagina != null ? tamanoPagina : tamano));
+                pagina,
+                tamano));
         return ResponseEntity.ok(ApiPageResponse.of(
                 resultado.elementos().stream().map(FaltaReclamableResponse::from).toList(),
                 resultado.pagina(), resultado.tamano(), resultado.total()));
