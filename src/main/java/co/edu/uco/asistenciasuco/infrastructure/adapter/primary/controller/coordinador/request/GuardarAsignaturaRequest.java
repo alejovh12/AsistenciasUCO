@@ -30,6 +30,7 @@ public final class GuardarAsignaturaRequest {
     @Size(max = 3, message = "El código del carácter no puede superar 3 caracteres.")
     @TextoSeguro
     private String codigoCaracter;
+    @NotNull(message = "Las horas semanales de la asignatura son obligatorias.")
     @Positive(message = "Las horas semanales deben ser un entero positivo.")
     private Integer horasSemanales;
     public String getCodigo() { return codigo; }

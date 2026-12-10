@@ -255,6 +255,11 @@ class SqlStoredProcedureContractIT {
                         input("@idUsuarioEjecutor", "uniqueidentifier"),
                         input("@estaActivaDeseada", "bit")   // HU074: NULL = alternar
                 )),
+                Arguments.of("usp_alternar_estado_plan_estudio", List.of(   // E2E V2B-011 (migracion 113)
+                        input("@idPlanEstudio", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@idUsuarioEjecutor", "uniqueidentifier")
+                )),
                 Arguments.of("usp_registrar_o_actualizar_plan_estudio", List.of(
                         input("@idPlanEstudio", "uniqueidentifier"),
                         input("@idPrograma", "uniqueidentifier"),
