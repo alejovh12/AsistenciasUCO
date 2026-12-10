@@ -1,13 +1,13 @@
 ---
 name: uco-persistencia
-description: Revisar persistencia y planificar o ejecutar la migración JPA-only de LB-008 cuando esté autorizada.
+description: Revisar y cambiar la persistencia del backend (solo Spring Data JPA contra SP y vistas de SQL Server).
 ---
 
 # uco-persistencia
 
 ## Cuándo usar
 
-Revisar persistencia JDBC/JPA y planificar o ejecutar la migración JPA-only de LB-008 cuando esté autorizada.
+Revisar o cambiar la persistencia del backend. La persistencia es **solo Spring Data JPA** (`*JpaRepository`); `src/main` ya no contiene `JdbcTemplate` ni adaptadores JDBC (TD-094 cerrada) y ArchUnit prohíbe los antiguos `*RepositorySqlServerAdapter`. No reintroducir JDBC.
 
 ## Fuentes autoritativas
 
@@ -25,9 +25,9 @@ Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-I
 
 **A. CONTRACT ANALYSIS.** Puede inspeccionar `RepositoryPort`, adapter JDBC, SQL embebido, IT y schema/vistas/SP del repositorio DB, siguiendo el protocolo de alineación. No migra a JPA ni modifica código, tests ni SQL.
 
-**B. PERSISTENCE MIGRATION.** Solo con contrato DB congelado, DoR READY, work item `PERSISTENCE_MIGRATION` autorizado y tests definidos.
+**B. PERSISTENCE CHANGE.** Cambios sobre un `*JpaRepository` o un port de persistencia: solo con contrato DB congelado, DoR READY, work item autorizado y tests definidos. La migración JDBC → JPA terminó; las referencias a ella son históricas.
 
-Regla obligatoria: no iniciar JDBC → JPA sobre un contrato DB con `MISMATCH`, `DECISION_REQUIRED` o `BLOCKED_BY_MISSING_EVIDENCE` en la parte migrada.
+Regla obligatoria: no implementar sobre un contrato DB con `MISMATCH`, `DECISION_REQUIRED` o `BLOCKED_BY_MISSING_EVIDENCE` en la parte afectada.
 
 ## LB-002 / HISTÓRICO
 
@@ -35,7 +35,7 @@ Regla obligatoria: no iniciar JDBC → JPA sobre un contrato DB con `MISMATCH`, 
 - Los selectores `jdbc|jpa` y el fallback JDBC fueron mecanismos de certificación y rollback del piloto.
 - Ese patrón se conserva como evidencia histórica; ya no es el TARGET.
 
-## LB-008 / TARGET ACTUAL
+## VIGENTE: JPA-only
 
 `PERSISTENCE_PROVIDER = JPA_ONLY`, conforme a [ADR-003](../../../docs/adr/ADR-003-jpa-only-persistence.md):
 
@@ -43,7 +43,8 @@ Regla obligatoria: no iniciar JDBC → JPA sobre un contrato DB con `MISMATCH`, 
 - no introducir fallback JDBC productivo;
 - la coexistencia JDBC/JPA solo puede existir temporalmente dentro de una microfase para comparar paridad;
 - al cerrar una capacidad migrada, su runtime debe ser JPA;
-- `DIRECT_JDBC_IN_SRC_MAIN = 0` al cierre de LB-008;
+- `DIRECT_JDBC_IN_SRC_MAIN = 0` (cumplido; lo vigila ArchUnit);
+- escrituras siempre por SP `usp_*` públicos (nunca `usp_*_interno`); lecturas por vistas `uv_*` de solo lectura o SP de consulta; nunca tablas directas;
 - los commands de SP nuevos convergen en `EntityManager + createNativeQuery("EXEC ...") + getResultList()`;
 - `StoredProcedureQuery` queda como mecanismo histórico del piloto LB-002, no como segundo patrón regular.
 
@@ -71,4 +72,4 @@ Registrar resultados en el [work item](../../../docs/work-items/README.md). Ante
 
 ## Paginación JPA sobre vistas físicas (MAINT-001, 2026-10-09)
 
-En SQL Server, vistas `dbo.uv_*` que representan entidades de lectura se mapean con `@Entity @Immutable @Table(schema="dbo")`; paginar y filtrar sobre ellas mediante JPA/SQL (Pageable o EntityManager + setFirstResult/setMaxResults, según contrato), nunca traer la vista completa a memoria para subList. Utilizar fuente de identidad 1:1 para totales de estudiantes y `EXISTS` para filtros en vistas de contexto 1:N. ORDER BY debe ser estable e incluir desempate por ID. Validar page/size y multiplicación con long en HTTP y secondary adapter; no exponer Spring Data `Pageable` desde Application sin decisión. Ver [análisis Arquisoft](../../../docs/work-items/MAINT-001-maintainability-audit/PAGINATION_REFERENCE_ANALYSIS.md). El ejemplo Arquisoft usa Pageable/Specification y `@Subselect` PostgreSQL; **no** copiar LATERAL ni reemplazar vistas SQL congeladas. Integración `-Pintegration` real y fixture multigrupo/11+ son necesarias para demostrar separación de páginas.
+En SQL Server, vistas `dbo.uv_*` que representan entidades de lectura se mapean con `@Entity @Immutable @Table(schema="dbo")`; paginar y filtrar sobre ellas mediante JPA/SQL (Pageable o EntityManager + setFirstResult/setMaxResults, según contrato), nunca traer la vista completa a memoria para subList. Utilizar fuente de identidad 1:1 para totales de estudiantes y `EXISTS` para filtros en vistas de contexto 1:N. ORDER BY debe ser estable e incluir desempate por ID. Validar `pagina`/`tamano` (estándar HTTP: parámetros `pagina` y `tamano`, respuesta `ApiPageResponse<T>`) y multiplicación con long en HTTP y secondary adapter; no exponer Spring Data `Pageable` desde Application sin decisión. Ver [análisis Arquisoft](../../../docs/work-items/MAINT-001-maintainability-audit/PAGINATION_REFERENCE_ANALYSIS.md). El ejemplo Arquisoft usa Pageable/Specification y `@Subselect` PostgreSQL; **no** copiar LATERAL ni reemplazar vistas SQL congeladas. Integración `-Pintegration` real y fixture multigrupo/11+ son necesarias para demostrar separación de páginas.
