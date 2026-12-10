@@ -1,10 +1,12 @@
 ---
-status: active
-type: normative
+status: archived
+type: historical
 scope: backend-http-api
 owner: backend-team
 last-reviewed: 2026-09-24
 ---
+
+> Histórico (2026-12-10). Vigente: [API_DESIGN_RULES.md](../../../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md). Esta copia del Backend duplicaba la fuente de Infra y no se mantiene; los enlaces relativos internos pueden estar rotos.
 
 # Reglas de diseño de API
 

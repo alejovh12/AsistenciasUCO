@@ -40,7 +40,8 @@ class GrupoWiringConfigurationTest {
                 config.correoInstitucionalPolicy(
                         mock(co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort.class),
                         mock(co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort.class)),
-                mock(co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService.class));
+                mock(co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService.class),
+                mock(co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort.class));
         assertInstanceOf(RegistrarEstudianteUseCaseImpl.class, registrarEstudianteUseCase);
         assertInstanceOf(RegistrarEstudianteInteractor.class, config.registrarEstudianteInputPort(
                 registrarEstudianteUseCase, mock(co.edu.uco.asistenciasuco.application.secondaryports.repository.EstudianteRepositoryPort.class)));

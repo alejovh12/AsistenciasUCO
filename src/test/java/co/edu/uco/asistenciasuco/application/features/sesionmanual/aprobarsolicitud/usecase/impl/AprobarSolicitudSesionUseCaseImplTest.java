@@ -92,6 +92,8 @@ class AprobarSolicitudSesionUseCaseImplTest {
         assertEquals("SESION_MANUAL_CREADA", evento.getValue().type());
         assertEquals(Map.of("grupo", GRUPO.toString(), "sesion", SESION.toString(), "fechaHoraInicio", "2026-11-10T13:00:00Z",
                 "docente", "Maria Docente"), evento.getValue().payload());
+        // E2E P3 (Ola 3 F-04): los dos estudiantes activos reciben el evento por su canal de usuario («Mi horario»)
+        assertEquals(2, evento.getValue().destinatariosUsuario().size());
     }
 
     @Test

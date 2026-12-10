@@ -171,7 +171,11 @@ final class DbFailureClassifier {
             case "REV_005" -> AsistenciaErrorCode.ERR_RECLAMO_NO_EXISTE;
             // CULM-001 A.2-7: retiro del reclamo propio. REV_006 inexistente o ajeno (indistinguibles); REV_007 no pendiente.
             case "REV_006" -> CommonErrorCode.RESOURCE_NOT_FOUND;
-            case "REV_007" -> CommonErrorCode.CONFLICT;
+            case "REV_007" -> AsistenciaErrorCode.REV_007;
+            // E2E P2 (migracion 117): reclamo sobre sesion con tomas sin indicar la toma, cancelada o que no ha iniciado.
+            case "REV_030" -> AsistenciaErrorCode.REV_030;
+            case "REV_031" -> AsistenciaErrorCode.REV_031;
+            case "REV_032" -> AsistenciaErrorCode.REV_032;
             // CULM-001 D.4 (HU156): admision de estudiantes. Codigos propios para que el usuario reciba el texto institucional.
             case "ADS_002" -> AdmisionEstudianteErrorCode.ADS_002;
             case "ADS_003" -> AdmisionEstudianteErrorCode.ADS_003;
@@ -212,6 +216,12 @@ final class DbFailureClassifier {
             // E2E paquete B (migracion 78): sesion pasada, demasiado larga o solicitud vencida.
             case "SES_029" -> SesionErrorCode.SES_029;
             case "SES_030" -> SesionErrorCode.SES_030;
+            // E2E P2 (migracion 116): ajuste de sesion en curso o con tomas, periodo, festivo, duracion minima y sesion cancelada.
+            case "SES_034" -> SesionErrorCode.SES_034;
+            case "SES_035" -> SesionErrorCode.SES_035;
+            case "SES_036" -> SesionErrorCode.SES_036;
+            case "SES_037" -> SesionErrorCode.SES_037;
+            case "SES_038" -> SesionErrorCode.SES_038;
             case "SES_031" -> SesionErrorCode.SES_031;
             case "ERR_UNICIDAD_DOCUMENTO" -> UsuarioErrorCode.ERR_UNICIDAD_DOCUMENTO;
             case "USU_002" -> UsuarioErrorCode.ERR_USUARIO_INACTIVO;
@@ -318,6 +328,7 @@ final class DbFailureClassifier {
             case "TOM_003" -> TomaAsistenciaErrorCode.TOM_003;
             case "TOM_004" -> TomaAsistenciaErrorCode.TOM_004;
             case "TOM_012" -> TomaAsistenciaErrorCode.TOM_012;
+            case "TOM_013" -> TomaAsistenciaErrorCode.TOM_013;
             case "AQR_001" -> AsistenciaQrErrorCode.AQR_001;
             case "AQR_002" -> AsistenciaQrErrorCode.AQR_002;
             case "AQR_003" -> AsistenciaQrErrorCode.AQR_003;

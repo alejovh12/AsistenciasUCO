@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -243,12 +244,13 @@ class CrearCoordinadorUseCaseImplTest {
     }
 
     @Test
-    void execute_lanza_internal_application_exception_cuando_identity_provider_falla() {
+    void execute_N2_cuando_identity_provider_falla_conserva_el_alta_y_registra_el_desfase() {
         final UsuarioRepositoryPort usuarioRepositoryPort = mock(UsuarioRepositoryPort.class);
         final ActivacionCuentaService activacion = mock(ActivacionCuentaService.class);
         final IdentityProviderPort identityProviderPort = mock(IdentityProviderPort.class);
+        final co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort desfases = mock(co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort.class);
         final CrearCoordinadorUseCaseImpl useCaseConIam = new CrearCoordinadorUseCaseImpl(
-                commandPort, scopePort, usuarioRepositoryPort, activacion, identityProviderPort);
+                commandPort, scopePort, usuarioRepositoryPort, activacion, identityProviderPort, desfases);
 
         final UUID actorDecano = UUID.randomUUID();
         final UUID facultad = UUID.randomUUID();
@@ -264,8 +266,12 @@ class CrearCoordinadorUseCaseImplTest {
         when(identityProviderPort.crearCuenta(any()))
                 .thenThrow(new IdentityProviderPort.IdentityProviderException("Error Keycloak"));
 
-        assertThrows(co.edu.uco.asistenciasuco.application.exception.internal.InternalApplicationException.class,
-                () -> useCaseConIam.execute(domain));
+        final var resultado = useCaseConIam.execute(domain);
+
+        org.junit.jupiter.api.Assertions.assertNotNull(resultado);
+        verify(commandPort).crearCoordinador(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+        verify(desfases).registrar(eq(usuarioCreadoId), eq("APROVISIONAR"), any());
+        verify(activacion, never()).avisar(any(), any(), any());
     }
 
     @Test

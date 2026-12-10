@@ -1,10 +1,12 @@
 ---
-status: active
-type: normative
+status: archived
+type: historical
 scope: backend
 owner: backend-team
 last-reviewed: 2026-09-29
 ---
+
+> Histórico (2026-12-10). Vigente: [LINEA_BASE.md](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md). Esta copia del Backend duplicaba la fuente de Infra y no se mantiene; los enlaces relativos internos pueden estar rotos.
 
 # LÃ­nea base tÃ©cnica activa
 

@@ -54,7 +54,7 @@ public final class SolicitarRevisionAsistenciaRequest {
 
     /** ROL-06: la restriccion va en el getter porque {@code motivo} es el alias legado de {@code justificacion}. */
     @NotBlank(message = "La justificación es obligatoria.")
-    @Size(max = 300, message = "La justificación debe tener entre 1 y 300 caracteres.")
+    @Size(min = 10, max = 300, message = "La justificación debe tener entre 10 y 300 caracteres.")
     public String getJustificacion() {
         return justificacion == null ? motivo : justificacion;
     }

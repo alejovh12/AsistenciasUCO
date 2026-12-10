@@ -28,6 +28,11 @@ server:
 
 # Configuracion del servicio. Secretos solo por variables de entorno (nunca en el repositorio).
 notificaciones:
+  # TD-124: modo de autenticacion de quien llama. api-key (predeterminado, X-Api-Key) | oauth2 (Authorization Bearer de client-credentials).
+  auth:
+    modo: ${NOTIFICACIONES_AUTH_MODO:api-key}
+    issuer-uri: ${NOTIFICACIONES_AUTH_ISSUER_URI:}           # obligatorio con oauth2
+    audience: ${NOTIFICACIONES_AUTH_AUDIENCE:}               # opcional: audiencia exigida en el token
   api-key: ${NOTIFICACIONES_API_KEY:}                       # obligatoria; el servicio no arranca sin ella
   canal: ${NOTIFICACIONES_CANAL:log}                          # smtp | log (log no envia, solo registra)
   smtp:

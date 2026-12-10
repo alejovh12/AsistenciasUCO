@@ -22,7 +22,7 @@ public final class PeriodoAcademicoJdbcBaseline implements PeriodoAcademicoQuery
     @Override
     public List<PeriodoAcademicoProjection> consultarPeriodosAcademicos() {
         return jdbcOperations.query("""
-                SELECT id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado
+                SELECT id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado, cierreEjecutado
                 FROM dbo.uv_periodo_academico
                 ORDER BY nombre, id
                 """, (rs, rowNum) -> mapPeriodo(rs));
@@ -31,7 +31,7 @@ public final class PeriodoAcademicoJdbcBaseline implements PeriodoAcademicoQuery
     @Override
     public List<PeriodoAcademicoProjection> consultarPeriodosAcademicosPorEstado(final String estado) {
         return jdbcOperations.query("""
-                SELECT id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado
+                SELECT id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado, cierreEjecutado
                 FROM dbo.uv_periodo_academico
                 WHERE estado = :estado
                 ORDER BY nombre, id
@@ -54,7 +54,7 @@ public final class PeriodoAcademicoJdbcBaseline implements PeriodoAcademicoQuery
     @Override
     public Optional<PeriodoAcademicoProjection> consultarPeriodoAcademicoPorId(final UUID idPeriodoAcademico) {
         final List<PeriodoAcademicoProjection> result = jdbcOperations.query("""
-                SELECT id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado
+                SELECT id, idInstitucion, nombreInstitucion, nombre, codigo, fechaInicio, fechaFin, anio, estado, cierreEjecutado
                 FROM dbo.uv_periodo_academico
                 WHERE id = :idPeriodoAcademico
                 """, new MapSqlParameterSource("idPeriodoAcademico", idPeriodoAcademico), (rs, rowNum) -> mapPeriodo(rs));
@@ -71,7 +71,8 @@ public final class PeriodoAcademicoJdbcBaseline implements PeriodoAcademicoQuery
                 JdbcBaselineValueMapper.toLocalDate(rs.getObject("fechaInicio")),
                 JdbcBaselineValueMapper.toLocalDate(rs.getObject("fechaFin")),
                 JdbcBaselineValueMapper.toInteger(rs.getObject("anio")),
-                JdbcBaselineValueMapper.toString(rs.getObject("estado"))
+                JdbcBaselineValueMapper.toString(rs.getObject("estado")),
+                rs.getObject("cierreEjecutado") == null ? null : rs.getBoolean("cierreEjecutado")
         );
     }
 }

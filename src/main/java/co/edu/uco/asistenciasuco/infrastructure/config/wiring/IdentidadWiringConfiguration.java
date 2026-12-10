@@ -58,10 +58,14 @@ public class IdentidadWiringConfiguration {
             final IdentityProviderPort identityProviderPort,
             final AccessProfilePort accessProfilePort,
             final UsuarioSincronizacionIdentidadPort usuarioSincronizacionIdentidadPort,
-            final ExternalIdentityLinkPort externalIdentityLinkPort
+            final ExternalIdentityLinkPort externalIdentityLinkPort,
+            final UsuarioRepositoryPort usuarioRepositoryPort,
+            final AsegurarCuentaIdentidadService asegurarCuentaIdentidadService,
+            final ActivacionCuentaService activacionCuentaService
     ) {
         return new AccesoCuentaService(institutionalScopePort, identityProviderPort, accessProfilePort,
-                usuarioSincronizacionIdentidadPort, externalIdentityLinkPort);
+                usuarioSincronizacionIdentidadPort, externalIdentityLinkPort, usuarioRepositoryPort,
+                asegurarCuentaIdentidadService, activacionCuentaService);
     }
 
     /** IDENT-002: piezas comunes de las altas sin contrasena (aviso de activacion). */

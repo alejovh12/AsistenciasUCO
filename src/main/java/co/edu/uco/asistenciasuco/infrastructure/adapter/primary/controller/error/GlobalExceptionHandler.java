@@ -28,6 +28,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -264,6 +265,17 @@ public final class GlobalExceptionHandler {
         final ApiErrorDescriptor descriptor = ApiErrorCatalog.fromTechnicalException(exception);
         logInternal(descriptor, exception, request);
         return buildResponse(descriptor, request);
+    }
+
+    /**
+     * E2E P3 (Ola 3 «para revisar»): el cliente cerro la conexion (un {@code EventSource} abortado, una pestaña cerrada) mientras el
+     * servidor aun escribia. No es un fallo del servidor: la respuesta ya no es utilizable y escribir un cuerpo de error sobre
+     * {@code text/event-stream} lanzaba «No converter ... text/event-stream» y dejaba un ERROR 500 en el log. Se ignora sin cuerpo.
+     */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleClienteDesconectado(final AsyncRequestNotUsableException exception, final HttpServletRequest request) {
+        LOGGER.debug("Cliente desconectado durante una respuesta asincrona. path={}, causa={}", safePath(request),
+                exception.getClass().getSimpleName());
     }
 
     @ExceptionHandler(Exception.class)

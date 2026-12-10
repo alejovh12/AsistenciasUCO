@@ -2,6 +2,7 @@ package co.edu.uco.asistenciasuco.application.features.coordinador.consultarasis
 
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.CancelacionSesionProjection;
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
+import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.application.features.coordinador.consultarasistenciaprograma.primaryports.interactor.ConsultarAsistenciaProgramaInteractor;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort;
@@ -11,6 +12,7 @@ import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaP
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort.SesionGrupoProjection;
 import co.edu.uco.asistenciasuco.application.features.coordinador.consultarasistenciaprograma.usecase.domain.SesionGrupoHorarioDomain;
 import co.edu.uco.asistenciasuco.application.features.sesion.common.EstadoHorarioSesion;
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeAudienciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionProcedenciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.SesionProcedenciaRepositoryProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
@@ -47,22 +49,38 @@ class ConsultarAsistenciaProgramaUseCaseImplTest {
     private final AsistenciaProgramaQueryPort queryPort = mock(AsistenciaProgramaQueryPort.class);
     private final InstitutionalScopePort scopePort = mock(InstitutionalScopePort.class);
     private final SesionProcedenciaQueryPort procedenciaPort = mock(SesionProcedenciaQueryPort.class);
+    private final RealtimeAudienciaQueryPort ambitoGrupoPort = mock(RealtimeAudienciaQueryPort.class);
     private ConsultarAsistenciaProgramaUseCaseImpl useCase;
 
     @BeforeEach
     void preparar() {
-        useCase = new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, procedenciaPort);
+        useCase = new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, procedenciaPort, ambitoGrupoPort);
+        when(ambitoGrupoPort.consultar(any(), any())).thenReturn(new RealtimeAudienciaQueryPort.Audiencias(false, false, true));
         when(scopePort.findProgramaIdByCoordinadorUsuario(COORDINADOR)).thenReturn(Optional.of(PROGRAMA));
     }
 
     @Test
     void constructor_rechaza_dependencias_nulas() {
         assertThrows(NullPointerException.class,
-                () -> new ConsultarAsistenciaProgramaUseCaseImpl(null, scopePort, procedenciaPort));
+                () -> new ConsultarAsistenciaProgramaUseCaseImpl(null, scopePort, procedenciaPort, ambitoGrupoPort));
         assertThrows(NullPointerException.class,
-                () -> new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, null, procedenciaPort));
+                () -> new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, null, procedenciaPort, ambitoGrupoPort));
         assertThrows(NullPointerException.class,
-                () -> new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, null));
+                () -> new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, null, ambitoGrupoPort));
+        assertThrows(NullPointerException.class,
+                () -> new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, procedenciaPort, null));
+    }
+
+    @Test
+    void V2B_106_sesiones_de_un_grupo_fuera_del_ambito_del_coordinador_es_403_sin_consultar() {
+        when(ambitoGrupoPort.consultar(COORDINADOR, GRUPO)).thenReturn(new RealtimeAudienciaQueryPort.Audiencias(false, false, false));
+
+        final ForbiddenException e = assertThrows(ForbiddenException.class,
+                () -> useCase.consultarSesionesGrupo(COORDINADOR, GRUPO, null, null, 1, 10));
+
+        assertEquals(MensajeUsuarioErrorCode.ACC_APP_017, e.getErrorDefinition().orElseThrow());
+        verifyNoInteractions(procedenciaPort);
+        verify(queryPort, org.mockito.Mockito.never()).consultarSesionesGrupo(any(), any(), any(), any(), anyInt(), anyInt());
     }
 
     @Test

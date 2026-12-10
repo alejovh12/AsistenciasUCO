@@ -5,6 +5,7 @@ import co.edu.uco.asistenciasuco.application.features.coordinador.consultarasist
 import co.edu.uco.asistenciasuco.application.features.coordinador.consultarasistenciaprograma.usecase.ConsultarAsistenciaProgramaUseCase;
 import co.edu.uco.asistenciasuco.application.features.coordinador.consultarasistenciaprograma.usecase.impl.ConsultarAsistenciaProgramaUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeAudienciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionProcedenciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
 import org.springframework.context.annotation.Bean;
@@ -16,8 +17,8 @@ public class AsistenciaProgramaWiringConfiguration {
 
     @Bean ConsultarAsistenciaProgramaUseCase consultarAsistenciaProgramaUseCase(
             final AsistenciaProgramaQueryPort queryPort, final InstitutionalScopePort scopePort,
-            final SesionProcedenciaQueryPort procedenciaPort) {
-        return new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, procedenciaPort);
+            final SesionProcedenciaQueryPort procedenciaPort, final RealtimeAudienciaQueryPort ambitoGrupoPort) {
+        return new ConsultarAsistenciaProgramaUseCaseImpl(queryPort, scopePort, procedenciaPort, ambitoGrupoPort);
     }
 
     @Bean ConsultarAsistenciaProgramaInputPort consultarAsistenciaProgramaInputPort(

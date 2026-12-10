@@ -75,4 +75,15 @@ class SolicitarRevisionAsistenciaDomainTest {
         final var textoLargo = "a".repeat(301);
         assertThrows(ValidationException.class, () -> new SolicitarRevisionAsistenciaDomain(SESION, "CAT", textoLargo, null, USUARIO));
     }
+
+    /** E2E P2 (V2B-148): la justificacion exige entre 10 y 300 caracteres (despues de recortar), como el formulario. */
+    @Test
+    void la_justificacion_exige_entre_10_y_300_caracteres() {
+        assertThrows(ValidationException.class, () -> new SolicitarRevisionAsistenciaDomain(SESION, "CAT", "123456789", null, USUARIO));
+        assertThrows(ValidationException.class, () -> new SolicitarRevisionAsistenciaDomain(SESION, "CAT", "   123456789   ", null, USUARIO));
+        assertEquals("1234567890", new SolicitarRevisionAsistenciaDomain(SESION, "CAT", "1234567890", null, USUARIO).getJustificacion());
+        assertEquals(300, new SolicitarRevisionAsistenciaDomain(SESION, "CAT", "a".repeat(300), null, USUARIO).getJustificacion().length());
+        assertThrows(ValidationException.class, () -> new SolicitarRevisionAsistenciaDomain(SESION, "CAT", "a".repeat(301), null, USUARIO));
+        assertEquals("C", new SolicitarRevisionAsistenciaDomain(SESION, "C", "motivo valido", null, USUARIO).getCategoria());
+    }
 }

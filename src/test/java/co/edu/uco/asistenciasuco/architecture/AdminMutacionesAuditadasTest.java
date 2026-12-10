@@ -36,9 +36,11 @@ class AdminMutacionesAuditadasTest {
 
     private static final String PREFIJO_ADMIN = "/api/v1/admin/";
     private static final Set<RequestMethod> MUTACIONES = Set.of(RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH, RequestMethod.DELETE);
-    /** Sin escritura: renderizan o validan y no cambian estado (CONTRACT v2 §7.2). */
+    /** Sin escritura (renderizan o validan y no cambian estado, CONTRACT v2 §7.2) o auditadas una sola vez dentro del SP que las ejecuta. */
     private static final Set<String> EXCEPCIONES = Set.of(
-            "POST /api/v1/admin/notificaciones/plantillas/{tipo}/vista-previa");
+            "POST /api/v1/admin/notificaciones/plantillas/{tipo}/vista-previa",
+            // E2E P3 N10: la audita el SP dentro de su transaccion (un solo evento; el historial de cierres lee su metadato `procesados`).
+            "POST /api/v1/admin/cierre-masivo");
 
     @Test
     void toda_mutacion_de_admin_esta_auditada_salvo_las_excepciones_listadas() {

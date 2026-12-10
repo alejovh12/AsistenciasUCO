@@ -13,6 +13,7 @@ import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaP
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort.GrupoProgramaProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort.Pagina;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort.SesionGrupoProjection;
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeAudienciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionProcedenciaQueryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.InstitutionalScopePort;
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorDefinition;
@@ -29,7 +30,8 @@ import java.util.UUID;
 
 /**
  * HU064/HU060/HU061. Exige un coordinador con programa (403 si no lo tiene) y valida paginacion y filtros; el
- * aislamiento por programa lo garantiza el provider DB, que filtra por el usuario ejecutor.
+ * aislamiento por programa lo garantiza el provider DB, que filtra por el usuario ejecutor. Las sesiones de un grupo ademas exigen
+ * el ambito del grupo (programa responsable, ACC_APP_017).
  */
 public final class ConsultarAsistenciaProgramaUseCaseImpl implements ConsultarAsistenciaProgramaUseCase {
 
@@ -40,13 +42,16 @@ public final class ConsultarAsistenciaProgramaUseCaseImpl implements ConsultarAs
     private final AsistenciaProgramaQueryPort queryPort;
     private final InstitutionalScopePort scopePort;
     private final SesionProcedenciaQueryPort procedenciaPort;
+    private final RealtimeAudienciaQueryPort ambitoGrupoPort;
 
     public ConsultarAsistenciaProgramaUseCaseImpl(final AsistenciaProgramaQueryPort queryPort,
                                                   final InstitutionalScopePort scopePort,
-                                                  final SesionProcedenciaQueryPort procedenciaPort) {
+                                                  final SesionProcedenciaQueryPort procedenciaPort,
+                                                  final RealtimeAudienciaQueryPort ambitoGrupoPort) {
         this.queryPort = Objects.requireNonNull(queryPort, "AsistenciaProgramaQueryPort es obligatorio.");
         this.scopePort = Objects.requireNonNull(scopePort, "InstitutionalScopePort es obligatorio.");
         this.procedenciaPort = Objects.requireNonNull(procedenciaPort, "SesionProcedenciaQueryPort es obligatorio.");
+        this.ambitoGrupoPort = Objects.requireNonNull(ambitoGrupoPort, "RealtimeAudienciaQueryPort es obligatorio.");
     }
 
     @Override
@@ -70,6 +75,11 @@ public final class ConsultarAsistenciaProgramaUseCaseImpl implements ConsultarAs
         exigirId(idGrupo, MensajeUsuarioErrorCode.VAL_APP_058);
         if (!ObjectHelper.isNull(desde) && !ObjectHelper.isNull(hasta) && desde.isAfter(hasta)) {
             throw new ValidationException(MensajeUsuarioErrorCode.VAL_APP_037);
+        }
+        // E2E P3 (V2B-106, Ola 3 F-07): un solo ambito (el del canal realtime, calculado en la BD): el coordinador solo ve las sesiones
+        // de los grupos cuyo programa responsable coordina; otro grupo (de asignatura compartida o no) es 403 ACC_APP_017.
+        if (!ambitoGrupoPort.consultar(usuario, idGrupo).esAmbitoLectura()) {
+            throw new ForbiddenException(MensajeUsuarioErrorCode.ACC_APP_017);
         }
         final Pagina<SesionGrupoProjection> sesiones =
                 queryPort.consultarSesionesGrupo(usuario, idGrupo, desde, hasta, pagina(pagina), tamano(tamano));

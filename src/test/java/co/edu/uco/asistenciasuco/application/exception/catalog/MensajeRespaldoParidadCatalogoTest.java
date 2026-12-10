@@ -33,6 +33,8 @@ class MensajeRespaldoParidadCatalogoTest {
     private static final Set<String> RESPALDO_SIN_PARAMETROS_A_PROPOSITO = Set.of(
             "ADS_005", "PRM_004", "PRM_005", "PRM_006", "PRM_007", "PRM_009", "ERR_RESPUESTA_RECLAMO_LONGITUD_INVALIDA",
             "TOM_004", "TOM_012", "RCN_003", "RCN_004", "RCN_006", "RCN_012", "SES_013", "SES_021",
+            // E2E P2 (migracion 116): periodo con sus fechas, dia festivo con su fecha y duracion minima con sus minutos
+            "SES_035", "SES_036", "SES_037",
             // el catalogo agrega "y terminar en {}" (dominio institucional)
             "VCE_001");
 

@@ -132,6 +132,8 @@ respaldo si la versión activa no puede renderizarse con los datos recibidos (po
 | `PROPUESTA_CANCELACION` | Propuesta de cancelación por inasistencia: aviso al coordinador (o al decano por escalamiento). | `resolutor*`, `estudiante*`, `grupo*`, `docente*`, `porcentaje*`, `motivo*`, `limite`, `escalamiento` |
 | `RECESO_CLASES_CANCELADAS_DOCENTE` | Receso académico: resumen al docente titular de sus clases canceladas ese día. | `docente*`, `fecha*`, `motivo*`, `clases*` |
 | `RECESO_CLASES_CANCELADAS_ESTUDIANTE` | Receso académico: resumen al estudiante de las clases canceladas ese día. | `estudiante*`, `fecha*`, `motivo*`, `clases*` |
+| `FESTIVO_CLASES_CANCELADAS_DOCENTE` | Día festivo: resumen al docente titular de sus clases canceladas por la carga de festivos. | `docente*`, `motivo*`, `clases*` |
+| `FESTIVO_CLASES_CANCELADAS_ESTUDIANTE` | Día festivo: resumen al estudiante de las clases canceladas por la carga de festivos. | `estudiante*`, `motivo*`, `clases*` |
 | `RECLAMO_ASISTENCIA_RADICADO` | Solicitud de revisión de asistencia radicada por el estudiante: aviso al docente titular. | `grupo*`, `estudiante*`, `fecha*`, `motivo` |
 | `RECLAMO_ASISTENCIA_RESUELTO` | Solicitud de revisión de asistencia resuelta por el docente: aviso al estudiante. | `grupo*`, `fecha*`, `estado*`, `observacion` |
 | `REGISTRO_CUENTA_EXISTENTE` | Registro por QR con una cuenta que ya existe: aviso al titular de la cuenta, con cómo ingresar o recuperar su contraseña. | `enlace*` |

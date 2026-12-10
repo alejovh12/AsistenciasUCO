@@ -8,6 +8,8 @@ last-reviewed: 2026-09-20
 
 # Identity Provisioning — Keycloak Admin API
 
+> **Contingencia (2026-12-10).** Este documento describe el adaptador `legacy` del Keycloak propio, activo solo con `app.adapters.identity.provider=legacy` y `app.adapters.security.provider=legacy`. El proveedor vigente es Security Baseline (`baseline`, predeterminado); consulte `AsistenciasUCO-Infra/docs/runbooks/PRUEBAS_LOCALES.md`.
+
 Este documento describe cómo AsistenciasUCO provisiona cuentas institucionales en Keycloak
 mediante su Admin REST API. Complementa
 `docs/security/runtime-security-provider-architecture.md` (que cubre *runtime authentication*,

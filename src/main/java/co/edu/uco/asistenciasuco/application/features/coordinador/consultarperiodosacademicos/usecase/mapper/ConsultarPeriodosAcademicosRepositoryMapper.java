@@ -18,7 +18,8 @@ public final class ConsultarPeriodosAcademicosRepositoryMapper {
                 projection.fechaInicio(),
                 projection.fechaFin(),
                 projection.anio(),
-                projection.estado()
+                projection.estado(),
+                projection.cierreEjecutado()
         );
     }
 }

@@ -133,39 +133,6 @@ public class AlertaInasistenciaJpaRepository implements AlertaInasistenciaReposi
         return new ResultadoResolutores(entero(c.get(0)), entero(c.get(1)), entero(c.get(2)), novedadesResolutores(texto(c.get(3))));
     }
 
-    /** E2E H-19: lectura de la vista {@code uv_revision_cancelacion}; los estados salen de las banderas de su catalogo, no de codigos fijos. */
-    static final String SQL_PENDIENTES_DOCENTE_GRUPO = """
-            SELECT TOP (:limite) r.id, r.idUsuarioDocenteTitular, r.idEstudianteGrupo, r.idGrupo
-            FROM dbo.uv_revision_cancelacion r
-            WHERE r.idGrupo = :idGrupo AND r.requiereAccionDocente = 1 AND r.esFinal = 0
-            ORDER BY r.fechaCreacionUtc DESC
-            """;
-    static final String SQL_PENDIENTES_DOCENTE_MATRICULA = """
-            SELECT TOP (:limite) r.id, r.idUsuarioDocenteTitular, r.idEstudianteGrupo, r.idGrupo
-            FROM dbo.uv_revision_cancelacion r
-            WHERE r.idGrupo = :idGrupo AND r.idEstudianteGrupo = :idEstudianteGrupo AND r.requiereAccionDocente = 1 AND r.esFinal = 0
-            ORDER BY r.fechaCreacionUtc DESC
-            """;
-
-    @Override
-    public List<RevisionPendienteDocente> consultarRevisionesPendientesDocente(final UUID grupoId, final UUID estudianteGrupoId, final int limite) {
-        return JpaQueryExecutor.execute("consultarRevisionesPendientesDocente", "No fue posible consultar las revisiones pendientes del docente.", () -> {
-            final jakarta.persistence.Query query = entityManager.createNativeQuery(
-                            estudianteGrupoId == null ? SQL_PENDIENTES_DOCENTE_GRUPO : SQL_PENDIENTES_DOCENTE_MATRICULA)
-                    .setParameter("limite", limite)
-                    .setParameter(PARAM_ID_GRUPO, grupoId);
-            if (estudianteGrupoId != null) {
-                query.setParameter(PARAM_ID_ESTUDIANTE_GRUPO, estudianteGrupoId);
-            }
-            final List<RevisionPendienteDocente> revisiones = new ArrayList<>();
-            for (final Object fila : query.getResultList()) {
-                final Object[] c = (Object[]) fila;
-                revisiones.add(new RevisionPendienteDocente(uuid(c[0]), uuid(c[1]), uuid(c[2]), uuid(c[3])));
-            }
-            return revisiones;
-        });
-    }
-
     // ------------------------------------------------------------------ JSON de las novedades
 
     static List<NovedadAlerta> novedades(final String json) {

@@ -172,4 +172,31 @@ class FacultadJpaRepositoryTest {
         verify(query).setMaxResults(1);
     }
 
+
+    @Test
+    void consultarIndicadoresFacultades_mapea_la_fila_unica_y_exige_cuatro_columnas() {
+        final EntityManager entityManager = mock(EntityManager.class);
+        final jakarta.persistence.Query query = mock(jakarta.persistence.Query.class);
+        final FacultadJpaRepository repository = new FacultadJpaRepository(entityManager, mock(JpaProcedureExecutor.class));
+        final UUID actorId = UUID.fromString("99999999-8888-7777-6666-555555555555");
+        CorrelationIdContext.set(CORRELATION_ID);
+        when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+        when(query.setParameter(anyString(), org.mockito.ArgumentMatchers.any())).thenReturn(query);
+        when(query.getResultList()).thenReturn(java.util.Collections.<Object>singletonList(new Object[]{7, 5, 2, 4}));
+
+        final var indicadores = repository.consultarIndicadoresFacultades(actorId);
+
+        verify(entityManager).createNativeQuery(FacultadJpaRepository.SQL_INDICADORES_FACULTADES);
+        verify(query).setParameter("idUsuario", actorId);
+        verify(query).setParameter("idCorrelacion", CORRELATION_ID);
+        assertEquals(7, indicadores.total());
+        assertEquals(5, indicadores.activas());
+        assertEquals(2, indicadores.inactivas());
+        assertEquals(4, indicadores.conDecano());
+
+        when(query.getResultList()).thenReturn(java.util.Collections.<Object>singletonList(new Object[]{1, 2}));
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> repository.consultarIndicadoresFacultades(actorId));
+        when(query.getResultList()).thenReturn(List.of());
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> repository.consultarIndicadoresFacultades(actorId));
+    }
 }

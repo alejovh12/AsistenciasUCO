@@ -1,7 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.filter;
 
 import co.edu.uco.asistenciasuco.infrastructure.ratelimit.SlidingWindowRateLimiter;
-import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.SecurityErrorCode;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.MatriculaQrPublicaController;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.security.handler.SecurityErrorResponseWriter;
 import jakarta.servlet.FilterChain;
@@ -12,6 +11,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import co.edu.uco.asistenciasuco.application.features.matriculaqr.exception.MatriculaQrErrorCode;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.function.IntSupplier;
@@ -58,7 +58,7 @@ public final class MatriculaQrRateLimitFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         final int limite = Math.max(1, limitePorMinuto.getAsInt());
         if (!limiter.tryAcquire("ip:" + ipResolver.resolve(request), limite)) {
-            responseWriter.write(request, response, HttpStatus.TOO_MANY_REQUESTS, SecurityErrorCode.TOO_MANY_REQUESTS);
+            responseWriter.write(request, response, HttpStatus.TOO_MANY_REQUESTS, MatriculaQrErrorCode.MQR_003);
             return;
         }
         filterChain.doFilter(request, response);

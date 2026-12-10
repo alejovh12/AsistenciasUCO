@@ -11,12 +11,12 @@ Derivar pruebas RED de requisitos y contratos, y validar tests, cobertura, arqui
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [TESTING_STANDARD.md](../../../docs/testing/TESTING_STANDARD.md)
 - [VALIDATION_RUNBOOK.md](../../../docs/testing/VALIDATION_RUNBOOK.md)
 - [backend-validation-guide.md](../../../docs/testing/backend-validation-guide.md)
-- [DEFINITION_OF_DONE.md](../../../docs/baseline/DEFINITION_OF_DONE.md)
+- [DEFINITION_OF_DONE.md](../../../docs/baseline/DEFINITION_OF_DONE.md) (copia del Backend; la DoD vigente del proyecto está en Infra)
 
 ## Reglas obligatorias
 
@@ -30,7 +30,7 @@ Tester: no src/main/**, contratos aprobados, pom.xml ni runtime config. Implemen
 
 ## Quality gates
 
-Gates reales en TESTING_STANDARD: verify, ArchUnit, líneas ≥80 %/ramas ≥70 %, integración cuando aplica y revisión de skips.
+Gates reales en TESTING_STANDARD: verify, ArchUnit, gate mínimo JaCoCo del `pom.xml` (LINE ≥80 % / BRANCH ≥70 %), integración cuando aplica (`integration.yml` corre en cada PR) y revisión de skips. La meta del proyecto es 100 % de líneas y ramas en lógica nuclear; el gate es solo el mínimo.
 
 ## Evidencia esperada
 

@@ -8,6 +8,8 @@ last-reviewed: 2026-09-20
 
 # Configuración externa requerida en Keycloak — Service Account administrativo
 
+> **Contingencia (2026-12-10).** Este runbook aplica al Keycloak propio, activo solo con `app.adapters.identity.provider=legacy` y `app.adapters.security.provider=legacy`. El proveedor vigente es Security Baseline (`baseline`, predeterminado); consulte `AsistenciasUCO-Infra/docs/runbooks/PRUEBAS_LOCALES.md`.
+
 Este documento describe la configuración que debe existir en Keycloak para que
 `KeycloakIdentityProviderAdapter` funcione. Esta configuración es **externa al backend**: el
 backend de negocio nunca crea clients, scopes ni el realm en runtime (ver diferenciación más

@@ -11,7 +11,7 @@ Preservar logs, metrics, traces y correlation ID al cambiar o revisar comportami
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [infrastructure-structure.md](../../../docs/architecture/infrastructure-structure.md)
 - [adapter-composition-standard.md](../../../docs/architecture/adapter-composition-standard.md)

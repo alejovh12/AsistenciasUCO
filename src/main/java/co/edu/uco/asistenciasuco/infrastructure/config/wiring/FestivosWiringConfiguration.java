@@ -4,6 +4,7 @@ import co.edu.uco.asistenciasuco.application.features.festivos.asegurarfestivos.
 import co.edu.uco.asistenciasuco.application.features.festivos.asegurarfestivos.usecase.impl.AsegurarFestivosPeriodoUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.festivos.cargarfestivosautomatico.primaryports.CargarFestivosAutomaticoInputPort;
 import co.edu.uco.asistenciasuco.application.features.festivos.cargarfestivosautomatico.usecase.impl.CargarFestivosAutomaticoUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.festivos.common.AvisarSesionesCanceladasPorFestivoService;
 import co.edu.uco.asistenciasuco.application.features.festivos.common.CargaAnualFestivosService;
 import co.edu.uco.asistenciasuco.application.features.festivos.common.FestivosParametros;
 import co.edu.uco.asistenciasuco.application.features.festivos.common.ObtenerFestivosConRespaldoService;
@@ -14,6 +15,8 @@ import co.edu.uco.asistenciasuco.application.features.festivos.consultarsesiones
 import co.edu.uco.asistenciasuco.application.features.festivos.recargarfestivos.primaryports.RecargarFestivosAnioInputPort;
 import co.edu.uco.asistenciasuco.application.features.festivos.recargarfestivos.usecase.impl.RecargarFestivosAnioUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.DiaFestivoRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.vault.SecretVaultPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.scheduler.CargaFestivosScheduler;
@@ -85,10 +88,21 @@ public class FestivosWiringConfiguration {
     public RecargarFestivosAnioInputPort recargarFestivosAnioInputPort(
             final FestivosParametros festivosParametros,
             final ObtenerFestivosConRespaldoService obtenerFestivosConRespaldoService,
-            final DiaFestivoRepositoryPort diaFestivoRepositoryPort
+            final DiaFestivoRepositoryPort diaFestivoRepositoryPort,
+            final AvisarSesionesCanceladasPorFestivoService avisarSesionesCanceladasPorFestivoService
     ) {
         return new RecargarFestivosAnioUseCaseImpl(festivosParametros, obtenerFestivosConRespaldoService,
-                diaFestivoRepositoryPort);
+                diaFestivoRepositoryPort, avisarSesionesCanceladasPorFestivoService);
+    }
+
+    /** E2E P3 F-09: aviso (correo y evento realtime) de las sesiones que cancela la recarga de festivos. */
+    @Bean
+    public AvisarSesionesCanceladasPorFestivoService avisarSesionesCanceladasPorFestivoService(
+            final DiaFestivoRepositoryPort diaFestivoRepositoryPort,
+            final NotificacionPort notificacionPort,
+            final RealtimePublisherPort realtimePublisherPort
+    ) {
+        return new AvisarSesionesCanceladasPorFestivoService(diaFestivoRepositoryPort, notificacionPort, realtimePublisherPort);
     }
 
     @Bean

@@ -24,10 +24,10 @@ public final class SolicitarRevisionAsistenciaRequestValidator implements Valida
             builder.add("justificacion", ValidationErrorType.REQUIRED, "La justificacion es obligatoria.");
         } else {
             builder.addIf(
-                    !ValidationHelper.isLengthBetween(request.getJustificacion().trim(), 1, 300),
+                    !ValidationHelper.isLengthBetween(request.getJustificacion().trim(), 10, 300),
                     "justificacion",
                     ValidationErrorType.INVALID_LENGTH,
-                    "La justificacion debe tener entre 1 y 300 caracteres."
+                    "La justificacion debe tener entre 10 y 300 caracteres."
             );
         }
         // CULM-001 D.2 (CONTRACT D 3.3): el campo legado y la lista nueva no se admiten a la vez; la lista no admite elementos nulos.

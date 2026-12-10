@@ -6,6 +6,7 @@ import co.edu.uco.asistenciasuco.application.exception.validation.ValidationExce
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.MatriculaQrAccesoPolicy;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.usecase.RegistrarEstudiantePorTokenUseCase;
 import co.edu.uco.asistenciasuco.application.features.usuario.correoinstitucional.CorreoInstitucionalPolicy;
+import co.edu.uco.asistenciasuco.application.features.usuario.domain.rules.PasswordRegistroRule;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CrearCuentaIdentidadDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion;
@@ -14,6 +15,8 @@ import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeEve
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.MatriculaQrRepositoryPort;
 import co.edu.uco.asistenciasuco.application.security.InstitutionalRole;
+import co.edu.uco.asistenciasuco.application.features.identidad.sincronizarcuenta.DesfaseIdentidadRegistrador;
+import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,6 +50,7 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
     private final NotificacionPort notificacionPort;
     private final RealtimePublisherPort realtime;
     private final String urlPlataforma;
+    private final UsuarioSincronizacionIdentidadPort desfases;
 
     /** Sin URL de la plataforma: el aviso de cuenta existente nombra la plataforma sin enlace. */
     public RegistrarEstudiantePorTokenUseCaseImpl(
@@ -69,6 +73,19 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
             final RealtimePublisherPort realtime,
             final String urlPlataforma
     ) {
+        this(acceso, correoPolicy, repositorio, identityProvider, notificacionPort, realtime, urlPlataforma, null);
+    }
+
+    public RegistrarEstudiantePorTokenUseCaseImpl(
+            final MatriculaQrAccesoPolicy acceso,
+            final CorreoInstitucionalPolicy correoPolicy,
+            final MatriculaQrRepositoryPort repositorio,
+            final IdentityProviderPort identityProvider,
+            final NotificacionPort notificacionPort,
+            final RealtimePublisherPort realtime,
+            final String urlPlataforma,
+            final UsuarioSincronizacionIdentidadPort desfases
+    ) {
         this.acceso = Objects.requireNonNull(acceso, "MatriculaQrAccesoPolicy es obligatoria.");
         this.correoPolicy = Objects.requireNonNull(correoPolicy, "CorreoInstitucionalPolicy es obligatoria.");
         this.repositorio = Objects.requireNonNull(repositorio, "MatriculaQrRepositoryPort es obligatorio.");
@@ -76,6 +93,7 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
         this.notificacionPort = Objects.requireNonNull(notificacionPort, "NotificacionPort es obligatorio.");
         this.realtime = Objects.requireNonNull(realtime, "RealtimePublisherPort es obligatorio.");
         this.urlPlataforma = urlPlataforma == null ? "" : urlPlataforma.strip();
+        this.desfases = desfases;
     }
 
     @Override
@@ -85,6 +103,8 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
         acceso.exigirRedCampus(comando.direccionIp());
         ValidarTokenMatriculaUseCaseImpl.exigirUnaSolaCredencial(comando.token(), comando.pin());
         exigirDatos(comando);
+        // V2B-211: la misma politica de clave del resto del sistema, antes de tocar la DB o el IdP.
+        PasswordRegistroRule.resolver(comando.password(), comando.numeroIdentificacion());
         // IDENT-001: se rechaza antes de tocar la DB o el IdP; el SP repite la regla como autoridad final.
         correoPolicy.exigir(comando.correo());
 
@@ -136,8 +156,10 @@ public final class RegistrarEstudiantePorTokenUseCaseImpl implements RegistrarEs
                         matricula.idUsuario());
                 return false;
             }
-            throw new InternalApplicationException(
-                    "No fue posible completar el aprovisionamiento de identidad del estudiante matriculado por QR.", exception);
+            // N2: la matricula ya esta confirmada; la cuenta queda pendiente de sincronizacion (se reconcilia) y no se envia aviso
+            // de verificacion porque aun no hay cuenta. La respuesta es la misma que la de un alta nueva (H-40).
+            DesfaseIdentidadRegistrador.aprovisionamientoPendiente(desfases, matricula.idUsuario(), exception, LOGGER);
+            return false;
         }
     }
 

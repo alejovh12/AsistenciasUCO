@@ -68,6 +68,44 @@ class SecurityBaselinePepCircuitBreakerTest {
         assertEquals(PepDecision.Outcome.UNAVAILABLE, client.evaluate(bearerRequest(), "corr-3").outcome());
     }
 
+    /**
+     * F-13: tras caer y volver el PEP, el breaker pasa a semiabierto por si solo y cierra con las primeras decisiones sanas;
+     * las peticiones vuelven a ser ALLOW sin reiniciar el backend.
+     */
+    @Test
+    void F13_el_pep_que_vuelve_cierra_el_breaker_solo_y_las_peticiones_vuelven_a_permitirse() throws Exception {
+        final AtomicInteger llamadas = new AtomicInteger();
+        server = server(503, llamadas);
+        final int puerto = server.getAddress().getPort();
+        final CircuitBreaker breaker = CircuitBreaker.of("securityBaselinePep", CircuitBreakerConfig.custom()
+                .slidingWindowSize(2).minimumNumberOfCalls(2).failureRateThreshold(50)
+                .waitDurationInOpenState(Duration.ofMillis(200))
+                .automaticTransitionFromOpenToHalfOpenEnabled(true)
+                .permittedNumberOfCallsInHalfOpenState(3)
+                .build());
+        final SecurityBaselinePepClient client = client(breaker);
+        client.evaluate(bearerRequest(), "c1");
+        client.evaluate(bearerRequest(), "c2");
+        assertEquals(CircuitBreaker.State.OPEN, breaker.getState());
+
+        server.stop(0);
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
+        server.createContext("/internal/v1/embedded-access-decisions", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            exchange.getResponseHeaders().add("X-Decision-Id", "decision-1");
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+        });
+        server.start();
+        Thread.sleep(400);
+
+        for (int i = 0; i < 3; i++) {
+            assertEquals(PepDecision.Outcome.ALLOW, client.evaluate(bearerRequest(), "c" + i).outcome());
+        }
+        assertEquals(CircuitBreaker.State.CLOSED, breaker.getState());
+        assertEquals(PepDecision.Outcome.ALLOW, client.evaluate(bearerRequest(), "c-final").outcome());
+    }
+
     @Test
     void denegaciones_401_y_403_son_respuestas_sanas_y_no_abren_el_breaker() throws Exception {
         final AtomicInteger llamadas = new AtomicInteger();

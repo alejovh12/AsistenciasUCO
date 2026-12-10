@@ -113,23 +113,20 @@ class AvisoDocenteUmbralCancelacionIT {
     }
 
     /**
-     * E2E H-19: una revision rechazada por el coordinador se reabre (misma fila, de vuelta a PENDIENTE_DOCENTE) cuando el porcentaje supera el
-     * del rechazo; la reapertura no trae novedad en {@code novedadesJSON}, pero el docente titular recibe el mismo correo y el mismo evento
-     * que con una revision nueva.
+     * Decision 5B del 2026-12-10 (se retira la regla H-19): una revision rechazada por el coordinador ya no se reabre sola aunque el porcentaje
+     * suba; el motor no cambia su estado, no registra el evento REABRIR ni vuelve a avisar al docente (el docente la propone de nuevo cuando quiera).
      */
     @Test
-    void al_reabrirse_una_revision_rechazada_se_avisa_otra_vez_al_docente_titular() {
+    void una_revision_rechazada_no_se_reabre_ni_se_vuelve_a_avisar() {
         final String etiqueta = crearMatriculaSobreUmbral();
         final Map<String, Object> candidata = jdbc.queryForList("""
-                SELECT TOP 1 r.idEstudianteGrupo AS matricula, r.idGrupo AS grupo, d.usuario AS docenteUsuario
+                SELECT TOP 1 r.idEstudianteGrupo AS matricula, r.idGrupo AS grupo
                 FROM dbo.uv_resumen_asistencia_estudiante_grupo r
                 INNER JOIN dbo.Grupo g ON g.id = r.idGrupo
-                INNER JOIN dbo.Docente d ON d.id = g.docente
                 WHERE r.codigoEstadoEstudiante = N'A' AND r.porcentajeInasistencia >= r.umbralPerdida AND r.horasDictadas > 0
                   AND g.nombre = ?""", etiqueta).getFirst();
         final String matricula = String.valueOf(candidata.get("matricula"));
         final UUID grupo = UUID.fromString(String.valueOf(candidata.get("grupo")));
-        final String docenteUsuario = String.valueOf(candidata.get("docenteUsuario"));
         jdbc.update("DELETE FROM dbo.RevisionCancelacionHistorial WHERE revision IN (SELECT id FROM dbo.RevisionCancelacion WHERE estudianteGrupo = ?)", matricula);
         jdbc.update("DELETE FROM dbo.RevisionCancelacion WHERE estudianteGrupo = ?", matricula);
         jdbc.update("DELETE FROM dbo.AlertaInasistencia WHERE estudianteGrupo = ?", matricula);
@@ -149,29 +146,18 @@ class AvisoDocenteUmbralCancelacionIT {
                 INNER JOIN dbo.Grupo g ON g.id = eg.grupo
                 INNER JOIN dbo.Docente d ON d.id = g.docente
                 WHERE r.estudianteGrupo = ?""", matricula);
-        final int avisosAntes = contarAvisos(revision);
-        assertEquals(1, avisosAntes, "La revision nueva ya genero su unico aviso.");
+        assertEquals(1, contarAvisos(revision), "La revision nueva ya genero su unico aviso.");
 
         evaluador.evaluarYAvisar(grupo, UUID.fromString(matricula));
 
-        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM dbo.RevisionCancelacion WHERE estudianteGrupo = ?", Integer.class, matricula),
-                "La reapertura usa la misma fila: nunca dos revisiones por matricula.");
-        assertEquals(1, jdbc.queryForObject("""
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM dbo.RevisionCancelacion WHERE estudianteGrupo = ?", Integer.class, matricula));
+        assertEquals("RECHAZADA", jdbc.queryForObject("""
+                SELECT e.codigo FROM dbo.RevisionCancelacion r INNER JOIN dbo.EstadoRevisionCancelacion e ON e.id = r.estado
+                WHERE r.estudianteGrupo = ?""", String.class, matricula), "El motor ya no reabre la revision rechazada.");
+        assertEquals(0, jdbc.queryForObject("""
                 SELECT COUNT(*) FROM dbo.RevisionCancelacionHistorial h INNER JOIN dbo.RevisionCancelacion r ON r.id = h.revision
                 WHERE r.estudianteGrupo = ? AND h.codigoEvento = N'REABRIR'""", Integer.class, matricula));
-        assertEquals(2, contarAvisos(revision), "La reapertura avisa de nuevo al docente titular, con la misma plantilla.");
-        final String destinatarios = String.valueOf(jdbc.queryForObject(
-                "SELECT TOP 1 destinatarios FROM dbo.NotificacionSaliente WHERE tipo = ? AND datos LIKE ? ORDER BY creadoEn DESC",
-                String.class, Notificacion.TIPO_REVISION_CANCELACION_PENDIENTE, "%" + revision + "%")).toLowerCase();
-        assertTrue(destinatarios.contains(docenteUsuario.toLowerCase()));
-        final ArgumentCaptor<RealtimeEvent> eventos = ArgumentCaptor.forClass(RealtimeEvent.class);
-        verify(realtime, atLeastOnce()).publish(eventos.capture());
-        final List<RealtimeEvent> creadas = eventos.getAllValues().stream()
-                .filter(e -> AvisoAlertasInasistenciaService.EVENTO_REVISION_CREADA.equals(e.type())
-                        && revision.equals(String.valueOf(e.payload().get("revision")).toLowerCase())).toList();
-        assertEquals(2, creadas.size(), "Un evento por la creacion y otro por la reapertura.");
-        assertEquals(java.util.Set.of(UUID.fromString(docenteUsuario)), creadas.get(1).destinatariosUsuario());
-        assertEquals("PENDIENTE_DOCENTE", creadas.get(1).payload().get("estado"));
+        assertEquals(1, contarAvisos(revision), "Sin reapertura no hay un segundo aviso al docente titular.");
     }
 
     private int contarAvisos(final String revision) {

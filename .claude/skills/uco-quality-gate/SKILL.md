@@ -4,7 +4,7 @@ description: Diagnosticar y recuperar Quality Gates de PRs con SonarCloud, JaCoC
 ---
 # uco-quality-gate
 
-Leer AGENTS.md, docs/governance/SOURCE_OF_TRUTH.md, docs/testing/TESTING_STANDARD.md, .github/CI.md y, para PR #15, docs/work-items/QUALITY-PR15-recovery/{PLAN,SONAR_TRIAGE,COVERAGE_MATRIX,TEST_PLAN,VALIDATION}.md.
+Leer AGENTS.md, ../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md, docs/testing/TESTING_STANDARD.md, .github/CI.md y, para PR #15, docs/work-items/QUALITY-PR15-recovery/{PLAN,SONAR_TRIAGE,COVERAGE_MATRIX,TEST_PLAN,VALIDATION}.md.
 
 ## Obligaciones
 - Anclar métricas a SHA, PR, run, fuente y fecha. Sonar New Code Coverage NO equivale a JaCoCo bundle; CodeQL PASS NO implica Sonar Security A.

@@ -10,4 +10,5 @@ description: Workflow for SQL-view paging and UTC session contract validation ag
 4. SQL `Sesion.datetime2` = UTC por contrato, no contiene offset. En API legacy v1 `LocalDateTime` sin offset => ambigüedad; **no reinterpretar** sin ADR. Target v2 explicit RFC3339 offset + respuesta Z, sin reescritura de históricos.
 5. Horarios académicos semanales (`dia` + `LocalTime`) son wall-clock locales y no instantes; requieren TZ institucional si se materializan en fechas.
 6. CI Java25/ArchUnit/Sonar/Trivy ≠ prueba SQL real; `-Pintegration` debe mostrar executed/fail/skip y conexión de proveedor.
-7. Documento final handoff requerido y aprobado antes de comenzar adaptación frontend. Ver `docs/work-items/MAINT-003-backend-utc-pagination-readiness`.
+7. Estándar de paginación HTTP: parámetros `pagina` y `tamano` y respuesta `ApiPageResponse<T>`; las rutas que no lo cumplen están listadas como deuda en `docs/architecture/http-command-query-guidelines.md`.
+8. Documento final handoff requerido y aprobado antes de comenzar adaptación frontend. Ver `docs/work-items/MAINT-003-backend-utc-pagination-readiness`.
