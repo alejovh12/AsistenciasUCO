@@ -10,8 +10,9 @@ last-reviewed: 2026-09-20
 
 ## Linea base actual
 
-SQL Server es el provider de persistencia. Asistencia usa JPA/Hibernate exclusivamente; las demás
-verticales conservan JDBC de forma transitoria mientras avanzan las microfases de LB-008. Los
+SQL Server es el provider de persistencia y toda la persistencia usa Spring Data JPA/Hibernate
+(`*JpaRepository`); ya no queda JDBC en `src/main` (TD-094 cerrada). Las referencias a JDBC transitorio
+en el resto de este inventario son históricas. Los
 commands siguen ejecutando Stored Procedures y las queries siguen consumiendo Views. JPA-02A usa
 el bootstrap estándar de Spring Boot y `JpaTransactionManager`.
 

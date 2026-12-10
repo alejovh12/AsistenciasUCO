@@ -8,7 +8,7 @@ last-reviewed: 2026-09-20
 
 # Protocolo de alineación contractual entre repositorios
 
-Define **cómo** comparar contratos entre DB, backend y frontend. No contiene ninguna comparación; esta se registra en el work item con la plantilla [CONTRACT_MATRIX](../../.claude/templates/CONTRACT_MATRIX.md). Precedencia general en [SOURCE_OF_TRUTH](../governance/SOURCE_OF_TRUTH.md).
+Define **cómo** comparar contratos entre DB, backend y frontend. No contiene ninguna comparación; esta se registra en el work item con la plantilla [CONTRACT_MATRIX](../../.claude/templates/CONTRACT_MATRIX.md). Precedencia general en [SOURCE_OF_TRUTH](../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md).
 
 ## Roles
 
@@ -33,7 +33,7 @@ EVIDENCE → AS-IS OWNER → AS-IS CONSUMER → DIFF → CLASSIFICATION → DECI
 4. **CLASSIFICATION:** asignar un estado por fila.
 5. **DECISION:** el dueño/aprobador resuelve cada `MISMATCH`/`DECISION_REQUIRED`, con referencia versionada.
 6. **CONTRACT FREEZE:** el contrato TARGET se fija a partir del AS-IS y las decisiones; nunca se inventa un TARGET para adaptar después DB o backend.
-7. **TEST PLAN → IMPLEMENTATION:** solo con [DoR](../governance/DEFINITION_OF_READY.md) READY.
+7. **TEST PLAN → IMPLEMENTATION:** solo con [DoR](../../../AsistenciasUCO-Infra/docs/governance/DEFINITION_OF_READY.md) READY.
 
 ## Identidad de la evidencia externa
 
