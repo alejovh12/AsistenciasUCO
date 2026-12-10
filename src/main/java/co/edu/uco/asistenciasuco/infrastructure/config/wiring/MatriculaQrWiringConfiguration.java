@@ -179,11 +179,12 @@ public class MatriculaQrWiringConfiguration {
             final IdentityProviderPort identityProviderPort,
             final NotificacionPort notificacionPort,
             final RealtimePublisherPort realtimePublisherPort,
-            @Value("${asistencias.notificaciones.service.platform-url:}") final String urlPlataforma
+            @Value("${asistencias.notificaciones.service.platform-url:}") final String urlPlataforma,
+            final co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort desfases
     ) {
         return new RegistrarEstudiantePorTokenUseCaseImpl(
                 acceso, correoInstitucionalPolicy, repositorio,
-                identityProviderPort, notificacionPort, realtimePublisherPort, urlPlataforma);
+                identityProviderPort, notificacionPort, realtimePublisherPort, urlPlataforma, desfases);
     }
 
     @Bean

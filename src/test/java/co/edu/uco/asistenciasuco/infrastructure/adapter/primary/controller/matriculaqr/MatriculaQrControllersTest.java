@@ -365,7 +365,7 @@ class MatriculaQrControllersTest {
         assertNotNull(config.cerrarVentanaMatriculaInputPort(scope, repo));
         final var intentos = config.matriculaQrIntentosPolicy(catalogo, config.bloqueoIntentosMatriculaQrPort(100));
         assertNotNull(config.validarTokenMatriculaInputPort(acceso, repo, intentos));
-        assertNotNull(config.registrarEstudiantePorTokenInputPort(acceso, correoPolicy, repo, idp, notif, realtime, "https://asistencia.uco.test"));
+        assertNotNull(config.registrarEstudiantePorTokenInputPort(acceso, correoPolicy, repo, idp, notif, realtime, "https://asistencia.uco.test", mock(co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort.class)));
         assertNotNull(config.matricularEstudianteAutenticadoInputPort(acceso, repo, realtime, mock(NotificacionPort.class), intentos));
         final var rotarAuto = config.rotarTokensMatriculaAutomaticoInputPort(acceso, emisor, presentador, repo, realtime);
         assertNotNull(config.rotacionTokenMatriculaScheduler(rotarAuto, Duration.ofSeconds(5)));

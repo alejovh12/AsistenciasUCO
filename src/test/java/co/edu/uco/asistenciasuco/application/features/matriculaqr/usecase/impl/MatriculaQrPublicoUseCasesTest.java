@@ -439,14 +439,20 @@ class MatriculaQrPublicoUseCasesTest {
     }
 
     @Test
-    void T29_si_el_proveedor_de_identidad_falla_la_matricula_ya_esta_guardada_y_el_error_es_controlado() {
-        final var useCase = registro();
+    void T29_N2_si_el_proveedor_de_identidad_falla_la_matricula_se_conserva_y_queda_pendiente_de_sincronizacion() {
+        registro();
+        final var desfases = mock(co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort.class);
+        final var useCase = new RegistrarEstudiantePorTokenUseCaseImpl(
+                acceso, correoPolicy, repositorio, identidad, notificaciones, realtime, "", desfases);
         doThrow(new IdentityProviderPort.IdentityProviderException("keycloak caido")).when(identidad).crearCuenta(any());
         final var comando = comandoRegistro(IP_CAMPUS);
 
-        assertThrows(InternalApplicationException.class, () -> useCase.execute(comando));
+        final var resultado = useCase.execute(comando);
 
+        assertEquals(new RegistrarEstudiantePorTokenInputPort.Resultado(GRUPO, "1017555444"), resultado);
         verify(repositorio).registrarPublico(any());
+        verify(desfases).registrar(eq(USUARIO), eq("APROVISIONAR"), anyString());
+        verify(notificaciones, never()).notificar(any());
         verify(identidad, never()).eliminarCuenta(anyString());
     }
 
