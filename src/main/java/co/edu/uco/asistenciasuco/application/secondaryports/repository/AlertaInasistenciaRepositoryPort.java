@@ -3,7 +3,6 @@ package co.edu.uco.asistenciasuco.application.secondaryports.repository;
 import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.ResultadoEvaluacion;
 import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.PaginaAlertas;
 import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.ResultadoResolutores;
-import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.RevisionPendienteDocente;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,13 +23,6 @@ public interface AlertaInasistenciaRepositoryPort {
 
     /** {@code usp_actualizar_resolutores_revisiones_cancelacion} (job). */
     ResultadoResolutores actualizarResolutores(Integer lote);
-
-    /**
-     * E2E H-19: las {@code limite} revisiones del grupo (o de una matricula) que esperan al docente titular, de la mas reciente a la mas
-     * antigua (lectura de {@code uv_revision_cancelacion}). La reapertura de una revision rechazada cuenta en {@code revisionesCreadas} pero
-     * no trae novedad; con ese conteo como limite, las mas recientes son las que acaba de crear o reabrir la evaluacion.
-     */
-    List<RevisionPendienteDocente> consultarRevisionesPendientesDocente(UUID grupoId, UUID estudianteGrupoId, int limite);
 
 
 

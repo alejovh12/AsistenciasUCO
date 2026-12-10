@@ -13,7 +13,9 @@ public enum TomaAsistenciaErrorCode implements ErrorDefinition {
     TOM_003("TOM_003", "Ya hay una toma abierta en esta sesión; ciérrala antes de abrir otra.", ErrorKind.CONFLICT),
     TOM_004("TOM_004", "La sesión ya tiene el máximo de tomas permitido.", ErrorKind.CONFLICT),
     // PC (puntos de control): una toma cerrada solo se corrige mientras no se abra la siguiente; despues, por reclamo.
-    TOM_012("TOM_012", "La toma ya no se puede corregir porque se abrió la toma siguiente. Las correcciones se hacen por reclamo del estudiante.", ErrorKind.CONFLICT);
+    TOM_012("TOM_012", "La toma ya no se puede corregir porque se abrió la toma siguiente. Las correcciones se hacen por reclamo del estudiante.", ErrorKind.CONFLICT),
+    // E2E P2 (V2B-112, migracion 116): una toma recien abierta no se cierra para abrir otra; el texto del catalogo trae la espera.
+    TOM_013("TOM_013", "Acabas de abrir una toma. Espera unos segundos antes de abrir otra.", ErrorKind.CONFLICT);
 
     private final String code;
     private final String defaultMessage;

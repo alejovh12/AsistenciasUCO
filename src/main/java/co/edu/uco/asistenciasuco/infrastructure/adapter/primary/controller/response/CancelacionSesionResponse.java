@@ -15,6 +15,6 @@ public record CancelacionSesionResponse(String tipo, String motivo, String nombr
             return null;
         }
         return new CancelacionSesionResponse(cancelacion.tipo(), cancelacion.motivo(), cancelacion.nombreFestivo(),
-                cancelacion.fechaCancelacionUtc() == null ? null : cancelacion.fechaCancelacionUtc().toString());
+                UtcInstantText.of(cancelacion.fechaCancelacionUtc()));
     }
 }

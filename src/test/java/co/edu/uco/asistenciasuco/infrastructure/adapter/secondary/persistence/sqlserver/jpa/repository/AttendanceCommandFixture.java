@@ -1,6 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
-import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.SesionDePruebaMismoDia;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.CalendarioDeGrupoDePrueba;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.TomaAsistenciaTestSql;
 import co.edu.uco.asistenciasuco.application.features.sesion.common.ContratoHorarioSesion;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionRepositoryPort;
@@ -90,7 +90,9 @@ final class AttendanceCommandFixture {
         // una sesion v1 (procedencia NULL) se rechaza con SES_009. Mismo criterio que AttendanceCommandParityFixture.
         final LocalDateTime inicio = LocalDateTime.now(ZoneOffset.UTC).minusHours(1);
         // SES_028 (DEC-073): la reserva no puede cruzar la medianoche de Bogota (fallaba con el CI entre las 21:00 y las 24:00).
-        final LocalDateTime libre = SesionDePruebaMismoDia.inicioSinCruzarMedianoche(
+        // E2E P2 (migracion 116): ademas cae en un dia del periodo que no es festivo y dentro de la ventana 06:00-22:00 (SES_035,
+        // SES_036, HOR_008); de noche o en un festivo la reserva pasa a las 06:00 del siguiente dia permitido.
+        final LocalDateTime libre = CalendarioDeGrupoDePrueba.de(jdbcTemplate, grupoId).primerInicioUtcValido(
                 primerHuecoLibreDelDocente(LocalDateTime.now(ZoneOffset.UTC).plusHours(1)), java.time.Duration.ofHours(2));
         sesionRepositoryPort.crearSesion(new CrearSesionRepositoryDTO(
                 grupoId, nombreUnico, libre, libre.plusHours(2), docenteUsuarioId, ContratoHorarioSesion.UTC_CONFIRMADO_V2));

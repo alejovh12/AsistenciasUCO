@@ -1,6 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
-import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.SesionDePruebaMismoDia;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.CalendarioDeGrupoDePrueba;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.TomaAsistenciaTestSql;
 import co.edu.uco.asistenciasuco.application.features.sesion.common.ContratoHorarioSesion;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionRepositoryPort;
@@ -103,15 +103,23 @@ final class AttendanceCommandParityFixture {
         return newSession("B-");
     }
 
-    private UUID newSession(final String tag) {
-        final String nombreUnico = IT_PREFIX + tag + UUID.randomUUID().toString().substring(0, 12);
-        // SES-01: el registro ordinario exige la sesion activa con procedencia UTC confirmada (contrato v2).
-        final LocalDateTime inicio = LocalDateTime.now(ZoneOffset.UTC).minusHours(1);
-        // SES_028 (DEC-073): la reserva no puede cruzar la medianoche de Bogota (fallaba con el CI entre las 21:00 y las 24:00).
-        final LocalDateTime libre = SesionDePruebaMismoDia.inicioSinCruzarMedianoche(
-                primerHuecoLibreDelDocente(LocalDateTime.now(ZoneOffset.UTC).plusHours(1)), java.time.Duration.ofHours(2));
+    /**
+     * Sesion aprobada que aun no empieza (no se lleva a la ventana viva): la que se puede reprogramar. E2E P2 (V2B-135, SES_034):
+     * una sesion en curso o con tomas ya no cambia de horario, asi que {@link #newSessionA()} no sirve para probar un ajuste.
+     * Va en el primer dia libre del periodo despues de las sesiones del docente, de 06:00 a 08:00 locales.
+     */
+    UUID newSessionFutura() {
+        final String nombreUnico = IT_PREFIX + "F-" + UUID.randomUUID().toString().substring(0, 12);
+        final LocalDateTime inicio = CalendarioDeGrupoDePrueba.de(jdbcTemplate, grupoId).inicioLibre(java.time.Duration.ofHours(2), null)
+                .withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
         sesionRepositoryPort.crearSesion(new CrearSesionRepositoryDTO(
-                grupoId, nombreUnico, libre, libre.plusHours(2), docenteUsuarioId, ContratoHorarioSesion.UTC_CONFIRMADO_V2));
+                grupoId, nombreUnico, inicio, inicio.plusHours(2), docenteUsuarioId, ContratoHorarioSesion.UTC_CONFIRMADO_V2));
+        final UUID sesion = registrarSesionCreada(nombreUnico);
+        TomaAsistenciaTestSql.aprobarSolicitudDeSesion(jdbcTemplate, sesion.toString());
+        return sesion;
+    }
+
+    private UUID registrarSesionCreada(final String nombreUnico) {
         final List<UUID> encontrada = jdbcTemplate.query(
                 "SELECT id FROM dbo.Sesion WHERE grupo = ? AND nombre = ?",
                 (rs, n) -> UUID.fromString(String.valueOf(rs.getObject("id"))),
@@ -121,9 +129,24 @@ final class AttendanceCommandParityFixture {
             creados.add(new String[]{"Sesion", id.toString()});
         }
         assertEquals(1, encontrada.size(), "La sesion de prueba debe ser resoluble de forma unica por nombre.");
-        TomaAsistenciaTestSql.aprobarSolicitudDeSesion(jdbcTemplate, encontrada.get(0).toString());
-        moverAVentanaViva(encontrada.get(0), inicio, inicio.plusHours(2));
         return encontrada.get(0);
+    }
+
+    private UUID newSession(final String tag) {
+        final String nombreUnico = IT_PREFIX + tag + UUID.randomUUID().toString().substring(0, 12);
+        // SES-01: el registro ordinario exige la sesion activa con procedencia UTC confirmada (contrato v2).
+        final LocalDateTime inicio = LocalDateTime.now(ZoneOffset.UTC).minusHours(1);
+        // SES_028 (DEC-073): la reserva no puede cruzar la medianoche de Bogota (fallaba con el CI entre las 21:00 y las 24:00).
+        // E2E P2 (migracion 116): ademas cae en un dia del periodo que no es festivo y dentro de la ventana 06:00-22:00 (SES_035,
+        // SES_036, HOR_008); de noche o en un festivo la reserva pasa a las 06:00 del siguiente dia permitido.
+        final LocalDateTime libre = CalendarioDeGrupoDePrueba.de(jdbcTemplate, grupoId).primerInicioUtcValido(
+                primerHuecoLibreDelDocente(LocalDateTime.now(ZoneOffset.UTC).plusHours(1)), java.time.Duration.ofHours(2));
+        sesionRepositoryPort.crearSesion(new CrearSesionRepositoryDTO(
+                grupoId, nombreUnico, libre, libre.plusHours(2), docenteUsuarioId, ContratoHorarioSesion.UTC_CONFIRMADO_V2));
+        final UUID sesion = registrarSesionCreada(nombreUnico);
+        TomaAsistenciaTestSql.aprobarSolicitudDeSesion(jdbcTemplate, sesion.toString());
+        moverAVentanaViva(sesion, inicio, inicio.plusHours(2));
+        return sesion;
     }
 
     /** Cabeceras {@code Asistencia} de la sesion (verdad de DB, tabla base). */

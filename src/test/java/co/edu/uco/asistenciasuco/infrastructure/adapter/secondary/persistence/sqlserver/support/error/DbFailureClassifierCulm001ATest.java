@@ -5,6 +5,7 @@ import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenExcepti
 import co.edu.uco.asistenciasuco.application.exception.business.ResourceNotFoundException;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.application.features.admin.exception.DecanoErrorCode;
+import co.edu.uco.asistenciasuco.application.features.asistencia.exception.AsistenciaErrorCode;
 import co.edu.uco.asistenciasuco.application.features.sesion.exception.SesionErrorCode;
 import co.edu.uco.asistenciasuco.crosscutting.exception.ErrorKind;
 import co.edu.uco.asistenciasuco.crosscutting.exception.catalog.CommonErrorCode;
@@ -40,7 +41,10 @@ class DbFailureClassifierCulm001ATest {
 
     @Test
     void rev_007_y_dec_002_son_conflicto() {
-        assertEquals(CommonErrorCode.CONFLICT, DbFailureClassifier.classify(USER, tecnico("REV_007"), "retirarSolicitudRevisionAsistencia"));
+        // E2E P2 (migracion 117): REV_007 conserva su codigo de catalogo (texto institucional); sigue siendo 409.
+        final var rev007 = DbFailureClassifier.classify(USER, tecnico("REV_007"), "retirarSolicitudRevisionAsistencia");
+        assertEquals(AsistenciaErrorCode.REV_007, rev007);
+        assertEquals(ErrorKind.CONFLICT, rev007.kind());
         // F-A-S02 (auditoria en pantalla): DEC_002 conserva su codigo de catalogo (como COO_001) para que el usuario reciba
         // el texto institucional y no el generico de CONFLICT; sigue siendo 409.
         final var dec002 = DbFailureClassifier.classify(USER, tecnico("DEC_002"), "cambiarEstadoDecano");

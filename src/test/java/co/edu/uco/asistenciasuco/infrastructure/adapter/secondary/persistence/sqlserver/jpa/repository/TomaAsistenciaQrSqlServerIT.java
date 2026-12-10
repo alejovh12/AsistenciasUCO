@@ -184,6 +184,13 @@ class TomaAsistenciaQrSqlServerIT {
         registrarLote.execute(new RegistrarAsistenciasTomaInputPort.Comando(primera.toma().idToma(), List.of(
                 new RegistrarAsistenciasTomaInputPort.Registro(e1.estudiante(), "AN")), docente));
 
+        // E2E P2 (V2B-112, migracion 116): una toma abierta hace menos de TOMA_ASISTENCIA/SEGUNDOS_MINIMOS_ENTRE_TOMAS no se cierra para
+        // abrir otra (TOM_013; el doble clic dejaba la primera cerrada con todos en falta). El docente espera ese intervalo y repite.
+        final ConflictException recienAbierta = assertThrows(ConflictException.class, () -> abrirToma.execute(
+                new AbrirTomaAsistenciaInputPort.Comando(grupo.sesion(), "QR", docente)));
+        assertEquals("TOM_013", recienAbierta.getCode());
+        esperarIntervaloEntreTomas();
+
         final AbrirTomaAsistenciaInputPort.Resultado segunda = abrirToma.execute(
                 new AbrirTomaAsistenciaInputPort.Comando(grupo.sesion(), "QR", docente));
 
@@ -194,6 +201,20 @@ class TomaAsistenciaQrSqlServerIT {
         assertEquals(1, segunda.tomaCerradaAnterior().numero());
         assertEquals(2, segunda.tomaCerradaAnterior().totalAusentesMarcados());
         assertTrue(cerrarToma.execute(new CerrarTomaAsistenciaInputPort.Comando(primera.toma().idToma(), null, docente)).yaEstabaCerrada());
+    }
+
+    /** Espera el minimo entre tomas del parametro (5 s en el seed) mas un segundo de margen; el SP compara con SYSUTCDATETIME(). */
+    private void esperarIntervaloEntreTomas() {
+        final Integer segundos = jdbcTemplate.queryForObject(
+                "SELECT CAST(valor AS INT) FROM dbo.uv_parametro WHERE grupo = 'TOMA_ASISTENCIA' AND clave = 'SEGUNDOS_MINIMOS_ENTRE_TOMAS'",
+                Integer.class);
+        assertNotNull(segundos, "Falta el parametro TOMA_ASISTENCIA/SEGUNDOS_MINIMOS_ENTRE_TOMAS");
+        try {
+            Thread.sleep((segundos + 1L) * 1000L);
+        } catch (final InterruptedException interrupcion) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("Se interrumpio la espera entre tomas", interrupcion);
+        }
     }
 
     private static String estadoDe(final List<AsistenciaRepositoryProjection> filas, final UUID estudiante) {

@@ -31,11 +31,10 @@ public class AlertaInasistenciaWiringConfiguration {
     @Bean
     public EvaluadorAlertasInasistencia evaluadorAlertasInasistencia(
             final AlertaInasistenciaRepositoryPort repositorio,
-            final RevisionCancelacionRepositoryPort revisiones,
             final NotificacionPort notificacionPort,
             final RealtimePublisherPort realtimePublisherPort
     ) {
-        return new AvisoAlertasInasistenciaService(repositorio, revisiones, notificacionPort, realtimePublisherPort);
+        return new AvisoAlertasInasistenciaService(repositorio, notificacionPort, realtimePublisherPort);
     }
 
     @Bean

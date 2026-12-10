@@ -35,7 +35,17 @@ public enum SesionErrorCode implements ErrorDefinition {
     /** E2E H-21 (migracion 78): duración superior a SESION/DURACION_MAXIMA_HORAS; el texto vigente viene del catálogo con el máximo. */
     SES_030("SES_030", "La sesión no puede durar más de {} horas.", ErrorKind.VALIDATION),
     /** E2E H-02 (migracion 78): la solicitud pendiente ya venció y el coordinador no puede aprobarla. */
-    SES_031("SES_031", "La solicitud venció porque la sesión ya empezó; el docente debe solicitar una nueva fecha.", ErrorKind.CONFLICT);
+    SES_031("SES_031", "La solicitud venció porque la sesión ya empezó; el docente debe solicitar una nueva fecha.", ErrorKind.CONFLICT),
+    /** E2E P2 (V2B-135, migracion 116): una sesión en curso o con tomas no cambia de horario. */
+    SES_034("SES_034", "No se puede ajustar una sesión que está en curso o que ya tiene tomas de asistencia.", ErrorKind.CONFLICT),
+    /** E2E P2 (V2B-133/V2B-093): la sesión debe quedar dentro del período del grupo; el texto vigente viene del catálogo con las fechas. */
+    SES_035("SES_035", "La sesión debe quedar dentro de las fechas del período académico del grupo.", ErrorKind.VALIDATION),
+    /** E2E P2 (ola 4 F-05): no se programan clases en un día festivo; el texto vigente viene del catálogo con la fecha y el festivo. */
+    SES_036("SES_036", "No se programan clases en un día festivo.", ErrorKind.VALIDATION),
+    /** E2E P2 (ola 4 F-07): duración mínima igual a la de las franjas; el texto vigente viene del catálogo con los minutos. */
+    SES_037("SES_037", "La sesión no alcanza la duración mínima.", ErrorKind.VALIDATION),
+    /** E2E P2 (V2B-134): una sesión cancelada no se ajusta. */
+    SES_038("SES_038", "La sesión está cancelada; no se puede ajustar su horario.", ErrorKind.CONFLICT);
 
     private final String code;
     private final String defaultMessage;
