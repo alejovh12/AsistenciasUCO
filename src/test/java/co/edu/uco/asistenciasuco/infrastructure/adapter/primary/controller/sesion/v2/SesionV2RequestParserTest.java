@@ -105,7 +105,7 @@ class SesionV2RequestParserTest {
     }
 
     @Test
-    void DEC_072_el_mismo_dia_se_mide_en_bogota_aunque_en_utc_cambie_la_fecha() {
+    void DEC_072_el_mismo_dia_se_mide_con_el_offset_del_cliente_aunque_en_utc_cambie_la_fecha() {
         // 20:30 a 22:00 en Bogota son 01:30 y 03:00 UTC del dia siguiente: sigue siendo el mismo dia para el cliente.
         final SesionV2RequestParser.CrearSesionV2 parsed = SesionV2RequestParser.parseCrear(Map.of(
                 "grupo", UUID.randomUUID().toString(),
@@ -114,27 +114,6 @@ class SesionV2RequestParserTest {
                 "fechaHoraFin", "2042-11-13T22:00:00-05:00"));
 
         assertEquals(LocalDateTime.parse("2042-11-14T01:30:00"), parsed.inicioUtc());
-    }
-
-    /** E2E P2 F-02: el offset del cliente solo identifica el instante; el dia se mide siempre en America/Bogota. */
-    @Test
-    void F02_el_dia_se_mide_en_bogota_y_no_con_el_offset_de_otra_zona() {
-        // 10:00-15:00 en Tokio (+09:00) del 14/11 son 20:00 del 13/11 y 01:00 del 14/11 en Bogota: cruza la medianoche institucional.
-        final Map<String, Object> cruzaEnBogota = Map.of(
-                "grupo", UUID.randomUUID().toString(),
-                "nombre", "Desde Tokio",
-                "fechaHoraInicio", "2042-11-14T10:00:00+09:00",
-                "fechaHoraFin", "2042-11-14T15:00:00+09:00");
-        final RequestValidationException exception = assertThrows(RequestValidationException.class, () -> SesionV2RequestParser.parseCrear(cruzaEnBogota));
-        assertTrue(exception.getValidationResult().issues().stream()
-                .anyMatch(issue -> issue.field().equals("fechaHoraFin") && issue.message().contains("medianoche")));
-        // 08:00-10:00 en Bogota se manda con offset de Tokio (22:00 y 00:00 del dia siguiente para el cliente): el mismo dia institucional, aceptada.
-        final SesionV2RequestParser.CrearSesionV2 parsed = SesionV2RequestParser.parseCrear(Map.of(
-                "grupo", UUID.randomUUID().toString(),
-                "nombre", "Desde Tokio",
-                "fechaHoraInicio", "2042-11-13T22:00:00+09:00",
-                "fechaHoraFin", "2042-11-14T00:00:00+09:00"));
-        assertEquals(LocalDateTime.parse("2042-11-13T13:00:00"), parsed.inicioUtc());
     }
 
     @Test
