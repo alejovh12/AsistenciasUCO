@@ -56,7 +56,7 @@ Corre en cada `pull_request` a `develop` (y manual con la entrada `db_ref`). Dis
 5. `./mvnw verify -Pintegration` con `SPRING_DATASOURCE_*` apuntando al contenedor y `APP_DATABASE_EXPECTED_NAME=gestionasistenciadb`.
 6. Reportes Surefire y Failsafe como artifacts; limpieza de contenedores al final.
 
-Cuando un PR del backend dependa de un cambio de esquema aún no unido en `develop` de BD, correr el workflow manual con `db_ref` apuntando a la rama de BD. Volverlo required check cuando tenga una racha de ejecuciones verdes.
+Cuando un PR del backend dependa de un cambio de esquema aún no unido en `develop` de BD, `integration.yml` corre en cada PR hacia `develop`; para probar contra una rama de BD distinta, lanzarlo manualmente (`workflow_dispatch`) con `db_ref` apuntando a esa rama. Volverlo required check cuando tenga una racha de ejecuciones verdes.
 
 ### `security.yml` — gitleaks (SEC-05/SEC-08)
 

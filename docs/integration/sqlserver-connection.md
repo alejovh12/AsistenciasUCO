@@ -3,20 +3,20 @@ status: active
 type: runbook
 scope: backend
 owner: backend-team
-last-reviewed: 2026-09-20
+last-reviewed: 2026-12-10
 ---
 
 # Conexion SQL Server local
 
 ## Arquitectura de ejecucion
 
-- Backend: Spring Boot 4.0.6, ejecutar desde la raíz de este repositorio con Java 25.
+- Backend: Spring Boot y Java según `pom.xml`; ejecutar desde la raíz de este repositorio.
 - Servidor principal: Spring MVC sobre servlet.
 - Concurrencia: virtual threads habilitados.
-- Persistencia: JPA/Hibernate contra SQL Server para Asistencia; JDBC residual transitorio en las
-  demás verticales durante LB-008.
-- Commands: Stored Procedures.
-- Queries: Views.
+- Persistencia: solo Spring Data JPA (`*JpaRepository`) contra SQL Server; `src/main` no contiene `JdbcTemplate`
+  ni adaptadores JDBC (TD-094 cerrada). El JDBC de la URL es únicamente el driver de conexión.
+- Commands: solo Stored Procedures (`usp_*`).
+- Queries: vistas `uv_*` de solo lectura o SP de consulta; nunca tablas directas.
 - Realtime: Reactor Core está activo para SSE sobre Spring MVC; no hay starter WebFlux. El core
   sigue imperativo; su persistencia converge a JPA por microfases.
 - Base esperada: `gestionasistenciadb`.
@@ -53,9 +53,9 @@ APP_DATABASE_EXPECTED_NAME=gestionasistenciadb
 
 `SqlServerConnectionIT` verifica conexion, `SELECT 1`, `DB_NAME()`, usuario SQL, version de SQL Server, existencia de vistas requeridas y que los puertos productivos principales no usen mocks.
 
-`GrupoRepositorySqlServerIT` valida el SP real de registro de estudiante y comprueba rollback real consultando la base despues de un fallo.
+Los `*RepositorySqlServerIT` validan contra la base real los SP y vistas de cada repositorio JPA; por ejemplo `GrupoRepositorySqlServerIT` valida el SP de registro de estudiante y comprueba el rollback real consultando la base tras un fallo, y `EstudianteRepositorySqlServerIT` las consultas de solo lectura.
 
-`EstudianteRepositorySqlServerIT` valida consultas reales de solo lectura para listado paginado y detalle de estudiantes.
+
 
 ## Contratos SQL consumidos por el backend (confirmar versión desplegada)
 
@@ -68,7 +68,7 @@ APP_DATABASE_EXPECTED_NAME=gestionasistenciadb
 
 ## Contrato de errores SQL
 
-El ejecutor Java espera que los SPs retornen `estadoResultado`, `mensajeUsuarioResultado` y `mensajeTecnicoResultado`. No existe `codigoResultado`.
+Los SPs retornan la tupla `idCorrelacion`, `mensajeUsuarioResultado`, `mensajeTecnicoResultado` y `estadoResultado`; no existen `codigoResultado` ni `idResultado`. Los rechazos de negocio también pueden llegar como `THROW 51000` con `DBCODE=<código>` en el mensaje técnico.
 
 El backend clasifica los fallos funcionales exclusivamente en infraestructura, usando operacion + mensajes SQL, y propaga codigos internos `ERR_*`. `mensajeTecnicoResultado` solo se usa para diagnostico/log y no sale por REST.
 

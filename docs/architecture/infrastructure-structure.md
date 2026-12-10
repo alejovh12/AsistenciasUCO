@@ -42,9 +42,10 @@ infrastructure/
           repository/ entity/ projection/ mapper/ converter/
         support/
           error/                     # DbExceptionTranslator, DbFailureClassifier, ...
-          mapping/                   # row mappers, JdbcValueMapper
-          procedure/                 # CanonicalStoredProcedureExecutor (ejecución de usp_*)
-      identity/keycloak/             # KeycloakIdentityProviderAdapter
+          compatibility/             # verificadores de compatibilidad de esquema
+          procedure/                 # JpaProcedureExecutor (ejecución de usp_*)
+          query/                     # JpaQueryExecutor, NativeRowValues
+      identity/                      # adaptadores de identidad: Security Baseline (vigente) y keycloak/ (legacy, contingencia)
       realtime/localsse/             # ReactorRealtimeAdapter
       catalog/
         azure/                       # App Configuration: mensajes y parámetros
@@ -56,7 +57,7 @@ infrastructure/
     contract/                        # AuditEventPublisher
     adapter/
       logging/                      # LoggingAuditEventPublisher (siempre activo)
-      sqlserver/                    # AuditEventJdbcRepository (ver deuda arquitectónica, §7)
+      sqlserver/                    # AuditEventJpaRepository (ver deuda arquitectónica, §7)
     web/                             # AuditInterceptor, AuditRequestAttributes,
                                       # Audit{Request,Response}BodyCaptureAdvice, AuditableOperation
   observability/                     # telemetría de plataforma, no auditoría de negocio
@@ -179,7 +180,7 @@ repartido entre `infrastructure.observability.audit` (modelo + contrato),
 Infrastructure (`adapter/{logging,sqlserver}`), separado explícitamente de
 `infrastructure.observability` (correlation, tracing).
 
-**Excepción AS-IS:** `AuditEventJdbcRepository` todavía hace DML directo. La descripción, impacto, prioridad y condición de cierre se conservan exclusivamente en [TD-010](../baseline/TECHNICAL_DEBT.md#td-010). No es precedente para nuevos adapters ni autorización para crear SP en esta tarea.
+**Excepción AS-IS:** `AuditEventJpaRepository` (antes un adaptador JDBC; ya no existe JDBC en `src/main`) hace DML directo sobre `dbo.AuditoriaEvento`. La descripción, impacto, prioridad y condición de cierre se conservan exclusivamente en TD-010 del [registro vigente de Infra](../../../AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md). No es precedente para nuevos adapters ni autorización para crear SP en esta tarea.
 
 ## 8. Neutralidad de vendor de observabilidad
 
@@ -211,8 +212,8 @@ cambia únicamente el exporter/endpoint OTLP en `application.yml` y la configura
 `infrastructure/config/adapters/**` es el lugar donde se decide, en el arranque de Spring,
 qué implementación concreta usar por capability, vía `app.adapters.<capability>.provider`
 (`ConditionalOnProperty`, nunca `@Profile` — un profile mezcla entorno con tecnología). Los
-adapters seleccionables no persistentes (`KeycloakIdentityProviderAdapter`,
-`ReactorRealtimeAdapter`, `AuditEventJdbcRepository`) no se auto-registran: el Composition Root los registra
+adapters seleccionables no persistentes (el adaptador de identidad del proveedor activo,
+`ReactorRealtimeAdapter`, `AuditEventJpaRepository`) no se auto-registran: el Composition Root los registra
 explícitamente. **Excepción normativa de persistencia JPA (ADR-004):** un
 `@Repository XxxJpaRepository` de Infrastructure implementa directamente los secondary ports y puede usar
 `@ConditionalOnProperty` para conservar la selección del provider; no requiere un `@Bean` manual.

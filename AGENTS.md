@@ -3,7 +3,7 @@ status: active
 type: normative
 scope: backend
 owner: backend-team
-last-reviewed: 2026-09-26
+last-reviewed: 2026-12-10
 ---
 
 # AsistenciasUCO — entrada para agentes
@@ -39,6 +39,17 @@ usar annotations Java como fuente primaria del contrato.
 
 Responsabilidades: [planificador](.claude/agents/01-planificador.md), [contratos](.claude/agents/02-contratos.md), [tester RED](.claude/agents/03-tester-red.md), [implementador](.claude/agents/04-implementador.md), [auditor](.claude/agents/05-auditor.md), [cierre](.claude/agents/06-cierre.md). La revisión es conceptualmente independiente y no corrige durante la auditoría.
 
+## Verdad vigente del backend (2026-12-10)
+
+- **Persistencia:** solo Spring Data JPA (`*JpaRepository`); `src/main` no contiene `JdbcTemplate` ni adaptadores JDBC y ArchUnit prohíbe `*RepositorySqlServerAdapter`. Escrituras solo por SP `usp_*` públicos; lecturas por vistas `uv_*` o SP de consulta.
+- **Identidad y seguridad:** Security Baseline 0.1.14 con `security.provider=baseline` (predeterminado). El Keycloak propio solo existe con `legacy` (contingencia). Ámbito institucional: `InstitutionalScopePort`; rechazo de autorización: `ForbiddenException` (403).
+- **Notificaciones:** el backend conserva la outbox y entrega por HTTP, con `idempotencyKey` y `X-Api-Key`, al servicio propio `notificaciones-uco` (`servicios/notificaciones`). `OUTBOX_NOTIFICATION_SENDER` = vacío | `servicio` | `log`. No hay SMTP en el backend.
+- **Catálogos:** mensajes con proveedor `azure` y parámetros con `azure_appconfig` por defecto (alternos `messageucolab`, `catalogoparametros`, `sqlserver`); detalle en [uco-catalogos](.claude/skills/uco-catalogos/SKILL.md).
+- **Almacenamiento y realtime:** solo MinIO (con escaneo ClamAV); realtime `local-sse` por defecto y `redis-sse` opcional (ADR-007).
+- **Respuestas HTTP:** `ApiDataResponse<T>`, `ApiPageResponse<T>` y `ApiErrorResponse`; los códigos internos como `PAG_001` se publican como `VALIDATION_ERROR`. Paginación: parámetros `pagina` y `tamano`; las rutas que no lo cumplen están listadas como deuda en la [guía HTTP](docs/architecture/http-command-query-guidelines.md).
+- **Swagger:** no hay springdoc ni `/v3/api-docs`; el webjar `/swagger-ui` solo se activa con `asistencias.swagger-ui.enabled=true` (`dev`/`local`). La fuente es `openapi-golden-path.yaml`.
+- **Deuda técnica:** el registro vigente está en `AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md`; el de este repositorio es histórico.
+
 ## Cuándo detenerse
 
 - `BLOCKED_BY_MISSING_EVIDENCE`: falta una fuente necesaria; registra qué falta, dónde se buscó, qué bloquea y quién debe aportarla.
@@ -52,7 +63,7 @@ Responsabilidades: [planificador](.claude/agents/01-planificador.md), [contratos
 | Capas, puertos, wiring y providers | [uco-arquitectura](.claude/skills/uco-arquitectura/SKILL.md) |
 | Fases, Golden Path, deuda y cierre | [uco-baseline](.claude/skills/uco-baseline/SKILL.md) |
 | HTTP, schemas, errores y eventos | [uco-contratos](.claude/skills/uco-contratos/SKILL.md) |
-| JDBC y estrategia incremental JPA | [uco-persistencia](.claude/skills/uco-persistencia/SKILL.md) |
+| Persistencia (solo Spring Data JPA; sin JDBC) | [uco-persistencia](.claude/skills/uco-persistencia/SKILL.md) |
 | RED, cobertura, ArchUnit, integración y E2E | [uco-testing](.claude/skills/uco-testing/SKILL.md) |
 | JWT, roles, ownership y secretos | [uco-seguridad](.claude/skills/uco-seguridad/SKILL.md) |
 | Logs, metrics, traces y correlation ID | [uco-observabilidad](.claude/skills/uco-observabilidad/SKILL.md) |
@@ -64,8 +75,9 @@ Apoyo: [protocolo de alineación contractual](docs/integration/CONTRACT_ALIGNMEN
 
 ## Validación mínima
 
-Java 25. Windows: `.\mvnw.cmd verify`; Unix: `./mvnw verify` (o `mvn verify` con Maven instalado).
-Incluye tests, ArchUnit y gates JaCoCo **LINE ≥80 % / BRANCH ≥70 %** del `pom.xml`.
+Java y Spring Boot según el `pom.xml`. Windows: `.\mvnw.cmd verify`; Unix: `./mvnw verify` (o `mvn verify` con Maven instalado).
+Incluye tests, ArchUnit y el gate JaCoCo mínimo **LINE ≥80 % / BRANCH ≥70 %** del `pom.xml`. La **meta** del proyecto es 100 % de líneas y ramas en la lógica nuclear; meta y gate no son lo mismo.
+`integration.yml` corre las pruebas de integración en cada PR hacia `develop`.
 Si cambia persistencia/integración: `./mvnw -Pintegration verify`, con DB controlada y fixtures; revisar skips.
 Los checks CI remotos y la validación manual aplicables se documentan; no se presumen ejecutados localmente.
 

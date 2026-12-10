@@ -33,3 +33,20 @@ Los POST de consulta anteriores se conservan temporalmente por compatibilidad. S
 CORS permite GET, POST, PUT, PATCH, DELETE y OPTIONS; evidencia: `SecurityConfig.corsConfigurationSource`. La API vigente incluye esos métodos.
 
 Los parametros booleanos HTTP utilizan representacion estricta exacta `true`/`false`.
+
+## Paginación (estándar y deuda, 2026-12-10)
+
+**Estándar:** los listados paginados reciben los parámetros de consulta `pagina` (base 1) y `tamano`, y responden
+`ApiPageResponse<T>` (`exitoso`, `elementos`, `numeroPagina`, `tamanoPagina`, `totalElementos`, `totalPaginas`). Las rutas
+nuevas lo cumplen; la paginación se resuelve en el servidor (SP `*_paginado` o vista `uv_*`), no en el cliente. Los códigos
+internos de paginación (`PAG_001`) se publican como `VALIDATION_ERROR`.
+
+**Rutas que no cumplen (deuda; no se migran en esta ronda):**
+
+| Ruta | Controller | Incumplimiento |
+|---|---|---|
+| `GET /api/v1/estudiantes` | `EstudianteController` | Recibe `page` (base 0) y `size`, y responde `EstudiantePaginaDTO` en lugar de `ApiPageResponse` |
+| `GET /api/v1/estudiante/faltas-reclamables` | `EstudianteFaltasReclamablesController` | Acepta `numeroPagina`/`tamanoPagina` además de `pagina`/`tamano` (alias heredados) |
+
+El resto de controllers paginados usa `pagina`/`tamano`. Al migrar una ruta incumplidora hay que alinear contrato, frontend y
+pruebas en el mismo cambio; el registro de la deuda vive en `AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md`.
