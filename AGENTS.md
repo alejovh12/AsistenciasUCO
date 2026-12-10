@@ -47,7 +47,7 @@ Responsabilidades: [planificador](.claude/agents/01-planificador.md), [contratos
 - **Catálogos:** mensajes con proveedor `azure` y parámetros con `azure_appconfig` por defecto (alternos `messageucolab`, `catalogoparametros`, `sqlserver`); detalle en [uco-catalogos](.claude/skills/uco-catalogos/SKILL.md).
 - **Almacenamiento y realtime:** solo MinIO (con escaneo ClamAV); realtime `local-sse` por defecto y `redis-sse` opcional (ADR-007).
 - **Respuestas HTTP:** `ApiDataResponse<T>`, `ApiPageResponse<T>` y `ApiErrorResponse`; los códigos internos como `PAG_001` se publican como `VALIDATION_ERROR`. Paginación: parámetros `pagina` y `tamano`; las rutas que no lo cumplen están listadas como deuda en la [guía HTTP](docs/architecture/http-command-query-guidelines.md).
-- **Zona horaria (decisión 2026-12-10):** la API y la BD manejan instantes en UTC; las fechas y horas de sesiones, festivos, plazos y correos se interpretan y se muestran siempre en `America/Bogota`, nunca en la zona del navegador.
+- **Zona horaria:** la API y la BD manejan instantes en UTC; las pantallas y formularios usan la zona horaria del navegador del usuario (APP-04: el cliente detecta su zona IANA, la envía al crear o ajustar sesiones y muestra en esa zona).
 - **Swagger:** no hay springdoc ni `/v3/api-docs`; el webjar `/swagger-ui` solo se activa con `asistencias.swagger-ui.enabled=true` (`dev`/`local`). La fuente es `openapi-golden-path.yaml`.
 - **Deuda técnica:** el registro vigente está en `AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md`; el de este repositorio es histórico.
 
