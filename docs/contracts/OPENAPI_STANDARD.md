@@ -25,7 +25,7 @@ Toda API nueva o modificada debe definirse en contrato aprobado antes de impleme
 | Naming | JSON camelCase y recursos con sustantivos/kebab-case cuando proceda; preservar nombres públicos existentes. No trasladar sufijos técnicos DTO/Entity a schemas nuevos |
 | operationId | Verbo + recurso, estable y único; no hay operationIds AS-IS aprobados todavía |
 | Schemas | Reutilizables, tipos/requeridos/nullability/constraints/ejemplos fieles al comportamiento acordado; sin secretos ni modelos JPA expuestos |
-| Métodos | Aplicar [API_DESIGN_RULES](../governance/API_DESIGN_RULES.md): recursos pragmáticos + business commands; PUT/DELETE nuevos requieren `METHOD_EXCEPTION`; inventariar legado antes de migrar |
+| Métodos | Aplicar [API_DESIGN_RULES](../../../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md): recursos pragmáticos + business commands; PUT/DELETE nuevos requieren `METHOD_EXCEPTION`; inventariar legado antes de migrar |
 | Errores | Estados/códigos solo donde una condición real los respalde; no añadir 409/422 por convención genérica. [ApiErrorResponse](../../src/main/java/co/edu/uco/asistenciasuco/infrastructure/adapter/primary/controller/error/ApiErrorResponse.java) contiene timestamp/status/error/code/message/path/correlationId/details. Revisar también writer de seguridad |
 | Correlation ID | `X-Correlation-Id` según filtro real, presente en respuestas/errores cuando corresponda; no inventar otro identificador ni trasladarlo como API técnica de Application |
 | Bearer auth | Documentar JWT Bearer, roles y alcance institucional reales; distinguir 401 de 403. Tokens no van en URLs |

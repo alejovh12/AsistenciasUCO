@@ -4,6 +4,11 @@ import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenExcepti
 import co.edu.uco.asistenciasuco.application.exception.business.ResourceNotFoundException;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.features.identidad.accesocuenta.primaryports.AccesoCuentaInputPort;
+import co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.AsegurarCuentaIdentidadService;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.EstadoCuentaAprovisionada;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.ResultadoCuentaIdentidad;
+import co.edu.uco.asistenciasuco.application.features.identidad.asegurarcuenta.SolicitudCuentaIdentidad;
 import co.edu.uco.asistenciasuco.application.features.identidad.accesocuenta.primaryports.dto.AccesoCuentaDTO;
 import co.edu.uco.asistenciasuco.application.features.identidad.accesocuenta.primaryports.dto.AccesoRolDTO;
 import co.edu.uco.asistenciasuco.application.features.identidad.accesocuenta.primaryports.dto.EstadoAccesoCuenta;
@@ -11,6 +16,8 @@ import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityPro
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort.IdentityProviderException;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CuentaIdentidadDTO;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.UsuarioRepositoryPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.UsuarioIdentidadRepositoryProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.AccessProfilePort;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.AccessProfilePort.Estado;
 import co.edu.uco.asistenciasuco.application.secondaryports.security.AccessProfilePort.Resultado;
@@ -42,6 +49,10 @@ public final class AccesoCuentaService implements AccesoCuentaInputPort {
 
     static final String OPERACION_RECONCILIAR = "RECONCILIAR_ACCESO";
 
+    /** Rol que se nombra al crear la cuenta cuando la persona tiene varios: el de mayor responsabilidad. */
+    private static final List<InstitutionalRole> PRIORIDAD = List.of(
+            InstitutionalRole.ADMINISTRADOR, InstitutionalRole.DECANO, InstitutionalRole.COORDINADOR,
+            InstitutionalRole.DOCENTE, InstitutionalRole.ESTUDIANTE);
     private static final Set<InstitutionalRole> ALCANCE_DECANO =
             EnumSet.of(InstitutionalRole.COORDINADOR, InstitutionalRole.DOCENTE, InstitutionalRole.ESTUDIANTE);
     private static final Set<InstitutionalRole> ALCANCE_COORDINADOR =
@@ -52,19 +63,28 @@ public final class AccesoCuentaService implements AccesoCuentaInputPort {
     private final AccessProfilePort accessProfiles;
     private final UsuarioSincronizacionIdentidadPort desfases;
     private final ExternalIdentityLinkPort links;
+    private final UsuarioRepositoryPort usuarios;
+    private final AsegurarCuentaIdentidadService cuentas;
+    private final ActivacionCuentaService activacion;
 
     public AccesoCuentaService(
             final InstitutionalScopePort scope,
             final IdentityProviderPort identityProvider,
             final AccessProfilePort accessProfiles,
             final UsuarioSincronizacionIdentidadPort desfases,
-            final ExternalIdentityLinkPort links
+            final ExternalIdentityLinkPort links,
+            final UsuarioRepositoryPort usuarios,
+            final AsegurarCuentaIdentidadService cuentas,
+            final ActivacionCuentaService activacion
     ) {
         this.scope = Objects.requireNonNull(scope, "InstitutionalScopePort es obligatorio.");
         this.identityProvider = Objects.requireNonNull(identityProvider, "IdentityProviderPort es obligatorio.");
         this.accessProfiles = Objects.requireNonNull(accessProfiles, "AccessProfilePort es obligatorio.");
         this.desfases = Objects.requireNonNull(desfases, "UsuarioSincronizacionIdentidadPort es obligatorio.");
         this.links = Objects.requireNonNull(links, "ExternalIdentityLinkPort es obligatorio.");
+        this.usuarios = Objects.requireNonNull(usuarios, "UsuarioRepositoryPort es obligatorio.");
+        this.cuentas = Objects.requireNonNull(cuentas, "AsegurarCuentaIdentidadService es obligatorio.");
+        this.activacion = Objects.requireNonNull(activacion, "ActivacionCuentaService es obligatorio.");
     }
 
     @Override
@@ -75,8 +95,22 @@ public final class AccesoCuentaService implements AccesoCuentaInputPort {
     @Override
     public AccesoCuentaDTO reconciliar(final UUID actorUsuario, final String correo) {
         final Contexto contexto = resolver(actorUsuario, correo);
-        final Optional<String> idExterno = buscarCuenta(contexto);
-        idExterno.ifPresent(externo -> aplicarProveedor(contexto, externo));
+        final Busqueda busqueda = buscarCuenta(contexto);
+        Optional<String> idExterno = busqueda.idExterno();
+        boolean habilitarSiCorresponde = true;
+        // F-12/F-13: con el proveedor caido el alta quedo PENDIENTE_SINCRONIZACION sin cuenta; al volver, la reconciliacion la crea
+        // (sin contrasena y con verificacion de correo) y envia el aviso de activacion. Si el proveedor sigue sin responder no se
+        // intenta nada: el desfase ya esta registrado y se reintenta en la siguiente reconciliacion.
+        if (idExterno.isEmpty() && busqueda.proveedorRespondio() && contexto.usuarioActivo() && !contexto.esperado().isEmpty()) {
+            final ResultadoCuentaIdentidad creada = crearCuentaFaltante(contexto);
+            if (creada != null && creada.estado() != EstadoCuentaAprovisionada.PENDIENTE_SINCRONIZACION) {
+                // Una cuenta nueva con verificacion nace deshabilitada: solo su titular la habilita al activarla.
+                habilitarSiCorresponde = creada.estado() == EstadoCuentaAprovisionada.ACTIVA;
+                idExterno = buscarCuenta(contexto).idExterno();
+            }
+        }
+        final boolean habilitar = habilitarSiCorresponde;
+        idExterno.ifPresent(externo -> aplicarProveedor(contexto, externo, habilitar));
         for (final InstitutionalRole rol : contexto.alcance()) {
             final Resultado resultado = contexto.esperado().contains(rol)
                     ? accessProfiles.sincronizar(contexto.correo(), rol)
@@ -122,13 +156,32 @@ public final class AccesoCuentaService implements AccesoCuentaInputPort {
         return alcance;
     }
 
-    private Optional<String> buscarCuenta(final Contexto contexto) {
+    private Busqueda buscarCuenta(final Contexto contexto) {
         try {
-            return ubicarCuenta(contexto.usuario());
+            return new Busqueda(ubicarCuenta(contexto.usuario()), true);
         } catch (final IdentityProviderException exception) {
             registrarDesfase(contexto.usuario(), "BUSCAR_CUENTA:" + exception.getMessage());
-            return Optional.empty();
+            return new Busqueda(Optional.empty(), false);
         }
+    }
+
+    /** Crea la cuenta que falta con los datos canonicos de la base de datos; {@code null} si no se pudo ni intentar. */
+    private ResultadoCuentaIdentidad crearCuentaFaltante(final Contexto contexto) {
+        final UsuarioIdentidadRepositoryProjection usuario = usuarios.consultarUsuarioPorId(contexto.usuario()).orElse(null);
+        if (usuario == null || usuario.numeroIdentificacion() == null || usuario.correo() == null || usuario.correo().isBlank()
+                || usuario.primerNombre() == null || usuario.primerApellido() == null) {
+            registrarDesfase(contexto.usuario(), "CREAR_CUENTA:faltan datos del usuario para crear la cuenta");
+            return null;
+        }
+        final InstitutionalRole rol = PRIORIDAD.stream().filter(contexto.esperado()::contains).findFirst()
+                .orElse(InstitutionalRole.ESTUDIANTE);
+        final ResultadoCuentaIdentidad resultado = cuentas.asegurar(new SolicitudCuentaIdentidad(
+                usuario.id(), String.valueOf(usuario.numeroIdentificacion()), usuario.correo(), usuario.primerNombre(),
+                usuario.primerApellido(), null, rol, true));
+        if (resultado.estado() == EstadoCuentaAprovisionada.PENDIENTE_VERIFICACION) {
+            activacion.avisar(usuario.id(), usuario.primerNombre(), rol);
+        }
+        return resultado;
     }
 
     /**
@@ -145,7 +198,7 @@ public final class AccesoCuentaService implements AccesoCuentaInputPort {
     }
 
     /** Alinea los client roles del proveedor con la base institucional y deshabilita la cuenta sin roles activos. */
-    private void aplicarProveedor(final Contexto contexto, final String idExterno) {
+    private void aplicarProveedor(final Contexto contexto, final String idExterno, final boolean habilitarSiCorresponde) {
         try {
             final Set<InstitutionalRole> actuales = identityProvider.rolesDeCuenta(idExterno);
             for (final InstitutionalRole rol : contexto.alcance()) {
@@ -158,7 +211,7 @@ public final class AccesoCuentaService implements AccesoCuentaInputPort {
             }
             if (!contexto.usuarioActivo()) {
                 identityProvider.deshabilitarCuenta(idExterno);
-            } else if (!contexto.esperado().isEmpty()) {
+            } else if (habilitarSiCorresponde && !contexto.esperado().isEmpty()) {
                 identityProvider.habilitarCuenta(idExterno);
             }
         } catch (final IdentityProviderException exception) {
@@ -257,6 +310,9 @@ public final class AccesoCuentaService implements AccesoCuentaInputPort {
         } catch (final RuntimeException _) {
             // Registrar el desfase nunca oculta el resultado de la reconciliacion.
         }
+    }
+
+    private record Busqueda(Optional<String> idExterno, boolean proveedorRespondio) {
     }
 
     private record Contexto(

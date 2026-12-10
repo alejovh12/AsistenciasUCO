@@ -1,9 +1,11 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.validation;
 
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationErrorType;
+import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationHelper;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResult;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResultBuilder;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.HttpValidationMessages;
 
 import java.util.regex.Pattern;
 
@@ -79,6 +81,10 @@ public final class MatriculaQrRequestValidator {
         }
         if (valor.strip().length() > MAX_NOMBRE) {
             builder.add(campo, ValidationErrorType.INVALID_LENGTH, "Cada nombre o apellido puede tener maximo 50 caracteres.");
+        }
+        // V2B-212: la misma regla que la matricula manual del docente (letras, espacios, apostrofes y guiones).
+        if (!ValidationHelper.isValidPersonName(ValidationHelper.normalizeSpaces(valor))) {
+            builder.add(campo, ValidationErrorType.INVALID_FORMAT, HttpValidationMessages.INVALID_PERSON_NAME);
         }
     }
 

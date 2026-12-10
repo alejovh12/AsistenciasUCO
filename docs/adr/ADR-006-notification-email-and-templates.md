@@ -1,14 +1,16 @@
 ---
-status: accepted
+status: superseded
 type: adr
 scope: backend
 owner: backend-team
-last-reviewed: 2026-10-30
+last-reviewed: 2026-12-10
 ---
 
 # ADR-006 — Envío de correo y plantillas de notificación como módulo removible
 
-- **Estado:** accepted (diseño aprobado por el owner el 2026-10-29; implementado y validado en NOTIF-002A el 2026-10-30)
+> **Superseded.** La decisión vigente es: el backend conserva solo la outbox y entrega por HTTP, con `idempotencyKey` y cabecera `X-Api-Key`, al servicio propio `notificaciones-uco` (código en `servicios/notificaciones`, contrato en `servicios/notificaciones/contrato/`). Plantillas, renderizado, tope de envíos y SMTP salieron del backend. El canal se elige con `OUTBOX_NOTIFICATION_SENDER` (vacío | `servicio` | `log`). Ver [adapter-composition-standard §13](../architecture/adapter-composition-standard.md) y [notification-email-integration](../architecture/notification-email-integration.md). El texto siguiente es histórico y no describe el runtime.
+
+- **Estado:** superseded (2026-11-22, F4). Estuvo accepted desde el 2026-10-29 y se implementó en NOTIF-002A el 2026-10-30.
 - **Fecha:** 2026-10-29
 - **Work item:** [NOTIF-002A](../work-items/NOTIF-002A-plantillas-correo/PLAN.md)
 - **Extiende:** [ADR-005](ADR-005-notification-provider-switch.md)

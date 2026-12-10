@@ -40,7 +40,7 @@ Con `SMTP_NOTIFICATION_TEST_MODE_ENABLED=true` todo correo se redirige a `SMTP_N
 
 ## Qué debe contener la sección `ext-notificaciones` del stack (fase F3, Infra)
 
-Ver el informe de la fase F2: directorio `Complementos/Notificaciones/notificaciones-local`, compose `compose.yaml`
+Ver el informe de la fase F2: directorio `servicios/notificaciones/notificaciones-local` del repositorio del Backend, compose `compose.yaml`
 (+ overlay `@stack/secciones/ext-notificaciones.yml` solo con `container_name`/labels si hace falta), `envFiles: [".env"]`,
 servicio `servicio`, salud `contenedor:ext-notificaciones-servicio` y `http:http://localhost:18090/actuator/health`,
 `requiereImagenes: ["notificaciones-uco:0.1.1"]`, `requiere: ["asis-datos"]`, `memoriaMb: 450`.

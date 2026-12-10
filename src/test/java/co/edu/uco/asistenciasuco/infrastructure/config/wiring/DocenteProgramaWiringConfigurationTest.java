@@ -40,7 +40,7 @@ class DocenteProgramaWiringConfigurationTest {
         assertInstanceOf(ConsultarCandidatosDocenteInteractor.class, config.consultarCandidatosDocenteInputPort(candidatos));
 
         final var vincular = config.vincularDocenteProgramaUseCase(scope, mock(DocenteProgramaCommandPort.class), query,
-                mock(UsuarioRepositoryPort.class), mock(co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService.class), mock(IdentityProviderPort.class));
+                mock(UsuarioRepositoryPort.class), mock(co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService.class), mock(IdentityProviderPort.class), mock(co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort.class));
         assertInstanceOf(VincularDocenteProgramaUseCaseImpl.class, vincular);
         assertInstanceOf(VincularDocenteProgramaInteractor.class, config.vincularDocenteProgramaInputPort(vincular, CorreoInstitucionalPolicyFixture.institucional()));
     }

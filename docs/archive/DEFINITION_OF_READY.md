@@ -1,10 +1,12 @@
 ---
-status: active
-type: normative
+status: archived
+type: historical
 scope: backend
 owner: backend-team
 last-reviewed: 2026-09-26
 ---
+
+> Histórico (2026-12-10). Vigente: [DEFINITION_OF_READY.md](../../../AsistenciasUCO-Infra/docs/governance/DEFINITION_OF_READY.md). Esta copia del Backend duplicaba la fuente de Infra y no se mantiene; los enlaces relativos internos pueden estar rotos.
 
 # Definition of Ready
 

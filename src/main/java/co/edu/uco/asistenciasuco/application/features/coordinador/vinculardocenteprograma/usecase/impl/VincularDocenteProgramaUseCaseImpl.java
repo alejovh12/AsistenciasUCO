@@ -26,6 +26,11 @@ import co.edu.uco.asistenciasuco.application.security.InstitutionalRole;
 import co.edu.uco.asistenciasuco.crosscutting.exception.CrosscuttingException;
 import co.edu.uco.asistenciasuco.crosscutting.util.ObjectHelper;
 
+import co.edu.uco.asistenciasuco.application.features.identidad.sincronizarcuenta.DesfaseIdentidadRegistrador;
+import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,12 +42,15 @@ import java.util.UUID;
  */
 public final class VincularDocenteProgramaUseCaseImpl implements VincularDocenteProgramaUseCase {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(VincularDocenteProgramaUseCaseImpl.class);
+
     private final InstitutionalScopePort scopePort;
     private final DocenteProgramaCommandPort commandPort;
     private final DocenteProgramaQueryPort queryPort;
     private final UsuarioRepositoryPort usuarioRepositoryPort;
     private final ActivacionCuentaService activacion;
     private final IdentityProviderPort identityProviderPort;
+    private final UsuarioSincronizacionIdentidadPort desfases;
 
     public VincularDocenteProgramaUseCaseImpl(
             final InstitutionalScopePort scopePort,
@@ -52,12 +60,25 @@ public final class VincularDocenteProgramaUseCaseImpl implements VincularDocente
             final ActivacionCuentaService activacion,
             final IdentityProviderPort identityProviderPort
     ) {
+        this(scopePort, commandPort, queryPort, usuarioRepositoryPort, activacion, identityProviderPort, null);
+    }
+
+    public VincularDocenteProgramaUseCaseImpl(
+            final InstitutionalScopePort scopePort,
+            final DocenteProgramaCommandPort commandPort,
+            final DocenteProgramaQueryPort queryPort,
+            final UsuarioRepositoryPort usuarioRepositoryPort,
+            final ActivacionCuentaService activacion,
+            final IdentityProviderPort identityProviderPort,
+            final UsuarioSincronizacionIdentidadPort desfases
+    ) {
         this.scopePort = Objects.requireNonNull(scopePort, "InstitutionalScopePort es obligatorio.");
         this.commandPort = Objects.requireNonNull(commandPort, "DocenteProgramaCommandPort es obligatorio.");
         this.queryPort = Objects.requireNonNull(queryPort, "DocenteProgramaQueryPort es obligatorio.");
         this.usuarioRepositoryPort = Objects.requireNonNull(usuarioRepositoryPort, "UsuarioRepositoryPort es obligatorio.");
         this.activacion = Objects.requireNonNull(activacion, "ActivacionCuentaService es obligatorio.");
         this.identityProviderPort = Objects.requireNonNull(identityProviderPort, "IdentityProviderPort es obligatorio.");
+        this.desfases = desfases;
     }
 
     @Override
@@ -140,8 +161,9 @@ public final class VincularDocenteProgramaUseCaseImpl implements VincularDocente
             if (exception.esConflicto()) {
                 throw new ConflictException(UsuarioErrorCode.ERR_UNICIDAD_CORREO);
             }
-            throw new InternalApplicationException(
-                    "El docente quedo vinculado, pero no fue posible completar el aprovisionamiento de su identidad.", exception);
+            // N2: el vinculo ya esta confirmado; la cuenta queda pendiente de sincronizacion y se reconcilia, sin 500.
+            DesfaseIdentidadRegistrador.aprovisionamientoPendiente(desfases, vinculo.idUsuario(), exception, LOGGER);
+            return;
         }
         if (cuenta != null && cuenta.newlyCreated()) {
             activacion.avisar(vinculo.idUsuario(), vinculo.primerNombre(), InstitutionalRole.DOCENTE);

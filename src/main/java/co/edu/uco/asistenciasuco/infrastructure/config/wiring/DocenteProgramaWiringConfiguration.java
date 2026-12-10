@@ -89,9 +89,10 @@ public class DocenteProgramaWiringConfiguration {
             final DocenteProgramaQueryPort queryPort,
             final UsuarioRepositoryPort usuarioRepositoryPort,
             final ActivacionCuentaService activacionCuentaService,
-            final IdentityProviderPort identityProviderPort) {
+            final IdentityProviderPort identityProviderPort,
+            final co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort desfases) {
         return new VincularDocenteProgramaUseCaseImpl(scopePort, commandPort, queryPort, usuarioRepositoryPort,
-                activacionCuentaService, identityProviderPort);
+                activacionCuentaService, identityProviderPort, desfases);
     }
 
     @Bean VincularDocenteProgramaInputPort vincularDocenteProgramaInputPort(final VincularDocenteProgramaUseCase useCase, final CorreoInstitucionalPolicy correoInstitucionalPolicy) {

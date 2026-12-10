@@ -3,13 +3,13 @@ status: active
 type: normative
 scope: backend
 owner: backend-team
-last-reviewed: 2026-09-26
+last-reviewed: 2026-12-10
 ---
 
 # AsistenciasUCO — entrada para agentes
 
 Sigue esta ruta: **AGENTS.md → skill correspondiente → documento normativo → work item → código/tests → validación**.
-El [mapa humano](docs/README.md) y la [precedencia por ámbito](docs/governance/SOURCE_OF_TRUTH.md) identifican la autoridad.
+El [mapa humano](docs/README.md) y la [precedencia por ámbito](../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md) identifican la autoridad.
 
 ## Principios obligatorios
 
@@ -25,19 +25,31 @@ El [mapa humano](docs/README.md) y la [precedencia por ámbito](docs/governance/
 ## Flujo y evidencia
 
 Antes de crear o modificar una API, **MUST** leer
-[API_DESIGN_RULES](docs/governance/API_DESIGN_RULES.md), el
+[API_DESIGN_RULES](../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md), el
 [BACKEND_GOLDEN_PATH_CONTRACT](docs/contracts/BACKEND_GOLDEN_PATH_CONTRACT.md) cuando aplique y el
 [OpenAPI canónico](docs/contracts/openapi/openapi-golden-path.yaml). No inventar endpoints ni
 usar annotations Java como fuente primaria del contrato.
 
-1. Abre o crea el [work item](docs/work-items/README.md) de la fase en [LINEA_BASE](docs/baseline/LINEA_BASE.md). Usa las [plantillas](.claude/templates/PLAN.md).
-2. Planifica clase de cambio, rutas permitidas/prohibidas, variable principal, alcance/no alcance, evidencia, consumidores, riesgos y rollback. Comprueba la [Definition of Ready](docs/governance/DEFINITION_OF_READY.md): `NOT_READY` impide implementar.
+1. Abre o crea el [work item](docs/work-items/README.md) de la fase en [LINEA_BASE](../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md). Usa las [plantillas](.claude/templates/PLAN.md).
+2. Planifica clase de cambio, rutas permitidas/prohibidas, variable principal, alcance/no alcance, evidencia, consumidores, riesgos y rollback. Comprueba la [Definition of Ready](../AsistenciasUCO-Infra/docs/governance/DEFINITION_OF_READY.md): `NOT_READY` impide implementar.
 3. Congela el contrato aplicable; sigue **REQUIREMENT → CONTRACT → TEST_PLAN → RED → GREEN → VALIDATE** conforme al [estándar de testing](docs/testing/TESTING_STANDARD.md).
 4. El tester deriva pruebas del requisito/contrato. **El implementador no modifica los tests RED para hacer pasar su solución.** Si un test contradice el contrato: `TEST_CONTRACT_CONFLICT`, detener el cambio afectado y devolverlo a contratos/tester tras dictamen del auditor.
 5. Valida con el [runbook](docs/testing/VALIDATION_RUNBOOK.md) y registra comandos, fecha, salida/exit code, cobertura, alcance y limitaciones en `VALIDATION.md`. Una prueba no ejecutada no es PASS.
 6. Cierra solo al cumplir la [DoD única](docs/baseline/DEFINITION_OF_DONE.md), con `CLOSURE.md`, [deuda](docs/baseline/TECHNICAL_DEBT.md), [manuales](docs/baseline/MANUAL_VALIDATION_LEDGER.md) y ADR cuando corresponda.
 
 Responsabilidades: [planificador](.claude/agents/01-planificador.md), [contratos](.claude/agents/02-contratos.md), [tester RED](.claude/agents/03-tester-red.md), [implementador](.claude/agents/04-implementador.md), [auditor](.claude/agents/05-auditor.md), [cierre](.claude/agents/06-cierre.md). La revisión es conceptualmente independiente y no corrige durante la auditoría.
+
+## Verdad vigente del backend (2026-12-10)
+
+- **Persistencia:** solo Spring Data JPA (`*JpaRepository`); `src/main` no contiene `JdbcTemplate` ni adaptadores JDBC y ArchUnit prohíbe `*RepositorySqlServerAdapter`. Escrituras solo por SP `usp_*` públicos; lecturas por vistas `uv_*` o SP de consulta.
+- **Identidad y seguridad:** Security Baseline 0.1.14 con `security.provider=baseline` (predeterminado). El Keycloak propio solo existe con `legacy` (contingencia). Ámbito institucional: `InstitutionalScopePort`; rechazo de autorización: `ForbiddenException` (403).
+- **Notificaciones:** el backend conserva la outbox y entrega por HTTP, con `idempotencyKey` y `X-Api-Key`, al servicio propio `notificaciones-uco` (`servicios/notificaciones`). `OUTBOX_NOTIFICATION_SENDER` = vacío | `servicio` | `log`. No hay SMTP en el backend.
+- **Catálogos:** mensajes con proveedor `azure` y parámetros con `azure_appconfig` por defecto (alternos `messageucolab`, `catalogoparametros`, `sqlserver`); detalle en [uco-catalogos](.claude/skills/uco-catalogos/SKILL.md).
+- **Almacenamiento y realtime:** solo MinIO (con escaneo ClamAV); realtime `local-sse` por defecto y `redis-sse` opcional (ADR-007).
+- **Respuestas HTTP:** `ApiDataResponse<T>`, `ApiPageResponse<T>` y `ApiErrorResponse`; los códigos internos como `PAG_001` se publican como `VALIDATION_ERROR`. Paginación: parámetros `pagina` y `tamano`; las rutas que no lo cumplen están listadas como deuda en la [guía HTTP](docs/architecture/http-command-query-guidelines.md).
+- **Zona horaria:** la API y la BD manejan instantes en UTC; las pantallas y formularios usan la zona horaria del navegador del usuario (APP-04: el cliente detecta su zona IANA, la envía al crear o ajustar sesiones y muestra en esa zona).
+- **Swagger:** no hay springdoc ni `/v3/api-docs`; el webjar `/swagger-ui` solo se activa con `asistencias.swagger-ui.enabled=true` (`dev`/`local`). La fuente es `openapi-golden-path.yaml`.
+- **Deuda técnica:** el registro vigente está en `AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md`; el de este repositorio es histórico.
 
 ## Cuándo detenerse
 
@@ -52,7 +64,7 @@ Responsabilidades: [planificador](.claude/agents/01-planificador.md), [contratos
 | Capas, puertos, wiring y providers | [uco-arquitectura](.claude/skills/uco-arquitectura/SKILL.md) |
 | Fases, Golden Path, deuda y cierre | [uco-baseline](.claude/skills/uco-baseline/SKILL.md) |
 | HTTP, schemas, errores y eventos | [uco-contratos](.claude/skills/uco-contratos/SKILL.md) |
-| JDBC y estrategia incremental JPA | [uco-persistencia](.claude/skills/uco-persistencia/SKILL.md) |
+| Persistencia (solo Spring Data JPA; sin JDBC) | [uco-persistencia](.claude/skills/uco-persistencia/SKILL.md) |
 | RED, cobertura, ArchUnit, integración y E2E | [uco-testing](.claude/skills/uco-testing/SKILL.md) |
 | JWT, roles, ownership y secretos | [uco-seguridad](.claude/skills/uco-seguridad/SKILL.md) |
 | Logs, metrics, traces y correlation ID | [uco-observabilidad](.claude/skills/uco-observabilidad/SKILL.md) |
@@ -64,8 +76,9 @@ Apoyo: [protocolo de alineación contractual](docs/integration/CONTRACT_ALIGNMEN
 
 ## Validación mínima
 
-Java 25. Windows: `.\mvnw.cmd verify`; Unix: `./mvnw verify` (o `mvn verify` con Maven instalado).
-Incluye tests, ArchUnit y gates JaCoCo **LINE ≥80 % / BRANCH ≥70 %** del `pom.xml`.
+Java y Spring Boot según el `pom.xml`. Windows: `.\mvnw.cmd verify`; Unix: `./mvnw verify` (o `mvn verify` con Maven instalado).
+Incluye tests, ArchUnit y el gate JaCoCo mínimo **LINE ≥80 % / BRANCH ≥70 %** del `pom.xml`. La **meta** del proyecto es 100 % de líneas y ramas en la lógica nuclear; meta y gate no son lo mismo.
+`integration.yml` corre las pruebas de integración en cada PR hacia `develop`.
 Si cambia persistencia/integración: `./mvnw -Pintegration verify`, con DB controlada y fixtures; revisar skips.
 Los checks CI remotos y la validación manual aplicables se documentan; no se presumen ejecutados localmente.
 

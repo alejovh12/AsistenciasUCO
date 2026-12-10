@@ -26,7 +26,7 @@ last-reviewed: 2026-11-16
 
 TD-001..TD-005 conservan los IDs del paquete; los demás consolidan la documentación previa. Una brecha TARGET no significa un defecto AS-IS. No reciclar IDs. Fecha de incorporación: 2026-09-20; responsable de seguimiento: backend-team, con los equipos DB/identidad/frontend/operaciones donde se indica. Evidencia externa no aportada se declara pendiente; no se inventan aprobaciones ni corridas.
 
-Las propuestas Redis, RabbitMQ, CQRS, MinIO, SBOM y técnicas avanzadas se mantienen en [LINEA_BASE](LINEA_BASE.md) como evoluciones, no como deuda que obligue a introducirlas.
+Las propuestas Redis, RabbitMQ, CQRS, MinIO, SBOM y técnicas avanzadas se mantienen en [LINEA_BASE](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md) como evoluciones, no como deuda que obligue a introducirlas.
 
 | ID | Descripción | Estado | Bloquea línea base |
 |---|---|---|---|
@@ -452,7 +452,7 @@ Las propuestas Redis, RabbitMQ, CQRS, MinIO, SBOM y técnicas avanzadas se manti
 - **Resolución esperada:** Equipo de contrato decide política para nuevos commands y compatibilidad de los existentes.
 - **Bloquea línea base:** no.
 - **Estado:** **CLOSED (2026-09-24, LB-001C.1).** CF-001 fue resuelto por
-  [API_DESIGN_RULES](../governance/API_DESIGN_RULES.md): recursos pragmáticos + business commands,
+  [API_DESIGN_RULES](../../../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md): recursos pragmáticos + business commands,
   PUT/DELETE nuevos restringidos con `METHOD_EXCEPTION`, y compatibilidad/migración explícita para
   métodos existentes. No se cambió ningún endpoint de producción.
 
@@ -667,7 +667,7 @@ GOLDEN PATH EFFECT:         NONE
 
   **Sin falsas afirmaciones:** TD-043 permanece OPEN; `-Pintegration verify` global permanece `NOT_GREEN_TD043` (6 fallos idénticos, no re-ejecutados en esta actualización); los ITs no se deshabilitan y las expectativas contractuales no se borran ni se ocultan. Esto **no** significa LB-002 GLOBAL CLOSED, `-Pintegration` GREEN ni TD-043 RESOLVED.
 
-  **Excepción de continuidad del Golden Path (decisión de planificación):** TD-043 es NON-GOLDEN y el Golden Path funcional de asistencia es independiente de estas tres capabilities. `NON-GOLDEN TD-043 REMEDIATION: DEFERRED` · `GOLDEN PATH ENGINEERING: AUTHORIZED TO CONTINUE` (por priorización humana). Siguiente objetivo autorizado: Golden Path `registrarAsistenciasSesion`, fase técnica **LB-002.2 — JPA COMMAND PILOT** (TD-043 permanece como excepción/deuda NON-GOLDEN reconocida). Ver [LINEA_BASE](LINEA_BASE.md).
+  **Excepción de continuidad del Golden Path (decisión de planificación):** TD-043 es NON-GOLDEN y el Golden Path funcional de asistencia es independiente de estas tres capabilities. `NON-GOLDEN TD-043 REMEDIATION: DEFERRED` · `GOLDEN PATH ENGINEERING: AUTHORIZED TO CONTINUE` (por priorización humana). Siguiente objetivo autorizado: Golden Path `registrarAsistenciasSesion`, fase técnica **LB-002.2 — JPA COMMAND PILOT** (TD-043 permanece como excepción/deuda NON-GOLDEN reconocida). Ver [LINEA_BASE](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md).
 - **Actualización LB-008 JPA-01 COMMANDS (2026-10-05):** esta deuda es la **excepción de baseline** que permite `READY_WITH_APPROVED_BASELINE_EXCEPTION` en JPA-01 COMMANDS ([PLAN, DoR](../work-items/LB-008-jpa-only-persistence-migration/PLAN.md)). `clean verify -Pintegration` = **NOT_GREEN_TD043**: 6 fallos, idénticos al conjunto documentado (3 + 2 + 1), sin fallos nuevos. Ningún command de Asistencia invoca los tres SP ausentes (verificado por `grep` sobre los cuatro SP de Asistencia). No se oculta, no se marca PASS y no se cierra.
 - **Actualización LB-008 JPA-02B IMPLEMENTADO (2026-10-05, evidencia real):** el command
   `dbo.usp_registrar_estudiante_en_grupo_usuario_no_existente` ya es **`CODE_MIGRATION_STATUS = JPA`**

@@ -48,7 +48,8 @@ class RegistrarEstudianteSinCorreoUseCaseImplTest {
     private final CorreoInstitucionalPolicy correoPolicy = mock(CorreoInstitucionalPolicy.class);
     private final ActivacionCuentaService activacion = mock(ActivacionCuentaService.class);
     private final RegistrarEstudianteUseCaseImpl useCase =
-            new RegistrarEstudianteUseCaseImpl(grupos, usuarios, identidad, correoPolicy, activacion);
+            new RegistrarEstudianteUseCaseImpl(grupos, usuarios, identidad, correoPolicy, activacion,
+                    (idUsuario, operacion, error) -> { });
 
     private static RegistrarEstudianteDomain pendiente() {
         return RegistrarEstudianteDomain.pendienteDeResolverPorDocumento(TIPO, DOCUMENTO, GRUPO, DOCENTE);

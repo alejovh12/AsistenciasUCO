@@ -36,12 +36,12 @@ Fuente ejecutable: [pom.xml](../../pom.xml) y [.github/workflows](../../.github/
 - Failsafe `**/*IT.java` (excepto `**/*CloudIntegrationIT.java`) solo con perfil `integration`, configurado con `application-integration`. Cloud Integration Azure: perfil `azure-integration` (solo `**/*CloudIntegrationIT.java`, sin Surefire ni JaCoCo).
 - CI: clean verify, existencia de reportes JaCoCo/JAR y Docker build. Sonar análisis + espera de Quality Gate solo para PR/push develop; el umbral remoto de New Code no está versionado aquí.
 - CodeQL Java y Dependency Review (PR, high+) en workflow de seguridad. Protección de ramas y resultados remotos requieren evidencia externa.
-- Integración SQL workflow manual; no required check hasta disponer de DB CI reproducible.
+- Integración SQL: `.github/workflows/integration.yml` corre en cada PR hacia `develop` (y manualmente con `workflow_dispatch`) y despliega el esquema del repo de BD; los resultados remotos y la protección de ramas requieren evidencia externa.
 - LB-001C.1 agrega gate OpenAPI al `mvn verify` mediante tests: Swagger Parser 3.1, resolución de
   `$ref`, SHA-256 y conformance crítica controller/DTO. No hay generación de código ni dependencia
   runtime. El E2E frontend sigue siendo evidencia manual/externa en MV-001.
 
-Cobertura es un gate, no el objetivo principal.
+La **meta** del proyecto es 100 % de líneas y ramas en la lógica nuclear (casos de uso, validadores y adaptadores); el **gate** mínimo innegociable del `pom.xml` es LINE >= 80 % y BRANCH >= 70 %. Meta y gate no son lo mismo: cumplir el gate no equivale a la meta. La cobertura es una consecuencia de las pruebas de comportamiento, no el objetivo principal.
 
 Coverage is necessary but not sufficient. La cobertura no compensa negativos ausentes, falta de integración requerida, efectos no verificados, asserts débiles ni mocks excesivos.
 

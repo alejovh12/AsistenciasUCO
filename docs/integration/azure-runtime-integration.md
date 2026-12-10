@@ -86,7 +86,7 @@ Key Vault contiene conceptualmente secretos de infraestructura y configuración 
 
 Secretos de ejecución (VAL-oleada3-baul-secretos, SEC-02): con `app.adapters.vault.provider=azure_keyvault`,
 `VaultRuntimeSecretsEnvironmentPostProcessor` lee al arrancar, por `SecretVaultPort`, los secretos de
-`RuntimeSecretCatalog` (BD, Keycloak, PDP/PEP, MinIO, SMTP, webhook) y los antepone a las demás fuentes; un secreto
+`RuntimeSecretCatalog` (BD, Keycloak, PDP/PEP, MinIO, clave del servicio de notificaciones, webhook) y los antepone a las demás fuentes; un secreto
 ausente cae a su variable de entorno y un fallo técnico detiene el arranque. Inventario en
 [SECRETS_INVENTORY](../security/SECRETS_INVENTORY.md) y rotación en
 [SECRETS_ROTATION_RUNBOOK](../security/SECRETS_ROTATION_RUNBOOK.md).
@@ -265,7 +265,7 @@ Registrar, cuando aplique: tipo de evento, subject sanitizado, correlation dispo
 ## 22. References
 
 - [AGENTS.md](../../AGENTS.md)
-- [Source of Truth](../governance/SOURCE_OF_TRUTH.md)
+- [Source of Truth](../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md)
 - [Composition Root](../architecture/adapter-composition-standard.md)
 - [External Services](../architecture/external-services.md)
 - [Testing Standard](../testing/TESTING_STANDARD.md)

@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,12 +60,13 @@ class VincularDocenteProgramaUseCaseImplTest {
     private final UsuarioRepositoryPort usuarioRepositoryPort = mock(UsuarioRepositoryPort.class);
     private final ActivacionCuentaService activacion = mock(ActivacionCuentaService.class);
     private final IdentityProviderPort identityProviderPort = mock(IdentityProviderPort.class);
+    private final co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort desfases = mock(co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort.class);
     private VincularDocenteProgramaUseCaseImpl useCase;
 
     @BeforeEach
     void preparar() {
         useCase = new VincularDocenteProgramaUseCaseImpl(scopePort, commandPort, queryPort,
-                usuarioRepositoryPort, activacion, identityProviderPort);
+                usuarioRepositoryPort, activacion, identityProviderPort, desfases);
         when(scopePort.findProgramaIdByCoordinadorUsuario(ACTOR)).thenReturn(Optional.of(PROGRAMA));
         when(identityProviderPort.crearCuenta(any())).thenReturn(new CuentaIdentidadDTO("kc-1", true));
     }
@@ -179,16 +181,17 @@ class VincularDocenteProgramaUseCaseImplTest {
     }
 
     @Test
-    void T_091_16_falla_de_keycloak_tras_el_commit_lanza_error_interno_controlado_sin_compensar_db() {
+    void T_091_16_N2_falla_de_keycloak_tras_el_commit_conserva_el_vinculo_y_deja_la_cuenta_pendiente_de_sincronizacion() {
         when(queryPort.consultar(eq(ACTOR), any())).thenReturn(pagina(fila()));
         when(identityProviderPort.crearCuenta(any())).thenThrow(new IdentityProviderPort.IdentityProviderException("kc caido"));
 
         final var dominioDocente2 = dominioDocente(ID_DOCENTE);
-        final InternalApplicationException error = assertThrows(InternalApplicationException.class,
-                () -> useCase.execute(dominioDocente2));
+        final var resultado = useCase.execute(dominioDocente2);
 
+        assertNotNull(resultado);
         verify(commandPort, times(1)).vincular(any());
-        assertTrue(error.getCause() instanceof IdentityProviderPort.IdentityProviderException);
+        verify(desfases).registrar(eq(ID_USUARIO), eq("APROVISIONAR"), any());
+        verify(activacion, never()).avisar(any(), any(), any());
     }
 
     @Test

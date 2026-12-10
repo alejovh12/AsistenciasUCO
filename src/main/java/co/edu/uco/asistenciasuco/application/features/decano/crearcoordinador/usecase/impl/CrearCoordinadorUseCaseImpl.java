@@ -20,17 +20,24 @@ import co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta
 import co.edu.uco.asistenciasuco.application.security.InstitutionalRole;
 import co.edu.uco.asistenciasuco.crosscutting.exception.CrosscuttingException;
 import co.edu.uco.asistenciasuco.crosscutting.util.ObjectHelper;
+import co.edu.uco.asistenciasuco.application.features.identidad.sincronizarcuenta.DesfaseIdentidadRegistrador;
+import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 public final class CrearCoordinadorUseCaseImpl implements CrearCoordinadorUseCase {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(CrearCoordinadorUseCaseImpl.class);
+
     private final CoordinadorCommandPort commandPort;
     private final InstitutionalScopePort scopePort;
     private final UsuarioRepositoryPort usuarioRepositoryPort;
     private final ActivacionCuentaService activacion;
     private final IdentityProviderPort identityProviderPort;
+    private final UsuarioSincronizacionIdentidadPort desfases;
 
     public CrearCoordinadorUseCaseImpl(final CoordinadorCommandPort commandPort, final InstitutionalScopePort scopePort) {
         this(commandPort, scopePort, null, null, null);
@@ -43,11 +50,23 @@ public final class CrearCoordinadorUseCaseImpl implements CrearCoordinadorUseCas
             final ActivacionCuentaService activacion,
             final IdentityProviderPort identityProviderPort
     ) {
+        this(commandPort, scopePort, usuarioRepositoryPort, activacion, identityProviderPort, null);
+    }
+
+    public CrearCoordinadorUseCaseImpl(
+            final CoordinadorCommandPort commandPort,
+            final InstitutionalScopePort scopePort,
+            final UsuarioRepositoryPort usuarioRepositoryPort,
+            final ActivacionCuentaService activacion,
+            final IdentityProviderPort identityProviderPort,
+            final UsuarioSincronizacionIdentidadPort desfases
+    ) {
         this.commandPort = Objects.requireNonNull(commandPort, "CoordinadorCommandPort es obligatorio.");
         this.scopePort = Objects.requireNonNull(scopePort, "InstitutionalScopePort es obligatorio.");
         this.usuarioRepositoryPort = usuarioRepositoryPort;
         this.activacion = activacion;
         this.identityProviderPort = identityProviderPort;
+        this.desfases = desfases;
     }
 
     @Override
@@ -107,9 +126,9 @@ public final class CrearCoordinadorUseCaseImpl implements CrearCoordinadorUseCas
                 if (exception.esConflicto()) {
                     throw new ConflictException(UsuarioErrorCode.ERR_UNICIDAD_CORREO);
                 }
-                throw new InternalApplicationException(
-                        "No fue posible completar el aprovisionamiento de identidad del coordinador registrado.", exception
-                );
+                // N2: el alta ya esta confirmada; la cuenta queda pendiente de sincronizacion y se reconcilia, sin 500.
+                DesfaseIdentidadRegistrador.aprovisionamientoPendiente(desfases, u.id(), exception, LOGGER);
+                return resultado;
             }
             // Una cuenta nueva nace deshabilitada y sin credencial; una persona que ya tenia cuenta no recibe correo.
             if (cuenta != null && cuenta.newlyCreated() && activacion != null) {

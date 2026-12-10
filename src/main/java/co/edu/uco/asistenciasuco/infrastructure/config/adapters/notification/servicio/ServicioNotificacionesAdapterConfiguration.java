@@ -5,6 +5,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.c
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.contact.ContactoDestinatarioResolver;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.outbox.NotificacionChannelSender;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.service.AdministracionNotificacionServicioAdapter;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.service.ClientCredentialsTokenProvider;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.service.NotificacionesServiceClient;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.service.ServicioNotificacionChannelSender;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.verificacion.MarcadorDinamicoProvider;
@@ -22,6 +23,7 @@ import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -30,6 +32,7 @@ import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 
 /**
@@ -59,7 +62,14 @@ public class ServicioNotificacionesAdapterConfiguration {
         final CircuitBreaker breaker = circuitBreakerRegistry.getIfAvailable(CircuitBreakerRegistry::ofDefaults)
                 .circuitBreaker(CIRCUIT_BREAKER);
         final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build();
-        return new NotificacionesServiceClient(httpClient, properties, breaker, new ObjectMapper());
+        if (!properties.usaOauth2() || !properties.configurado()) {
+            return new NotificacionesServiceClient(httpClient, properties, breaker, new ObjectMapper());
+        }
+        // TD-124: client-credentials ante el emisor de Seguridad; el token se guarda hasta poco antes de vencer.
+        final ClientCredentialsTokenProvider tokens = new ClientCredentialsTokenProvider(httpClient, properties.tokenUri(),
+                properties.clientId(), properties.clientSecret(), properties.scope(), properties.readTimeout(), new ObjectMapper());
+        return new NotificacionesServiceClient(httpClient, properties, breaker, new ObjectMapper(),
+                solicitud -> solicitud.header("Authorization", "Bearer " + tokens.token()));
     }
 
     @Bean
@@ -84,9 +94,16 @@ public class ServicioNotificacionesAdapterConfiguration {
     @Conditional({OutboxAdapterCondition.class, OutboxSenderServicioCondition.class})
     public MarcadorDinamicoProvider marcadorDinamicoProvider(
             final TokenVerificacionCorreoRepository tokenRepository,
-            final NotificacionesServiceProperties properties
+            final NotificacionesServiceProperties properties,
+            @Value("${app.verificacion-correo.clave-enlace:}") final String claveEnlace
     ) {
-        return new VerificacionCorreoMarcadorProvider(tokenRepository, properties.platformUrl(), new SecureRandom());
+        // TD-126: con clave, el token se deriva del aviso y sobrevive a un reinicio; sin clave es aleatorio (como antes).
+        if (claveEnlace == null || claveEnlace.isBlank()) {
+            LOGGER.warn("app.verificacion-correo.clave-enlace no esta configurada: un reinicio entre los intentos de un aviso de "
+                    + "verificacion emitira un enlace nuevo y revocara el anterior (TD-126).");
+        }
+        return new VerificacionCorreoMarcadorProvider(tokenRepository, properties.platformUrl(), new SecureRandom(),
+                claveEnlace == null || claveEnlace.isBlank() ? null : claveEnlace.strip().getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -106,7 +123,7 @@ public class ServicioNotificacionesAdapterConfiguration {
             throw new IllegalStateException("El canal de notificaciones es el servicio pero NOTIFICACIONES_SERVICE_URL "
                     + "(asistencias.notificaciones.service.url) esta vacia.");
         }
-        if (properties.apiKey().isEmpty()) {
+        if (!properties.usaOauth2() && properties.apiKey().isEmpty()) {
             LOGGER.warn("NOTIFICACIONES_API_KEY esta vacia: el servicio de notificaciones respondera 401 a cada aviso.");
         }
         return new ServicioNotificacionChannelSender(cliente, contactoResolver, marcadorDinamicoProvider, properties, meterRegistry);

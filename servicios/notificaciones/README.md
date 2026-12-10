@@ -5,9 +5,10 @@ Componente **independiente** que envía los correos institucionales: recibe avis
 cola, reintentos y tope de envíos, y expone la administración (versionar, activar, vista previa, cola, reintento, correo de
 prueba y estado del canal).
 
-> Decisión del responsable (2026-11-22): vive en `Complementos/Notificaciones/` junto a Seguridad, CatalogoMensajes y
-> CatalogoParametros, **sin repositorio git propio** (es una carpeta del proyecto, pensada para el futuro monorepo). Plan completo:
-> `docs/PLAN_COMPONENTE_NOTIFICACIONES.md`.
+> Ubicación vigente: `GestioAsistenciaBackend/servicios/notificaciones/` (desde 2026-11-23), versionado en el repositorio del Backend
+> hasta el monorepo. Es desarrollo propio, independiente y reemplazable; Seguridad, CatalogoMensajes y CatalogoParametros
+> (componentes de otros equipos) siguen en `Complementos/`. El backend lo consume por HTTP con `X-Api-Key` desde su outbox
+> (`OUTBOX_NOTIFICATION_SENDER` = vacío | `servicio` | `log`). El plan original es histórico (archivado en el workspace).
 
 ## Contenido
 
@@ -57,7 +58,7 @@ Requisitos: JDK 25 y Docker (las pruebas de integración levantan un SQL Server 
 entonces el gate de JaCoCo no se cumple).
 
 ```powershell
-cd Complementos\Notificaciones\notificaciones-uco
+cd servicios\notificaciones\notificaciones-uco
 $env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\jtmp'     # fix de loopback de Java en Windows
 .\mvnw.cmd verify                                                  # pruebas + JaCoCo (LINE >= 80 %, BRANCH >= 70 %)
 docker build -t notificaciones-uco:0.1.1 .                         # imagen (no ejecuta las pruebas de integración)

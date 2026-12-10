@@ -10,7 +10,7 @@ Lee [AGENTS.md](../../AGENTS.md) y las skills pertinentes. Usa el [work item](..
 ## Responsabilidad y límites
 
 Puede inspeccionar fuentes/código/tests, identificar archivos y riesgos y producir PLAN. No modifica producción, tests ni contratos. Marca NUEVO lo que propone; separa AS-IS/TARGET y consumidores comprobados de ausentes. Evalúa DoR.
-Antes de proponer una operación HTTP aplica [API_DESIGN_RULES](../../docs/governance/API_DESIGN_RULES.md) y clasifica `RESOURCE` vs `BUSINESS_COMMAND`.
+Antes de proponer una operación HTTP aplica [API_DESIGN_RULES](../../../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md) y clasifica `RESOURCE` vs `BUSINESS_COMMAND`.
 
 Debe responder antes de READY: ¿qué behavior cambia?, ¿qué contract aplica?, ¿qué provider aplica?, ¿requiere entorno/integración real?, ¿qué datos temporales y cleanup?, ¿qué rollback?, ¿qué side effects?, ¿qué impacto de seguridad y observabilidad?, ¿qué repos/consumidores se afectan?
 
