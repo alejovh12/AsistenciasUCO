@@ -24,6 +24,12 @@ public interface DiaFestivoRepositoryPort {
     /** {@code usp_aplicar_festivos_periodo(@anio)}: grupos de la institucion del administrador, solo sesiones futuras. */
     AplicacionFestivos aplicarAnio(int anio, UUID usuarioEjecutor);
 
+    /**
+     * E2E P3 F-09 ({@code usp_consultar_destinatarios_festivos_aplicados}): una fila por (persona, sesion) de las sesiones que cancelo la
+     * llamada de {@link #aplicarAnio} hecha con la MISMA correlacion; estudiantes con matricula activa y docente titular.
+     */
+    List<DestinatarioFestivo> consultarDestinatariosAplicacion(UUID usuarioEjecutor);
+
     /** {@code usp_aplicar_festivos_automatico}: todos los grupos con sesiones en el anio (job). */
     AplicacionFestivos aplicarAutomatico(int anio);
 
@@ -49,6 +55,15 @@ public interface DiaFestivoRepositoryPort {
     }
 
     record AplicacionFestivos(int gruposProcesados, int sesionesCanceladas, int sesionesConAsistencia) {
+    }
+
+    /** Destinatario del aviso de una sesion cancelada por festivo; las horas son UTC (DATETIME2 sin zona). */
+    record DestinatarioFestivo(String rolDestinatario, UUID idUsuario, String nombreCompleto, String correo, UUID idSesion, UUID idGrupo,
+                               String nombreAsignatura, String nombreGrupo, String nombreDocente, LocalDateTime fechaHoraInicio,
+                               LocalDateTime fechaHoraFin, String motivoCancelacion) {
+
+        public static final String ROL_ESTUDIANTE = "ESTUDIANTE";
+        public static final String ROL_DOCENTE = "DOCENTE";
     }
 
     record FestivoRegistrado(LocalDate fecha, String nombre, String fuente, boolean estaActivo) {

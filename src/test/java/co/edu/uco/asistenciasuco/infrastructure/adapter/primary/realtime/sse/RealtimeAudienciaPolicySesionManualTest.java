@@ -22,7 +22,8 @@ class RealtimeAudienciaPolicySesionManualTest {
 
     @Test
     void audiencia_de_estudiantes_ambito_del_coordinador_y_docente_titular() {
-        assertEquals(EnumSet.of(Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO, Audiencia.DOCENTE_TITULAR), policy.audienciasDe(TIPO));
+        // E2E P3 (Ola 3 F-04): ademas DESTINATARIO (los estudiantes del grupo por su canal de usuario, para «Mi horario»)
+        assertEquals(EnumSet.of(Audiencia.ESTUDIANTE_GRUPO, Audiencia.AMBITO_GRUPO, Audiencia.DOCENTE_TITULAR, Audiencia.DESTINATARIO), policy.audienciasDe(TIPO));
         assertTrue(policy.entregaA(TIPO, Audiencia.ESTUDIANTE_GRUPO));
         assertTrue(policy.entregaA(TIPO, Audiencia.AMBITO_GRUPO));
         assertTrue(policy.entregaA(TIPO, Audiencia.DOCENTE_TITULAR));

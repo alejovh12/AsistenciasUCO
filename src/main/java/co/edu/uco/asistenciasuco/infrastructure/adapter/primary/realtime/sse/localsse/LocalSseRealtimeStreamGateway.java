@@ -28,6 +28,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
@@ -81,6 +83,8 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
     private final RealtimePublisherPort publicador;
     private LongSupplier relojNanos = System::nanoTime;
     private final Map<UUID, AtomicInteger> conexionesPorUsuario = new ConcurrentHashMap<>();
+    static final long GRACIA_SIN_SUSCRIBIR_MS_DEFECTO = 30_000L;
+    private volatile long graciaSinSuscribirMs = GRACIA_SIN_SUSCRIBIR_MS_DEFECTO;
     private int maximoConexionesPorUsuario = MAXIMO_CONEXIONES_POR_USUARIO_DEFECTO;
 
     public LocalSseRealtimeStreamGateway(
@@ -211,7 +215,28 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
             liberarCupo(usuarioId, abiertas);
             throw new TooManyRequestsException(MensajeUsuarioErrorCode.RTM_001);
         }
-        return flujo.doFinally(senal -> liberarCupo(usuarioId, abiertas));
+        // E2E P3 (Ola 3 «para revisar»): el cupo se reserva al armar el stream; si el cliente aborta antes de que Spring lo suscriba, el
+        // doFinally nunca corre y el cupo quedaba tomado (salia RTM_001 con 8 pestañas). Se libera una sola vez: al terminar el
+        // stream o, si nunca llega a suscribirse, pasado el tiempo de gracia.
+        final AtomicBoolean liberado = new AtomicBoolean();
+        final AtomicBoolean suscrito = new AtomicBoolean();
+        final Runnable liberar = () -> {
+            if (liberado.compareAndSet(false, true)) {
+                liberarCupo(usuarioId, abiertas);
+            }
+        };
+        Schedulers.parallel().schedule(() -> {
+            if (!suscrito.get()) {
+                liberar.run();
+            }
+        }, graciaSinSuscribirMs, TimeUnit.MILLISECONDS);
+        return flujo.doOnSubscribe(senal -> suscrito.set(true)).doFinally(senal -> liberar.run());
+    }
+
+    /** Pruebas: tiempo de gracia (ms) antes de liberar el cupo de un stream que nunca se suscribio. */
+    LocalSseRealtimeStreamGateway conGraciaSinSuscribir(final long milisegundos) {
+        this.graciaSinSuscribirMs = milisegundos;
+        return this;
     }
 
     private void liberarCupo(final UUID usuarioId, final AtomicInteger abiertas) {

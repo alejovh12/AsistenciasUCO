@@ -1017,6 +1017,34 @@ class SqlStoredProcedureContractIT {
                         input("@idUsuarioEjecutor", "uniqueidentifier"),
                         input("@idCorrelacion", "uniqueidentifier"),
                         input("@idReceso", "uniqueidentifier")
+                )),
+                // E2E P3 F-09: destinatarios del aviso de las sesiones que cancelo la recarga de festivos
+                Arguments.of("usp_consultar_destinatarios_festivos_aplicados", List.of(
+                        input("@idUsuarioEjecutor", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier")
+                )),
+                // E2E P3 Ola 1 F5: indicadores de facultades del administrador
+                Arguments.of("usp_consultar_indicadores_facultades", List.of(
+                        input("@idUsuario", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier")
+                )),
+                // E2E P3 V2B-229: @busqueda se agrega al final del directorio de estudiantes
+                Arguments.of("usp_consultar_directorio_estudiantes_paginado", List.of(
+                        input("@idUsuarioEjecutor", "uniqueidentifier"),
+                        input("@idCorrelacion", "uniqueidentifier"),
+                        input("@idEstudiante", "uniqueidentifier"),
+                        input("@idTipoIdentificacion", "uniqueidentifier"),
+                        input("@numeroIdentificacion", "int"),
+                        input("@nombre", "nvarchar"),
+                        input("@correo", "nvarchar"),
+                        input("@idInstitucion", "uniqueidentifier"),
+                        input("@idFacultad", "uniqueidentifier"),
+                        input("@idPrograma", "uniqueidentifier"),
+                        input("@idGrupo", "uniqueidentifier"),
+                        input("@activo", "bit"),
+                        input("@numeroPagina", "int"),
+                        input("@tamanoPagina", "int"),
+                        input("@busqueda", "nvarchar")
                 ))
         );
     }

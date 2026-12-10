@@ -38,6 +38,7 @@ public class ReporteAsistenciaJpaRepository implements ReporteAsistenciaQueryPor
             left join UvDetalleAsistenciaEntity da on da.idAsistencia = a.id
             where s.idGrupo = :idGrupo
               and (se.solicitudRechazada is null or se.solicitudRechazada = false)
+              and (se.pendienteAprobacion is null or se.pendienteAprobacion = false)
             order by s.numero, s.fechaHoraInicio, ei.nombreCompleto, ei.id, eg.id
             """;
 

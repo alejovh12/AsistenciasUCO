@@ -4,6 +4,7 @@ import co.edu.uco.asistenciasuco.application.exception.validation.ValidationExce
 import co.edu.uco.asistenciasuco.application.features.festivos.asegurarfestivos.primaryports.AsegurarFestivosPeriodoInputPort;
 import co.edu.uco.asistenciasuco.application.features.festivos.asegurarfestivos.usecase.impl.AsegurarFestivosPeriodoUseCaseImpl;
 import co.edu.uco.asistenciasuco.application.features.festivos.cargarfestivosautomatico.usecase.impl.CargarFestivosAutomaticoUseCaseImpl;
+import co.edu.uco.asistenciasuco.application.features.festivos.common.AvisarSesionesCanceladasPorFestivoService;
 import co.edu.uco.asistenciasuco.application.features.festivos.common.CargaAnualFestivosService;
 import co.edu.uco.asistenciasuco.application.features.festivos.common.FestivosParametros;
 import co.edu.uco.asistenciasuco.application.features.festivos.common.ObtenerFestivosConRespaldoService;
@@ -68,6 +69,7 @@ class FestivosUseCasesTest {
     private final FestivosParametros parametros = new FestivosParametros(catalogo);
     private final DiaFestivoRepositoryPort repositorio = mock(DiaFestivoRepositoryPort.class);
     private final ObtenerFestivosConRespaldoService obtener = mock(ObtenerFestivosConRespaldoService.class);
+    private final AvisarSesionesCanceladasPorFestivoService avisos = mock(AvisarSesionesCanceladasPorFestivoService.class);
     private final CargaAnualFestivosService cargaAnual = new CargaAnualFestivosService(obtener, repositorio);
 
     @BeforeEach
@@ -229,6 +231,19 @@ class FestivosUseCasesTest {
     }
 
     @Test
+    void recargar_avisa_las_sesiones_canceladas_solo_si_hubo_cancelaciones() {
+        when(obtener.obtener(2026)).thenReturn(new ResultadoObtencionFestivos("FERIADOS_IO", FESTIVOS, true, 2));
+        when(repositorio.cargar(2026, FESTIVOS, "FERIADOS_IO", 2, ADMIN)).thenReturn(new CargaFestivos(2026, 19, 0, 19, 1));
+        when(repositorio.aplicarAnio(2026, ADMIN)).thenReturn(new AplicacionFestivos(12, 0, 0));
+        recargar().execute(new RecargarFestivosAnioInputPort.Comando(2026, ADMIN));
+        verify(avisos, never()).avisar(ADMIN);
+
+        when(repositorio.aplicarAnio(2026, ADMIN)).thenReturn(new AplicacionFestivos(12, 3, 0));
+        recargar().execute(new RecargarFestivosAnioInputPort.Comando(2026, ADMIN));
+        verify(avisos).avisar(ADMIN);
+    }
+
+    @Test
     void recargar_valida_el_anio_antes_de_llamar_a_los_proveedores() {
         final var recargar3 = recargar();
         final var comando4 = new RecargarFestivosAnioInputPort.Comando(1999, ADMIN);
@@ -237,9 +252,10 @@ class FestivosUseCasesTest {
         verifyNoInteractions(obtener, repositorio);
         final var recargar2 = recargar();
         assertThrows(NullPointerException.class, () -> recargar2.execute(null));
-        assertThrows(NullPointerException.class, () -> new RecargarFestivosAnioUseCaseImpl(null, obtener, repositorio));
-        assertThrows(NullPointerException.class, () -> new RecargarFestivosAnioUseCaseImpl(parametros, null, repositorio));
-        assertThrows(NullPointerException.class, () -> new RecargarFestivosAnioUseCaseImpl(parametros, obtener, null));
+        assertThrows(NullPointerException.class, () -> new RecargarFestivosAnioUseCaseImpl(null, obtener, repositorio, avisos));
+        assertThrows(NullPointerException.class, () -> new RecargarFestivosAnioUseCaseImpl(parametros, null, repositorio, avisos));
+        assertThrows(NullPointerException.class, () -> new RecargarFestivosAnioUseCaseImpl(parametros, obtener, null, avisos));
+        assertThrows(NullPointerException.class, () -> new RecargarFestivosAnioUseCaseImpl(parametros, obtener, repositorio, null));
     }
 
     @Test
@@ -349,6 +365,6 @@ class FestivosUseCasesTest {
     }
 
     private RecargarFestivosAnioUseCaseImpl recargar() {
-        return new RecargarFestivosAnioUseCaseImpl(parametros, obtener, repositorio);
+        return new RecargarFestivosAnioUseCaseImpl(parametros, obtener, repositorio, avisos);
     }
 }

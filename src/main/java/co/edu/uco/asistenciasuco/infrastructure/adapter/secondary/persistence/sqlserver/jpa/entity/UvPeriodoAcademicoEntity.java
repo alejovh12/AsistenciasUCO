@@ -45,6 +45,10 @@ public class UvPeriodoAcademicoEntity {
     @Column(name = "estado")
     private String estado;
 
+    /** E2E P3 F-23: el cierre masivo del periodo ya corrio (PeriodoAcademico.fechaCierreUtc no es nulo). */
+    @Column(name = "cierreEjecutado")
+    private Boolean cierreEjecutado;
+
     protected UvPeriodoAcademicoEntity() {
         // requerido por JPA
     }
@@ -84,6 +88,11 @@ public class UvPeriodoAcademicoEntity {
     /** PLANEACION, ACTIVO o CERRADO: lo resuelve la vista con la fecha local institucional. */
     public String estado() {
         return estado;
+    }
+
+    /** true si el cierre masivo del periodo ya se ejecuto. */
+    public Boolean cierreEjecutado() {
+        return cierreEjecutado;
     }
 }
 

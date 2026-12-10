@@ -69,6 +69,10 @@ public record Notificacion(
     public static final String TIPO_RECESO_CLASES_CANCELADAS_ESTUDIANTE = "RECESO_CLASES_CANCELADAS_ESTUDIANTE";
     /** DEC-081: un dia de receso academico cancelo clases del docente titular (un correo por persona con el resumen de sus clases). */
     public static final String TIPO_RECESO_CLASES_CANCELADAS_DOCENTE = "RECESO_CLASES_CANCELADAS_DOCENTE";
+    /** E2E P3 F-09: la recarga de festivos cancelo clases del estudiante (un correo por persona con el resumen de sus clases). */
+    public static final String TIPO_FESTIVO_CLASES_CANCELADAS_ESTUDIANTE = "FESTIVO_CLASES_CANCELADAS_ESTUDIANTE";
+    /** E2E P3 F-09: la recarga de festivos cancelo clases del docente titular (un correo por persona con el resumen de sus clases). */
+    public static final String TIPO_FESTIVO_CLASES_CANCELADAS_DOCENTE = "FESTIVO_CLASES_CANCELADAS_DOCENTE";
 
     /**
      * E2E-C (H-40): alguien intento registrarse por QR con el documento o el correo de una cuenta que ya existe. El aviso va solo al

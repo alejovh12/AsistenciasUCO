@@ -32,13 +32,13 @@ public class EstudianteProgramaJpaRepository implements EstudianteProgramaQueryP
             order by ei.nombreCompleto, ep.id
             """;
 
-    /** CULM-001 B2NM: columnas del SP en modo listado: id, idUsuario, tipoIdentificacionId, numeroIdentificacion, primerApellido, segundoApellido, primerNombre, segundoNombre, nombreCompleto, correo, estaActivoUsuario, totalRegistros y, desde la migracion 63, idPrograma, nombrePrograma y semestreActual. */
+    /** E2E P3 V2B-229: la caja de busqueda del censo se envia como @busqueda (nombre, correo o documento). CULM-001 B2NM: columnas del SP en modo listado: id, idUsuario, tipoIdentificacionId, numeroIdentificacion, primerApellido, segundoApellido, primerNombre, segundoNombre, nombreCompleto, correo, estaActivoUsuario, totalRegistros y, desde la migracion 63, idPrograma, nombrePrograma y semestreActual. */
     static final String SQL_DIRECTORIO = """
             EXEC dbo.usp_consultar_directorio_estudiantes_paginado
                  @idUsuarioEjecutor = :idUsuarioEjecutor,
                  @idCorrelacion = :idCorrelacion,
                  @idPrograma = :idPrograma,
-                 @nombre = :nombre,
+                 @busqueda = :busqueda,
                  @activo = :activo,
                  @numeroPagina = :numeroPagina,
                  @tamanoPagina = :tamanoPagina
@@ -74,7 +74,7 @@ public class EstudianteProgramaJpaRepository implements EstudianteProgramaQueryP
             try {
                 filas = entityManager.createNativeQuery(SQL_DIRECTORIO)
                         .setParameter("idUsuarioEjecutor", actorUsuarioId).setParameter("idCorrelacion", correlationId)
-                        .setParameter("idPrograma", idPrograma).setParameter("nombre", busqueda).setParameter("activo", estaActivo)
+                        .setParameter("idPrograma", idPrograma).setParameter("busqueda", busqueda).setParameter("activo", estaActivo)
                         .setParameter("numeroPagina", pagina).setParameter("tamanoPagina", tamano).getResultList();
             } catch (final jakarta.persistence.PersistenceException exception) {
                 throw DbCodeTranslator.traducir(exception);

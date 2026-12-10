@@ -80,7 +80,8 @@ class EstudianteProgramaDirectorioJpaRepositoryTest {
         verify(query).setParameter("idUsuarioEjecutor", ACTOR);
         verify(query).setParameter("idCorrelacion", CORRELACION);
         verify(query).setParameter("idPrograma", PROGRAMA);
-        verify(query).setParameter("nombre", "ana");
+        verify(query).setParameter("busqueda", "ana");
+        assertTrue(EstudianteProgramaJpaRepository.SQL_DIRECTORIO.contains("@busqueda = :busqueda"));
         verify(query).setParameter("activo", Boolean.TRUE);
         verify(query).setParameter("numeroPagina", 2);
         verify(query).setParameter("tamanoPagina", 5);

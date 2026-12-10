@@ -30,6 +30,13 @@ class ReporteAsistenciaJpaRepositoryConsultaTest {
         assertTrue(hql.contains("estaCancelada"), "debe traer si la sesion fue cancelada");
     }
 
+    /** E2E P3 (Ola 4 detalle): una sesion extraordinaria aun pendiente de aprobacion no es una clase; no sale como «SIN REGISTRO». */
+    @Test
+    void el_hql_excluye_las_sesiones_pendientes_de_aprobacion() {
+        assertTrue(ReporteAsistenciaJpaRepository.HQL_REPORTE_GRUPO.contains("pendienteAprobacion"),
+                "debe excluir las solicitudes de sesion pendientes de aprobacion");
+    }
+
     @Test
     void la_proyeccion_lleva_la_marca_de_sesion_cancelada_a_la_fila_del_reporte() {
         final EntityManager entityManager = mock(EntityManager.class);

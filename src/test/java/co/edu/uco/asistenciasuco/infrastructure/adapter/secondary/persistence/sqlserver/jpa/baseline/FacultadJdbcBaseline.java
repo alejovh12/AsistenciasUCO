@@ -93,4 +93,11 @@ public final class FacultadJdbcBaseline implements FacultadQueryPort {
             final java.util.UUID usuarioEjecutor, final String busqueda, final Boolean estaActiva, final int pagina, final int tamano) {
         throw new UnsupportedOperationException("La linea base JDBC no cubre la consulta paginada.");
     }
+
+    /** E2E P3 F5: la linea base JDBC no cubre los indicadores. */
+    @Override
+    public co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.IndicadoresFacultadesProjection consultarIndicadoresFacultades(
+            final java.util.UUID usuarioEjecutor) {
+        throw new UnsupportedOperationException("La linea base JDBC no cubre los indicadores de facultades.");
+    }
 }

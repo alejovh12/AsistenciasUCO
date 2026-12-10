@@ -74,6 +74,12 @@ public class DiaFestivoJpaRepository implements DiaFestivoRepositoryPort {
                  @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion, @anio = :anio,
                  @numeroPagina = :numeroPagina, @tamanoPagina = :tamanoPagina
             """;
+    static final String SQL_DESTINATARIOS_APLICACION = """
+            EXEC dbo.usp_consultar_destinatarios_festivos_aplicados
+                 @idUsuarioEjecutor = :idUsuarioEjecutor, @idCorrelacion = :idCorrelacion
+            """;
+    /** Columnas de usp_consultar_destinatarios_festivos_aplicados (migracion 123). */
+    static final int COLUMNAS_DESTINATARIOS_APLICACION = 12;
     static final String HQL_RANGO_PERIODO = "select p from UvPeriodoAcademicoEntity p where p.id = :id order by p.id";
     static final String HQL_RANGO_GRUPO = "select g from UvGrupoEntity g where g.id = :id order by g.id";
 
@@ -116,6 +122,25 @@ public class DiaFestivoJpaRepository implements DiaFestivoRepositoryPort {
         parametros.put(P_USUARIO, usuarioEjecutor);
         return aAplicacion(procedureExecutor.executeWithExtras(OP_APLICAR_PERIODO, SQL_APLICAR_PERIODO, parametros,
                 correlationId, 3));
+    }
+
+    @Override
+    public List<DestinatarioFestivo> consultarDestinatariosAplicacion(final UUID usuarioEjecutor) {
+        final UUID correlationId = CorrelationIdContext.require();
+        final List<Object[]> filas = consultarFilas("consultarDestinatariosFestivosAplicados",
+                "No fue posible consultar los destinatarios del aviso de festivos.", SQL_DESTINATARIOS_APLICACION,
+                q -> q.setParameter(P_USUARIO, usuarioEjecutor).setParameter(P_CORRELACION, correlationId));
+        final List<DestinatarioFestivo> destinatarios = new ArrayList<>(filas.size());
+        for (final Object[] c : filas) {
+            if (c.length != COLUMNAS_DESTINATARIOS_APLICACION) {
+                throw new IllegalStateException("usp_consultar_destinatarios_festivos_aplicados debe devolver "
+                        + COLUMNAS_DESTINATARIOS_APLICACION + " columnas.");
+            }
+            destinatarios.add(new DestinatarioFestivo(texto(c[0]), NativeRowValues.uuid(c[1]), texto(c[2]), texto(c[3]),
+                    NativeRowValues.uuid(c[4]), NativeRowValues.uuid(c[5]), texto(c[6]), texto(c[7]), texto(c[8]), fechaHora(c[9]),
+                    fechaHora(c[10]), texto(c[11])));
+        }
+        return destinatarios;
     }
 
     @Override

@@ -49,7 +49,10 @@ class FestivosSesionCancelacionWiringConfigurationTest {
 
         assertInstanceOf(ConsultarFestivosAnioUseCaseImpl.class, config.consultarFestivosAnioInputPort(parametros, repositorio));
         assertInstanceOf(RecargarFestivosAnioUseCaseImpl.class,
-                config.recargarFestivosAnioInputPort(parametros, obtener, repositorio));
+                config.recargarFestivosAnioInputPort(parametros, obtener, repositorio,
+                        config.avisarSesionesCanceladasPorFestivoService(repositorio,
+                                mock(co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort.class),
+                                mock(co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimePublisherPort.class))));
         assertInstanceOf(ConsultarSesionesFestivoConAsistenciaUseCaseImpl.class,
                 config.consultarSesionesFestivoConAsistenciaInputPort(parametros, repositorio));
         assertInstanceOf(AsegurarFestivosPeriodoUseCaseImpl.class,

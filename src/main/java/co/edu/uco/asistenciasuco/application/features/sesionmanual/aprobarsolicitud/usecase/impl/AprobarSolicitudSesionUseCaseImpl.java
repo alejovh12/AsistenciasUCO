@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.Set;
 
 /**
  * DEC-065 (2): el coordinador aprueba la solicitud de sesion extraordinaria. El rol, el ambito, que exista la solicitud y que siga
@@ -63,7 +65,7 @@ public final class AprobarSolicitudSesionUseCaseImpl implements AprobarSolicitud
         final int avisadosEstudiantes = encolar(comando.sesionId(), AvisoSesionSupport.avisoSesionCreada(comando.sesionId(), estudiantes, true))
                 ? estudiantes.size() : 0;
         final boolean docenteAvisado = encolar(comando.sesionId(), avisoDocente(comando.sesionId(), docentes));
-        final boolean publicado = publicarEvento(aprobada, destinatarios);
+        final boolean publicado = publicarEvento(aprobada, destinatarios, estudiantes);
         return new Resultado(aprobada.idSesion(), aprobada.idGrupo(), aprobada.mensajeUsuario(), aprobada.totalEstudiantesActivos(),
                 avisadosEstudiantes, docenteAvisado, publicado);
     }
@@ -109,7 +111,8 @@ public final class AprobarSolicitudSesionUseCaseImpl implements AprobarSolicitud
                 AvisoSesionSupport.comoDestinatarios(List.of(docente)), datos));
     }
 
-    private boolean publicarEvento(final SolicitudAprobada aprobada, final List<DestinatarioSesionManual> destinatarios) {
+    private boolean publicarEvento(final SolicitudAprobada aprobada, final List<DestinatarioSesionManual> destinatarios,
+                                   final List<DestinatarioSesionManual> estudiantes) {
         final Map<String, Object> payload = new HashMap<>();
         payload.put("grupo", aprobada.idGrupo().toString());
         payload.put("sesion", aprobada.idSesion().toString());
@@ -117,7 +120,10 @@ public final class AprobarSolicitudSesionUseCaseImpl implements AprobarSolicitud
         payload.put(CLAVE_DOCENTE, destinatarios.stream().map(DestinatarioSesionManual::nombreDocente).filter(Objects::nonNull)
                 .findFirst().orElse(""));
         try {
-            realtime.publish(RealtimeEvent.of(NOMBRE_EVENTO, payload));
+            // Ola 3 F-04: los estudiantes del grupo tambien la reciben por su canal de usuario (recarga de «Mi horario»).
+            final Set<UUID> usuarios = estudiantes.stream().map(DestinatarioSesionManual::idUsuario).filter(Objects::nonNull)
+                    .collect(Collectors.toUnmodifiableSet());
+            realtime.publish(RealtimeEvent.paraDestinatarios(NOMBRE_EVENTO, payload, usuarios));
             return true;
         } catch (final RuntimeException exception) {
             LOGGER.warn("No fue posible publicar el evento de la solicitud aprobada {}: {}", aprobada.idSesion(),

@@ -104,7 +104,7 @@ public final class AcademicViewJpaProjectionMapper {
 
     public static PeriodoAcademicoProjection toPeriodoAcademico(final UvPeriodoAcademicoEntity row) {
         return new PeriodoAcademicoProjection(row.id(), row.idInstitucion(), row.nombreInstitucion(), row.nombre(),
-                text(row.codigo()), row.fechaInicio(), row.fechaFin(), row.anio(), row.estado());
+                text(row.codigo()), row.fechaInicio(), row.fechaFin(), row.anio(), row.estado(), row.cierreEjecutado());
     }
 
     public static DecanoProjection toDecano(final UvDecanoEntity row) {
