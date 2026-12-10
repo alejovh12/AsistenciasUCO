@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.CalendarioDeGrupoDePrueba;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.TomaAsistenciaTestSql;
 import co.edu.uco.asistenciasuco.application.exception.ApplicationException;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.GrupoRepositoryPort;
@@ -23,6 +24,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -114,7 +116,9 @@ class SesionGrupoCommandsSpParityIT {
 
     @Test
     void SES_01_crear_sesion_exitosa_inserta_una_sesion_en_el_grupo() {
-        final LocalDateTime inicio = LocalDateTime.now().plusDays(400).withHour(8).withMinute(0).withSecond(0).withNano(0); // E2E H-02: crear exige un inicio futuro (SES_029)
+        // E2E H-02: crear exige un inicio futuro (SES_029). E2E P2 (migracion 116): el dia cae dentro del periodo del grupo y no es
+        // festivo (SES_035, SES_036) y la hora local cabe en la ventana 06:00-22:00 (HOR_008); contrato v1, valores en hora local.
+        final LocalDateTime inicio = calendario().inicioLibre(Duration.ofHours(2), null).toLocalDateTime();
         final Outcome outcome = ejecutar("SES_01", () -> sesionRepositoryPort.crearSesion(
                 new CrearSesionRepositoryDTO(grupo, nombreUnico("S"), inicio, inicio.plusHours(2), docenteUsuario)),
                 () -> contarSesionesDelGrupo(grupo));
@@ -135,13 +139,33 @@ class SesionGrupoCommandsSpParityIT {
     @Test
     void SES_03_actualizar_sesion_existente_cambia_el_nombre() {
         final String nuevoNombre = nombreUnico("E");
-        // E2E 2026-12-01 (migracion 84): reprogramar a un inicio pasado responde SES_029; el horario nuevo se ancla en el futuro.
-        final LocalDateTime inicio = LocalDateTime.now().plusDays(401).withHour(8).withMinute(0).withSecond(0).withNano(0);
+        // E2E P2 (V2B-135, SES_034): una sesion en curso no cambia de horario; sesionExistente esta en la ventana viva (SES_05 y
+        // SES_06 la necesitan asi), de modo que el ajuste se prueba sobre una sesion aprobada que aun no empieza (SES_08 cubre la otra).
+        final UUID sesionFutura = fixture.newSessionFutura();
+        // E2E 2026-12-01 (migracion 84): reprogramar a un inicio pasado responde SES_029; el horario nuevo se ancla en el futuro, una
+        // hora despues del actual, dentro del periodo, fuera de festivos y en la ventana 06:00-22:00 (SES_035, SES_036, HOR_008).
+        final LocalDateTime inicio = calendario().inicioLibre(Duration.ofHours(2), null).toLocalDateTime().plusHours(1);
         final Outcome outcome = ejecutar("SES_03", () -> sesionRepositoryPort.actualizarSesion(
-                new ActualizarSesionRepositoryDTO(sesionExistente, nuevoNombre, inicio, inicio.plusHours(2), docenteUsuario)),
+                new ActualizarSesionRepositoryDTO(sesionFutura, nuevoNombre, inicio, inicio.plusHours(2), docenteUsuario)),
                 () -> contarSesionesConNombre(nuevoNombre));
 
         assertBaseline(outcome, "", "", 1);
+    }
+
+    @Test
+    void SES_08_reprogramar_una_sesion_en_curso_es_conflicto_sin_efectos() {
+        final String nuevoNombre = nombreUnico("E");
+        // E2E P2 (V2B-135): sesionExistente esta en curso (ventana viva); cambiarle el horario responde SES_034 y no escribe.
+        final LocalDateTime inicio = calendario().inicioLibre(Duration.ofHours(2), null).toLocalDateTime();
+        final Outcome outcome = ejecutar("SES_08", () -> sesionRepositoryPort.actualizarSesion(
+                new ActualizarSesionRepositoryDTO(sesionExistente, nuevoNombre, inicio, inicio.plusHours(2), docenteUsuario)),
+                () -> contarSesionesConNombre(nuevoNombre));
+
+        assertBaseline(outcome, "ConflictException", "SES_034", 0);
+    }
+
+    private CalendarioDeGrupoDePrueba calendario() {
+        return CalendarioDeGrupoDePrueba.de(jdbcTemplate, grupo);
     }
 
     @Test

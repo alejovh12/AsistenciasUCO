@@ -50,12 +50,19 @@ class AsistenciaProgramaJpaRepositoryTest {
     private final EntityManager entityManager = mock(EntityManager.class);
     private final Query query = mock(Query.class);
     private final TypedQuery<UvHorarioEntity> horarios = mock(TypedQuery.class);
+    private final co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort catalogo =
+            mock(co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort.class);
+    @SuppressWarnings("unchecked")
+    private final org.springframework.beans.factory.ObjectProvider<co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort> parametros =
+            mock(org.springframework.beans.factory.ObjectProvider.class);
     private AsistenciaProgramaJpaRepository repository;
 
     @BeforeEach
     void preparar() {
         CorrelationIdContext.set(CORRELATION);
-        repository = new AsistenciaProgramaJpaRepository(entityManager);
+        repository = new AsistenciaProgramaJpaRepository(entityManager, parametros);
+        when(parametros.getObject()).thenReturn(catalogo);
+        when(catalogo.getRequiredParameter("TIEMPO", "ZONA_HORARIA_IANA")).thenReturn("America/Bogota");
         when(entityManager.createNativeQuery(anyString(), any(Class.class))).thenReturn(query);
         when(query.setParameter(anyString(), any())).thenReturn(query);
         when(entityManager.createQuery(anyString(), eq(UvHorarioEntity.class))).thenReturn(horarios);
@@ -70,7 +77,7 @@ class AsistenciaProgramaJpaRepositoryTest {
 
     @Test
     void constructor_rechaza_entity_manager_nulo() {
-        assertThrows(NullPointerException.class, () -> new AsistenciaProgramaJpaRepository(null));
+        assertThrows(NullPointerException.class, () -> new AsistenciaProgramaJpaRepository(null, parametros));
     }
 
     @Test
@@ -177,11 +184,22 @@ class AsistenciaProgramaJpaRepositoryTest {
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_consultar_sesiones_grupo_paginado"),
                 eq(SpSesionGrupoPaginadoEntity.class));
         verify(query).setParameter("idGrupo", GRUPO);
-        verify(query).setParameter("fechaDesde", desde);
-        verify(query).setParameter("fechaHasta", hasta);
+        // E2E P2 F-03: el dia del filtro es el de Bogota (UTC-5): desde = 00:00 local del 1/2 y hasta (inclusivo) = 23:59:59.9999999 local del 28/2
+        verify(query).setParameter("fechaDesde", LocalDateTime.of(2026, 2, 1, 5, 0));
+        verify(query).setParameter("fechaHasta", LocalDateTime.of(2026, 3, 1, 4, 59, 59, 999_999_900));
         assertEquals(0, pagina.total());
         assertEquals("S-01", pagina.elementos().getFirst().codigo());
         assertEquals(2, pagina.elementos().getFirst().numeroSemana());
+    }
+
+    @Test
+    void F03_el_filtro_de_fechas_usa_el_dia_de_bogota_con_hasta_inclusivo_y_admite_nulos() {
+        final java.time.ZoneId ZONA = java.time.ZoneId.of("America/Bogota");
+        assertEquals(LocalDateTime.of(2026, 12, 11, 5, 0), AsistenciaProgramaJpaRepository.inicioDiaUtc(LocalDate.of(2026, 12, 11), ZONA));
+        assertEquals(LocalDateTime.of(2026, 12, 12, 4, 59, 59, 999_999_900), AsistenciaProgramaJpaRepository.finDiaUtc(LocalDate.of(2026, 12, 11), ZONA));
+        assertEquals(null, AsistenciaProgramaJpaRepository.inicioDiaUtc(null, ZONA));
+        assertEquals(null, AsistenciaProgramaJpaRepository.finDiaUtc(null, ZONA));
+        assertEquals(LocalDateTime.of(2026, 12, 11, 0, 0), AsistenciaProgramaJpaRepository.inicioDiaUtc(LocalDate.of(2026, 12, 11), java.time.ZoneOffset.UTC));
     }
 
     @Test

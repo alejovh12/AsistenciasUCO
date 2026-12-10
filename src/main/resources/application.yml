@@ -90,7 +90,7 @@ server:
 asistencias:
   swagger-ui:
     enabled: ${ASISTENCIAS_SWAGGER_UI_ENABLED:false}
-  # F4: Servicio de Notificaciones UCO (plantillas, cola y envio SMTP viven alla; ver Complementos/Notificaciones). Sin URL el
+  # F4: Servicio de Notificaciones UCO (plantillas, cola y envio SMTP viven alla; ver servicios/notificaciones). Sin URL el
   # canal del outbox es el de log y la administracion de plantillas responde 503. La clave es un secreto: nunca en el repositorio.
   notificaciones:
     service:
@@ -104,6 +104,14 @@ asistencias:
       require-confirmed-email: ${NOTIFICACIONES_REQUIRE_CONFIRMED_EMAIL:${SMTP_NOTIFICATION_REQUIRE_CONFIRMED_EMAIL:false}}
       # URL publica del frontend para armar los enlaces de verificacion y activacion (vacio => sin enlace).
       platform-url: ${NOTIFICACIONES_PLATFORM_URL:${SMTP_NOTIFICATION_PLATFORM_URL:}}
+      # TD-124: autenticacion ante el servicio. api-key (predeterminado, cabecera X-Api-Key) | oauth2 (Authorization Bearer con un token de
+      # client-credentials del emisor de Seguridad; el servicio debe correr con NOTIFICACIONES_AUTH_MODO=oauth2). Con oauth2 la identidad
+      # de servicio (client-id/client-secret) la entrega el equipo de Seguridad; el secreto va al baul, nunca al repositorio.
+      auth-mode: ${NOTIFICACIONES_AUTH_MODE:api-key}
+      token-uri: ${NOTIFICACIONES_TOKEN_URI:}
+      client-id: ${NOTIFICACIONES_CLIENT_ID:}
+      client-secret: ${NOTIFICACIONES_CLIENT_SECRET:}
+      scope: ${NOTIFICACIONES_SCOPE:}
 
 management:
   # CULM-001 D.9-a (F-TRX-020): Actuator y Prometheus salen por un puerto de gestion propio, solo en loopback; el puerto de la
@@ -224,6 +232,11 @@ resilience4j:
       securityBaselinePep:
         base-config: default
         wait-duration-in-open-state: ${RESILIENCE_CB_PEP_WAIT_DURATION_IN_OPEN_STATE:15s}
+        # F-13: al volver el PEP/Keycloak tras una caida, la interfaz lanza varias peticiones a la vez; con solo 3 sondas
+        # semiabiertas el resto recibia 503 ACCESS_DECISION_UNAVAILABLE en rafaga. Se admiten mas sondas y se acota la espera
+        # semiabierta para que el breaker nunca quede indefinidamente sin cerrar ni reabrir.
+        permitted-number-of-calls-in-half-open-state: ${RESILIENCE_CB_PEP_PERMITTED_CALLS_IN_HALF_OPEN_STATE:10}
+        max-wait-duration-in-half-open-state: ${RESILIENCE_CB_PEP_MAX_WAIT_DURATION_IN_HALF_OPEN_STATE:30s}
         slow-call-duration-threshold: ${RESILIENCE_CB_PEP_SLOW_CALL_DURATION_THRESHOLD:2s}
       fileStorage:
         base-config: default
@@ -260,6 +273,9 @@ app:
   verificacion-correo:
     limite-por-minuto: ${VERIFICACION_CORREO_LIMITE_POR_MINUTO:20}
     max-claves: ${VERIFICACION_CORREO_MAX_CLAVES:10000}
+    # TD-126: clave (minimo 32 caracteres, secreto del backend) con la que se deriva el token de un aviso de verificacion/activacion;
+    # asi un reinicio entre intentos reenvia el mismo enlace. Vacia = token aleatorio en memoria (se pierde al reiniciar).
+    clave-enlace: ${VERIFICACION_CORREO_CLAVE_ENLACE:}
   # TD-CULM001-D-04: job del servidor que depura los soportes en borrador vencidos (el plazo vive en la BD:
   # parametro ARCHIVO/DIAS_DEPURACION_BORRADOR). Se apaga con APP_ARCHIVO_DEPURACION_BORRADOR_ENABLED=false.
   archivo:

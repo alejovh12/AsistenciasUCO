@@ -11,12 +11,12 @@ Planificar fases LB, Golden Path, deuda, validaciones manuales y cierre document
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
-- [LINEA_BASE.md](../../../docs/baseline/LINEA_BASE.md)
+- [LINEA_BASE.md](../../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md)
 - [GOLDEN_PATH_ASISTENCIA.md](../../../docs/baseline/GOLDEN_PATH_ASISTENCIA.md)
 - [DEFINITION_OF_DONE.md](../../../docs/baseline/DEFINITION_OF_DONE.md)
-- [TECHNICAL_DEBT.md](../../../docs/baseline/TECHNICAL_DEBT.md)
+- [TECHNICAL_DEBT.md](../../../../AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md) (registro único y vigente, en Infra; el de [docs/baseline](../../../docs/baseline/TECHNICAL_DEBT.md) es histórico)
 - [MANUAL_VALIDATION_LEDGER.md](../../../docs/baseline/MANUAL_VALIDATION_LEDGER.md)
 
 ## Reglas obligatorias

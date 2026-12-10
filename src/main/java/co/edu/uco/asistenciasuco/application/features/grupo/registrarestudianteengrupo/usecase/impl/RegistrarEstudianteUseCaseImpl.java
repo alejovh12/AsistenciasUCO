@@ -15,6 +15,7 @@ import co.edu.uco.asistenciasuco.application.features.grupo.registrarestudiantee
 import co.edu.uco.asistenciasuco.application.features.grupo.registrarestudianteengrupo.usecase.mapper.RegistrarEstudianteRepositoryMapper;
 import co.edu.uco.asistenciasuco.application.features.identidad.activacioncuenta.ActivacionCuentaService;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.IdentityProviderPort;
+import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CuentaIdentidadDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.GrupoRepositoryPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.UsuarioRepositoryPort;
@@ -44,25 +45,29 @@ public final class RegistrarEstudianteUseCaseImpl implements RegistrarEstudiante
     private static final Logger LOGGER = LoggerFactory.getLogger(RegistrarEstudianteUseCaseImpl.class);
 
     private static final InstitutionalRole ROL_ESTUDIANTE = InstitutionalRole.ESTUDIANTE;
+    private static final String OPERACION_APROVISIONAR = "APROVISIONAR";
 
     private final GrupoRepositoryPort grupoRepositoryPort;
     private final UsuarioRepositoryPort usuarioRepositoryPort;
     private final IdentityProviderPort identityProviderPort;
     private final CorreoInstitucionalPolicy dominioCorreoPolicy;
     private final ActivacionCuentaService activacion;
+    private final UsuarioSincronizacionIdentidadPort desfases;
 
     public RegistrarEstudianteUseCaseImpl(
             final GrupoRepositoryPort grupoRepositoryPort,
             final UsuarioRepositoryPort usuarioRepositoryPort,
             final IdentityProviderPort identityProviderPort,
             final CorreoInstitucionalPolicy dominioCorreoPolicy,
-            final ActivacionCuentaService activacion
+            final ActivacionCuentaService activacion,
+            final UsuarioSincronizacionIdentidadPort desfases
     ) {
         this.grupoRepositoryPort = Objects.requireNonNull(grupoRepositoryPort, "El puerto de salida GrupoRepositoryPort es obligatorio.");
         this.usuarioRepositoryPort = Objects.requireNonNull(usuarioRepositoryPort, "El puerto de salida UsuarioRepositoryPort es obligatorio.");
         this.identityProviderPort = Objects.requireNonNull(identityProviderPort, "El puerto IdentityProviderPort es obligatorio.");
         this.dominioCorreoPolicy = Objects.requireNonNull(dominioCorreoPolicy, "CorreoInstitucionalPolicy es obligatoria.");
         this.activacion = Objects.requireNonNull(activacion, "ActivacionCuentaService es obligatorio.");
+        this.desfases = Objects.requireNonNull(desfases, "UsuarioSincronizacionIdentidadPort es obligatorio.");
     }
 
     @Override
@@ -134,9 +139,11 @@ public final class RegistrarEstudianteUseCaseImpl implements RegistrarEstudiante
     }
 
     /**
-     * Un fallo de Identity en este punto (DB ya confirmada) se transforma en un error controlado
-     * de Application — nunca se intenta deshacer el command de DB ni se invoca
-     * {@link IdentityProviderPort#eliminarCuenta(String)} como compensacion distribuida.
+     * Un fallo de Identity en este punto (DB ya confirmada) nunca responde 500 ni deshace la base de datos (no hay rollback
+     * distribuido DB-IdP; ver {@link IdentityProviderPort#eliminarCuenta(String)}). N2 (ola 5): igual que el alta de decano, la
+     * cuenta queda {@code PENDIENTE_SINCRONIZACION}: se registra el desfase y la reconciliacion de acceso
+     * ({@code AccesoCuentaService#reconciliar}) crea la cuenta que falta y envia el aviso de activacion. Solo un conflicto de
+     * una cuenta nueva (correo o usuario ya usados en el proveedor) sigue siendo un 409 de negocio.
      */
     private CuentaIdentidadDTO provisionarIdentidad(
             final RegistrarEstudianteDomain domain,
@@ -153,20 +160,24 @@ public final class RegistrarEstudianteUseCaseImpl implements RegistrarEstudiante
                 // Correo o usuario ya usados por otra cuenta del proveedor: 409 de negocio, no 500.
                 throw new ConflictException(UsuarioErrorCode.ERR_UNICIDAD_CORREO);
             }
-            if (!requiereVerificacionCorreo) {
-                // CULM-001 A (E2E): la persona ya existia en BD con su cuenta y sus credenciales; que el proveedor no
-                // reconcilie esa cuenta no invalida la matricula ya confirmada. Se registra el desfase y se responde como
-                // en el alta nueva (nunca 500). Solo una cuenta nueva sin aprovisionar es un fallo del registro.
-                LOGGER.atWarn()
-                        .addKeyValue("eventType", "IDENTITY_PROVISIONING_DRIFT")
-                        .addKeyValue("idUsuario", usuarioCanonico.id())
-                        .log("La cuenta de identidad del estudiante existente no pudo reconciliarse; la matricula se conserva.");
-                return null;
-            }
-            throw new InternalApplicationException(
-                    "No fue posible completar el aprovisionamiento de identidad del estudiante registrado.",
-                    exception
-            );
+            LOGGER.atWarn()
+                    .addKeyValue("eventType", "IDENTITY_PROVISIONING_DRIFT")
+                    .addKeyValue("idUsuario", usuarioCanonico.id())
+                    .log("La cuenta de identidad del estudiante no pudo aprovisionarse; la matricula se conserva y la cuenta queda pendiente de sincronizacion.");
+            registrarDesfase(usuarioCanonico.id(), exception);
+            return null;
+        }
+    }
+
+    private void registrarDesfase(final UUID idUsuario, final IdentityProviderPort.IdentityProviderException exception) {
+        try {
+            desfases.registrar(idUsuario, OPERACION_APROVISIONAR, String.valueOf(exception.getMessage()));
+        } catch (final RuntimeException registro) {
+            // Registrar el desfase no puede ocultar ni revertir la matricula ya confirmada en DB.
+            LOGGER.atError()
+                    .addKeyValue("eventType", "IDENTITY_DRIFT_REGISTRATION_FAILED")
+                    .setCause(registro)
+                    .log("No fue posible registrar el desfase de identidad.");
         }
     }
 

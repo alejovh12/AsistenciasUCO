@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -23,9 +24,11 @@ import java.security.NoSuchAlgorithmException;
 /**
  * Exige {@code X-Api-Key} en todo salvo las sondas de salud ({@code /actuator/health/**}) e {@code info}. La comparacion es
  * en tiempo constante (hash SHA-256 de ambas claves y {@link MessageDigest#isEqual}). El secreto viene de
- * {@code NOTIFICACIONES_API_KEY}; sin clave configurada el servicio no arranca.
+ * {@code NOTIFICACIONES_API_KEY}; sin clave configurada el servicio no arranca. TD-124: es el modo predeterminado
+ * ({@code notificaciones.auth.modo=api-key}); con {@code oauth2} lo reemplaza {@link BearerJwtFilter}.
  */
 @Component
+@ConditionalOnProperty(prefix = "notificaciones.auth", name = "modo", havingValue = "api-key", matchIfMissing = true)
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class ApiKeyFilter extends OncePerRequestFilter {
 

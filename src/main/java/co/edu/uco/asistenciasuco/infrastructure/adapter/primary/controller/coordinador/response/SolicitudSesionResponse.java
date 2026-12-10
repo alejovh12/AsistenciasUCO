@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.coordinador.response;
 
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.UtcInstantText;
 import co.edu.uco.asistenciasuco.application.features.sesionmanual.consultarsolicitudes.primaryports.ConsultarSolicitudesSesionInputPort.Solicitud;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -43,6 +44,6 @@ public record SolicitudSesionResponse(
     }
 
     private static String texto(final Instant instante) {
-        return instante == null ? null : instante.toString();
+        return UtcInstantText.of(instante);
     }
 }

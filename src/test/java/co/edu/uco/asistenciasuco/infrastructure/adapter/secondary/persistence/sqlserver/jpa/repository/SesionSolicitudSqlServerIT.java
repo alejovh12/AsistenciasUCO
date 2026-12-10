@@ -13,6 +13,7 @@ import co.edu.uco.asistenciasuco.application.secondaryports.repository.SesionRep
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.dto.ConsultarSesionRepositoryDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.dto.CrearSesionRepositoryDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.SesionProcedenciaRepositoryProjection;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.CalendarioDeGrupoDePrueba;
 import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -175,9 +177,11 @@ class SesionSolicitudSqlServerIT {
     }
 
     private String crearComoDocente(final String nombre) {
-        // Dias a futuro con hora aleatoria: evita el solapamiento (SES_017) con las sesiones del seed y de otras pruebas.
-        final LocalDateTime inicio = LocalDateTime.now(ZoneOffset.UTC).plusDays(300 + RANDOM.nextInt(300)).withMinute(0).withSecond(0).withNano(0)
-                .withHour(6 + RANDOM.nextInt(14));
+        // Dia y hora al azar despues de las sesiones del docente: evita el solapamiento (SES_017) con el seed y otras pruebas.
+        // E2E P2 (migracion 116): el dia cae dentro del periodo del grupo (SES_035) y no es festivo (SES_036), y la hora local cabe
+        // en la ventana 06:00-22:00 (HOR_008). Antes se usaban 300-600 dias en UTC, fuera del periodo y a veces de la ventana.
+        final LocalDateTime inicio = CalendarioDeGrupoDePrueba.de(jdbcTemplate, fixture.grupoId()).inicioLibre(Duration.ofHours(1), RANDOM)
+                .withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
         return sesionRepositoryPort.crearSesion(new CrearSesionRepositoryDTO(
                 fixture.grupoId(), nombre, inicio, inicio.plusHours(1), fixture.docenteUsuarioId(), ContratoHorarioSesion.UTC_CONFIRMADO_V2));
     }

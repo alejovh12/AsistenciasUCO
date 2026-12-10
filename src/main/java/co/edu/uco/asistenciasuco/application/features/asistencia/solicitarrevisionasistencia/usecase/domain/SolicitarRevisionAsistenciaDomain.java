@@ -14,6 +14,9 @@ import java.util.UUID;
  * Dominio de la operacion solicitar revision de asistencia.
  */
 public final class SolicitarRevisionAsistenciaDomain {
+    /** E2E P2 (V2B-148): el servidor tambien exige el minimo de la justificacion (10) que ya pedia el formulario. */
+    static final int MINIMO_JUSTIFICACION = 10;
+    static final int MAXIMO_TEXTO = 300;
 
     private final UUID sesion;
     private final String categoria;
@@ -44,8 +47,8 @@ public final class SolicitarRevisionAsistenciaDomain {
     ) {
         validarSesion(sesion);
         validarUsuario(usuario);
-        this.categoria = validarTextoObligatorio(categoria, AsistenciaErrorCode.ERR_CATEGORIA_REVISION_REQUERIDA);
-        this.justificacion = validarTextoObligatorio(justificacion, AsistenciaErrorCode.ERR_JUSTIFICACION_REVISION_REQUERIDA);
+        this.categoria = validarTextoObligatorio(categoria, AsistenciaErrorCode.ERR_CATEGORIA_REVISION_REQUERIDA, 1);
+        this.justificacion = validarTextoObligatorio(justificacion, AsistenciaErrorCode.ERR_JUSTIFICACION_REVISION_REQUERIDA, MINIMO_JUSTIFICACION);
         this.soportes = validarSoportes(soportes);
 
         this.sesion = sesion;
@@ -75,12 +78,12 @@ public final class SolicitarRevisionAsistenciaDomain {
         return List.copyOf(soportes);
     }
 
-    private String validarTextoObligatorio(final String valor, final AsistenciaErrorCode errorCode) {
+    private String validarTextoObligatorio(final String valor, final AsistenciaErrorCode errorCode, final int minimo) {
         final String normalizado = TextHelper.trim(valor);
         if (TextHelper.isNullOrBlank(normalizado)) {
             throw new ValidationException(errorCode);
         }
-        if (!TextHelper.hasLengthBetween(normalizado, 1, 300)) {
+        if (!TextHelper.hasLengthBetween(normalizado, minimo, MAXIMO_TEXTO)) {
             throw new ValidationException(AsistenciaErrorCode.ERR_MOTIVO_REVISION_LONGITUD_INVALIDA);
         }
         return normalizado;

@@ -8,6 +8,8 @@ last-reviewed: 2026-09-26
 
 # Estándar de migración JDBC -> JPA
 
+> **Histórico (2026-12-10).** La migración terminó: la persistencia es solo Spring Data JPA, `src/main` no contiene `JdbcTemplate` ni adaptadores JDBC (TD-094 cerrada) y ArchUnit prohíbe `*RepositorySqlServerAdapter`. Vigente: [ADR-003](../adr/ADR-003-jpa-only-persistence.md) y [ADR-004](../adr/ADR-004-jpa-repository-architecture.md). Este documento se conserva como evidencia del piloto.
+
 ## 0. Estado de la estrategia: AS-IS histórico/piloto vs TARGET actual
 
 | Ámbito | Documento | Vigencia |

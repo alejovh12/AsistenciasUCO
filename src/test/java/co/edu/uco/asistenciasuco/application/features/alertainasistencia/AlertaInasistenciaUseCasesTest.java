@@ -65,7 +65,7 @@ class AlertaInasistenciaUseCasesTest {
         repositorio = mock(AlertaInasistenciaRepositoryPort.class);
         notificaciones = mock(NotificacionPort.class);
         realtime = mock(RealtimePublisherPort.class);
-        servicio = new AvisoAlertasInasistenciaService(repositorio, mock(RevisionCancelacionRepositoryPort.class), notificaciones, realtime);
+        servicio = new AvisoAlertasInasistenciaService(repositorio, notificaciones, realtime);
     }
 
     private static NovedadAlerta novedad(final String tipo, final boolean principal, final UUID revision) {
@@ -154,9 +154,9 @@ class AlertaInasistenciaUseCasesTest {
 
     @Test
     void los_constructores_exigen_sus_colaboradores() {
-        assertThrows(NullPointerException.class, () -> new AvisoAlertasInasistenciaService(null, mock(RevisionCancelacionRepositoryPort.class), notificaciones, realtime));
-        assertThrows(NullPointerException.class, () -> new AvisoAlertasInasistenciaService(repositorio, mock(RevisionCancelacionRepositoryPort.class), null, realtime));
-        assertThrows(NullPointerException.class, () -> new AvisoAlertasInasistenciaService(repositorio, mock(RevisionCancelacionRepositoryPort.class), notificaciones, null));
+        assertThrows(NullPointerException.class, () -> new AvisoAlertasInasistenciaService(null, notificaciones, realtime));
+        assertThrows(NullPointerException.class, () -> new AvisoAlertasInasistenciaService(repositorio, null, realtime));
+        assertThrows(NullPointerException.class, () -> new AvisoAlertasInasistenciaService(repositorio, notificaciones, null));
     }
 
     @Test

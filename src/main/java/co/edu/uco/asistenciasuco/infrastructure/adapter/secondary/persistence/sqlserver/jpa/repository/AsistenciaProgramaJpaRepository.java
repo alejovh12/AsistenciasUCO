@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
+import org.springframework.beans.factory.ObjectProvider;
+import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.AsistenciaProgramaQueryPort;
@@ -13,6 +15,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.Query;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -62,9 +67,11 @@ public class AsistenciaProgramaJpaRepository implements AsistenciaProgramaQueryP
                  @tamanoPagina = :tamanoPagina
             """;
     private final EntityManager entityManager;
+    private final ObjectProvider<ParameterCatalogPort> parametros;
 
-    public AsistenciaProgramaJpaRepository(final EntityManager entityManager) {
+    public AsistenciaProgramaJpaRepository(final EntityManager entityManager, final ObjectProvider<ParameterCatalogPort> parametros) {
         this.entityManager = Objects.requireNonNull(entityManager, "EntityManager es obligatorio.");
+        this.parametros = Objects.requireNonNull(parametros, "Proveedor de ParameterCatalogPort es obligatorio.");
     }
 
     @Override
@@ -106,13 +113,32 @@ public class AsistenciaProgramaJpaRepository implements AsistenciaProgramaQueryP
     public Pagina<SesionGrupoProjection> consultarSesionesGrupo(final UUID idUsuarioEjecutor, final UUID idGrupo,
                                                                  final LocalDate desde, final LocalDate hasta,
                                                                  final int pagina, final int tamano) {
+        final ZoneId zona = zonaInstitucional();
         return consultar("consultarSesionesGrupo", "No fue posible consultar las sesiones del grupo.",
                 SQL_SESIONES, SpSesionGrupoPaginadoEntity.class, idUsuarioEjecutor, pagina, tamano,
-                q -> q.setParameter("idGrupo", idGrupo).setParameter("fechaDesde", desde)
-                        .setParameter("fechaHasta", hasta),
+                q -> q.setParameter("idGrupo", idGrupo).setParameter("fechaDesde", inicioDiaUtc(desde, zona))
+                        .setParameter("fechaHasta", finDiaUtc(hasta, zona)),
                 SpSesionGrupoPaginadoEntity::totalRegistros,
                 e -> new SesionGrupoProjection(e.id(), e.idGrupo(), e.codigoGrupo(), e.nombreGrupo(), e.nombre(),
                         e.numero(), e.codigo(), e.numeroSemana(), e.fechaHoraInicio(), e.fechaHoraFin()));
+    }
+
+    /**
+     * E2E P2 F-03: las sesiones se guardan en UTC; el dia del filtro es el de la zona institucional que ya usa el resto del
+     * sistema (parametro TIEMPO/ZONA_HORARIA_IANA, el equivalente IANA de TIEMPO/ZONA_HORARIA_SQLSERVER), sin literal en el codigo.
+     */
+    private ZoneId zonaInstitucional() {
+        return ZoneId.of(parametros.getObject().getRequiredParameter("TIEMPO", "ZONA_HORARIA_IANA").trim());
+    }
+
+    /** Primer instante (UTC) del dia {@code dia} en la zona {@code zona}; nulo si no hay filtro. */
+    static LocalDateTime inicioDiaUtc(final LocalDate dia, final ZoneId zona) {
+        return dia == null ? null : dia.atStartOfDay(zona).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
+    }
+
+    /** Ultimo instante (UTC, precision de DATETIME2) del dia {@code dia} en la zona {@code zona}: el limite {@code hasta} es inclusivo. */
+    static LocalDateTime finDiaUtc(final LocalDate dia, final ZoneId zona) {
+        return dia == null ? null : dia.plusDays(1).atStartOfDay(zona).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime().minusNanos(100);
     }
 
     @Override

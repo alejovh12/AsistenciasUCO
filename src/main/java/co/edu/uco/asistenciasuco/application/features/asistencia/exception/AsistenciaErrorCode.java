@@ -36,6 +36,12 @@ public enum AsistenciaErrorCode implements ErrorDefinition {
     ERR_SESION_HORARIO_INDETERMINADO("ERR_SESION_HORARIO_INDETERMINADO", "El horario de la sesión no está confirmado; no es posible registrar asistencia.", ErrorKind.CONFLICT),
     // CULM-001 B.1 (NB-1): la sesion fue cancelada (DB: SES_010); no admite registro de asistencia.
     ERR_SESION_CANCELADA("ERR_SESION_CANCELADA", "La sesión fue cancelada; no admite registro de asistencia.", ErrorKind.CONFLICT),
+    // CULM-001 A.2-7 y E2E P2 (ola 2b, V2B-157/V2B-158; migracion 117): retiro de un reclamo que ya no esta pendiente (REV_007) y reclamos sobre
+    // sesiones cancelada o que no han iniciado (REV_031, REV_032) o con tomas sin indicar la toma (REV_030). Codigos de la DB expuestos tal cual.
+    REV_007("REV_007", "Solo se puede retirar una solicitud de revisión pendiente.", ErrorKind.CONFLICT),
+    REV_030("REV_030", "Esta sesión tiene tomas de asistencia: indica la toma a la que corresponde tu reclamo.", ErrorKind.VALIDATION),
+    REV_031("REV_031", "La sesión fue cancelada; no admite reclamos de asistencia.", ErrorKind.CONFLICT),
+    REV_032("REV_032", "La sesión aún no ha iniciado; solo puedes reclamar una inasistencia ya registrada.", ErrorKind.CONFLICT),
     // CULM-001 D.1 (HU026B): plazo de excusas. DB: REV_020 (vencido, el SP informa la ultima fecha local admitida) y REV_025
     // (faltan ASISTENCIA/DIAS_LIMITE_JUSTIFICACION o TIEMPO/ZONA_HORARIA_SQLSERVER). Java no recalcula el plazo.
     ERR_PLAZO_JUSTIFICACION_VENCIDO("ERR_PLAZO_JUSTIFICACION_VENCIDO", "El plazo para justificar esta inasistencia ya venció.", ErrorKind.CONFLICT),

@@ -19,7 +19,7 @@ import java.util.function.Function;
  * Composition Root de los secretos de ejecucion (SEC-02, VAL-oleada3-baul-secretos).
  *
  * <p>Con {@code app.adapters.vault.provider=azure_keyvault} lee del baul los secretos de
- * {@link RuntimeSecretCatalog} (base de datos, Keycloak, PDP/PEP, MinIO, SMTP y webhook de Event Grid) y los antepone
+ * {@link RuntimeSecretCatalog} (base de datos, Keycloak, PDP/PEP, MinIO, clave API del servicio de notificaciones y webhook de Event Grid) y los antepone
  * a las demas fuentes. El acceso pasa por {@link SecretVaultPort}; el SDK de Azure queda en
  * {@link AzureKeyVaultClientFactory}.</p>
  *
