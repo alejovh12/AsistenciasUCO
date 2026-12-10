@@ -179,9 +179,13 @@ public class CierrePeriodoJpaRepository implements CierrePeriodoCommandPort, His
             return date.toInstant().atOffset(ZoneOffset.UTC);
         }
         try {
-            if ("microsoft.sql.DateTimeOffset".equals(valor.getClass().getName())) {
-                return (OffsetDateTime) valor.getClass().getMethod("getOffsetDateTime").invoke(valor);
+            if (valor.getClass().getMethod("getOffsetDateTime").invoke(valor) instanceof OffsetDateTime offset) {
+                return offset;
             }
+        } catch (final ReflectiveOperationException _) {
+            // No es microsoft.sql.DateTimeOffset: se intenta leer el texto.
+        }
+        try {
             return OffsetDateTime.parse(valor.toString().strip().replace(' ', 'T'));
         } catch (final Exception _) {
             return OffsetDateTime.now(ZoneOffset.UTC);
