@@ -11,7 +11,7 @@ Definir o revisar contratos HTTP, OpenAPI, schemas, errores, compatibilidad y ev
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [OPENAPI_STANDARD.md](../../../docs/contracts/OPENAPI_STANDARD.md)
 - [HTTP_AS_IS_MATRIX.md](../../../docs/contracts/HTTP_AS_IS_MATRIX.md)
@@ -22,7 +22,7 @@ Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOU
 
 ## Reglas obligatorias
 
-Primero AS-IS, después diff, después decisión, después contrato TARGET; nunca un TARGET inventado al que luego se adapten DB o backend. Inventaría AS-IS y consumidores antes de TARGET. Solo OpenAPI aprobado es autoridad HTTP objetivo; el README no lo sustituye. No inventar estados, códigos, roles, formatos ni límites. Versionar breaking changes con decisión explícita. Una tarea `DOCUMENTATION_ONLY` o `CONTRACT_ANALYSIS` no escribe especificación funcional ni OpenAPI salvo que el PLAN lo autorice.
+Primero AS-IS, después diff, después decisión, después contrato TARGET; nunca un TARGET inventado al que luego se adapten DB o backend. Inventaría AS-IS y consumidores antes de TARGET. Solo OpenAPI aprobado es autoridad HTTP objetivo (`openapi-golden-path.yaml` con su `.sha256`; el resto de rutas se gobierna por `access-catalog.json` y las pruebas de contrato); el README no lo sustituye. El backend no incluye springdoc: no publica `/v3/api-docs` ni anota con `@Operation`; el webjar `/swagger-ui` solo se activa con `asistencias.swagger-ui.enabled=true` (perfiles `dev` y `local`). Envoltorios reales: `ApiDataResponse<T>` (`exitoso`, `datos`), `ApiPageResponse<T>` (`exitoso`, `elementos`, `numeroPagina` base 1, `tamanoPagina`, `totalElementos`, `totalPaginas`) y `ApiErrorResponse` (`timestamp`, `status`, `error`, `code`, `message`, `path`, `correlationId`, `details`). Paginación: parámetros `pagina` y `tamano`. Los códigos internos como `PAG_001` se publican como `VALIDATION_ERROR`. No inventar estados, códigos, roles, formatos ni límites. Versionar breaking changes con decisión explícita. Una tarea `DOCUMENTATION_ONLY` o `CONTRACT_ANALYSIS` no escribe especificación funcional ni OpenAPI salvo que el PLAN lo autorice.
 
 ## Archivos y cambios prohibidos
 

@@ -64,7 +64,7 @@ python -X utf8 -I infra\security-baseline\scripts\provision_asistencias.py verif
 ```
 
 - `prune-resources` solo considera la aplicación `asistencias-uco`, recursos que ya no están en `access-catalog.json` y sin
-  concesiones a ningún rol del catálogo; sin `--apply` solo lista. Úselo tras `pdp --prune` cuando se retira una ruta.
+  concesiones a ningún rol del catálogo; sin `--apply` solo lista. Úselo tras `pdp --prune` cuando se retira una ruta. Cualquier integrante del equipo puede correr `prune-resources --apply` (decisión 2026-12-10, tema 25B); `pdp --prune` (revoca concesiones) lo sigue haciendo el dueño del componente.
 - `verify-decisions` prueba primero la contraseña común de las cuentas `uco-*` (variable de entorno
   `ASISTENCIAS_DATASET_PASSWORD`) y después la guardada en `lab.env`: `dataset-users` restablece esas cuentas a la
   contraseña común y la de `lab.env` queda obsoleta.

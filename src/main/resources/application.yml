@@ -90,7 +90,7 @@ server:
 asistencias:
   swagger-ui:
     enabled: ${ASISTENCIAS_SWAGGER_UI_ENABLED:false}
-  # F4: Servicio de Notificaciones UCO (plantillas, cola y envio SMTP viven alla; ver Complementos/Notificaciones). Sin URL el
+  # F4: Servicio de Notificaciones UCO (plantillas, cola y envio SMTP viven alla; ver servicios/notificaciones). Sin URL el
   # canal del outbox es el de log y la administracion de plantillas responde 503. La clave es un secreto: nunca en el repositorio.
   notificaciones:
     service:

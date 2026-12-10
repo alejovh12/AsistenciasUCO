@@ -14,7 +14,7 @@ Las validaciones se distribuyen asi:
 
 - HTTP request: Jakarta Bean Validation (`@Valid` en el `@RequestBody`, primera barrera, ROL-06) + validators propios + `RequestValidationGuard` y configuración JSON estricta; ver [input-validation](../architecture/input-validation.md).
 - Application/domain: invariantes funcionales y normalizacion.
-- Infrastructure adapter: contrato JDBC/SQL Server, transaccion y traduccion SQL -> `ApplicationException`.
+- Infrastructure adapter: contrato JPA/SQL Server (SP y vistas), transaccion y traduccion SQL -> `ApplicationException`.
 - `GlobalExceptionHandler`: traduccion semantica a HTTP y respuestas seguras.
 
 Los errores tecnicos de request, como JSON roto, UUID invalido, tipo JSON incorrecto, binding invalido o validación propia fallida, deben responder 400 con `ApiErrorResponse` seguro.

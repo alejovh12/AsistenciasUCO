@@ -21,7 +21,9 @@ tickets, ni en evidencias.
 | Secretos de cliente de Keycloak (legacy y baseline) | 90 días | Dueño de seguridad | Reinicio escalonado |
 | Secreto de cliente del PDP y credencial del PEP | 90 días o la política del PDP | Dueño de seguridad, con Security Baseline | Reinicio escalonado |
 | Claves de aplicación de MinIO | 90 días | Dueño de Infra | Reinicio escalonado |
-| Contraseña SMTP | 180 días o la política del proveedor | Dueño de notificaciones | Reinicio escalonado |
+| Clave de API del servicio de notificaciones (`NOTIFICACIONES_API_KEY`, cabecera `X-Api-Key`) | Con la rotación acordada con el dueño de notificaciones | Dueño de notificaciones | Reinicio escalonado |
+
+> La contraseña SMTP ya no es un secreto del backend: pertenece al `.env` del servicio `notificaciones-uco`.
 | Token del webhook de Event Grid | 90 días | Dueño de Azure | Reinicio escalonado |
 | Secreto del token de consulta del Catálogo de Parámetros | 90 días o la política del Catálogo | Dueño de la integración del Catálogo, con el equipo del Catálogo | Reinicio escalonado |
 | API key de festivos | Según el proveedor | Dueño de Azure | No (se lee en caliente) |
@@ -46,7 +48,7 @@ expiración se ponen en el propio secreto de Key Vault (`--expires`) para que Ke
 Alcance de la invalidación:
 
 - **Secretos en caliente** (API key de festivos): toman la versión nueva tras el paso 4, sin reinicio.
-- **Secretos de arranque** (BD, Keycloak, PDP/PEP, MinIO, SMTP, webhook): se leen una vez al iniciar la instancia y
+- **Secretos de arranque** (BD, Keycloak, PDP/PEP, MinIO, clave del servicio de notificaciones, webhook): se leen una vez al iniciar la instancia y
   quedan enlazados al pool de conexiones o a los clientes. La invalidación no los cambia: **hay que reiniciar las
   instancias de forma escalonada** (una réplica a la vez, esperando que `/actuator/health/readiness` responda `UP`).
 - La caché es local de cada instancia. Event Grid debe entregar a cada instancia o, si no, basta el reinicio escalonado.
@@ -57,7 +59,7 @@ Alcance de la invalidación:
 Requisitos: `az login` con permiso de escritura de secretos sobre el baúl (rol *Key Vault Secrets Officer*), acceso al
 sistema dueño de la credencial y una ventana acordada.
 
-1. **Generar** la credencial nueva en el sistema dueño (BD, Keycloak, PDP, MinIO o proveedor SMTP) **sin retirar la
+1. **Generar** la credencial nueva en el sistema dueño (BD, Keycloak, PDP, MinIO o servicio de notificaciones) **sin retirar la
    anterior**, cuando el sistema permite dos credenciales a la vez.
 2. **Guardar** la versión nueva en Key Vault, leyendo el valor desde un archivo temporal y no desde la línea de comandos:
    `az keyvault secret set --vault-name <baul> --name <nombre-del-inventario> --file <archivo-temporal> --expires <fecha>`.
@@ -65,7 +67,7 @@ sistema dueño de la credencial y una ventana acordada.
 3. **Confirmar** en el log del backend que llegó el evento (`Evento Azure recibido: eventType=Microsoft.KeyVault.SecretNewVersionCreated`); el log nunca muestra el valor.
 4. **Reiniciar** las instancias de forma escalonada si es un secreto de arranque (tabla 1).
 5. **Verificar** el uso real: readiness `UP` (BD), login y alta de usuario (Keycloak/PDP), subida y descarga de un
-   soporte (MinIO), un correo de prueba en modo test (SMTP), una entrega de Event Grid aceptada (webhook).
+   soporte (MinIO), un correo de prueba por el servicio de notificaciones, una entrega de Event Grid aceptada (webhook).
 6. **Retirar** la credencial anterior en el sistema dueño.
 7. **Registrar** fecha, secreto (nombre), responsable y resultado, sin valores.
 

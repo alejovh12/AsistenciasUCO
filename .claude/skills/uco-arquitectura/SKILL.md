@@ -11,7 +11,7 @@ Aplicar las reglas de capas, puertos, adapters, providers y Composition Root de 
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [backend-package-structure.md](../../../docs/architecture/backend-package-structure.md)
 - [infrastructure-structure.md](../../../docs/architecture/infrastructure-structure.md)

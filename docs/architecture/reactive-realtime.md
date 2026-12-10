@@ -15,17 +15,17 @@ el backend completo a un stack reactivo.
 
 Estado de la decisión:
 
-- **Backend principal:** Spring MVC + JDBC bloqueante + SQL Server.
+- **Backend principal:** Spring MVC + JPA/Hibernate bloqueante (sobre el driver JDBC de SQL Server) + SQL Server.
 - **Realtime local:** Project Reactor + Server-Sent Events (SSE).
 - **Selección del provider:** Composition Root con
-  `app.adapters.realtime.provider=local-sse`.
+  `app.adapters.realtime.provider`: `local-sse` (predeterminado en `application.yml`, el mismo para todos los perfiles) o `redis-sse` (relevo entre réplicas por Redis Pub/Sub; ver [cache-y-tiempo-real](cache-y-tiempo-real.md) y [ADR-007](../adr/ADR-007-redis-cache-y-relevo-realtime.md)).
 - **Seguridad:** OAuth2 Resource Server / JWT Bearer; el stream no es público.
 - **Durabilidad:** ninguna en esta fase. El canal local es **best-effort y efímero**.
-- **Distribución entre instancias:** no existe todavía; se evalúa en LB-005 con ADR de proveedor.
+- **Distribución entre instancias:** `local-sse` no la resuelve; con `redis-sse` los eventos se relevan entre réplicas (best-effort, sin replay), según ADR-007.
 - **Application:** no depende de Reactor, WebFlux, SSE ni OpenTelemetry.
 
 La finalidad de Reactor aquí es modelar correctamente un flujo push de múltiples eventos y
-múltiples consumidores. No se usa para maquillar como reactivo el acceso JDBC.
+múltiples consumidores. No se usa para maquillar como reactivo el acceso a datos.
 
 ---
 
@@ -53,18 +53,18 @@ spring:
 ```
 
 Por lo tanto Spring Boot suministra el executor asíncrono de MVC usando virtual threads. La
-decisión de esta fase es deliberada: conservar MVC/JDBC y usar una fuente reactiva para el
+decisión de esta fase es deliberada: conservar MVC con persistencia bloqueante y usar una fuente reactiva para el
 stream, sin introducir un segundo modelo de servidor solo para SSE.
 
-### 2.2 No se hizo JDBC falsamente reactivo
+### 2.2 No se hizo el acceso a datos falsamente reactivo
 
 Está prohibido introducir patrones como:
 
 ```java
-Mono.fromCallable(() -> jdbcTemplate.query(...));
+Mono.fromCallable(() -> repositorio.consultar(...));
 ```
 
-La llamada JDBC sigue bloqueando aunque esté envuelta en un `Mono`. Los repositorios y stored
+La llamada a la base sigue bloqueando aunque esté envuelta en un `Mono`. Los repositorios y stored
 procedures existentes permanecen sin cambios. Una futura migración real del acceso a datos
 requeriría un driver/protocolo no bloqueante y una decisión arquitectónica separada; no forma
 parte de esta fase.
@@ -554,4 +554,4 @@ eventos y las respuestas HTTP. Este documento es arquitectura, no reemplaza Open
 
 ## 14. Evolución y cierre
 
-La distribución futura conserva puertos neutrales y requiere ADR antes de seleccionar tecnología. RabbitMQ/Redis/WebSocket no se incorporan por una mención histórica. Secuencia activa: [LINEA_BASE](../baseline/LINEA_BASE.md); estado de deuda: [TD-003](../baseline/TECHNICAL_DEBT.md#td-003), [TD-017](../baseline/TECHNICAL_DEBT.md#td-017), [TD-018](../baseline/TECHNICAL_DEBT.md#td-018); calidad y cierre: [DoD única](../baseline/DEFINITION_OF_DONE.md).
+La distribución futura conserva puertos neutrales y requiere ADR antes de seleccionar tecnología. RabbitMQ/Redis/WebSocket no se incorporan por una mención histórica. Secuencia activa: [LINEA_BASE](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md); estado de deuda: [TD-003](../baseline/TECHNICAL_DEBT.md#td-003), [TD-017](../baseline/TECHNICAL_DEBT.md#td-017), [TD-018](../baseline/TECHNICAL_DEBT.md#td-018); calidad y cierre: [DoD única](../baseline/DEFINITION_OF_DONE.md).

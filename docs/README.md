@@ -3,22 +3,22 @@ status: active
 type: active
 scope: backend
 owner: backend-team
-last-reviewed: 2026-09-26
+last-reviewed: 2026-12-10
 ---
 
 # Mapa del conocimiento del backend
 
-Entrada operativa: [AGENTS](../AGENTS.md). **NORMATIVE** significa regla activa; AS-IS es evidencia del comportamiento actual; histórico no rige tareas nuevas. Precedencia en [SOURCE_OF_TRUTH](governance/SOURCE_OF_TRUTH.md).
+Entrada operativa: [AGENTS](../AGENTS.md). **NORMATIVE** significa regla activa; AS-IS es evidencia del comportamiento actual; histórico no rige tareas nuevas. Precedencia en [SOURCE_OF_TRUTH](../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Las copias de gobernanza que tenía este repositorio (API_DESIGN_RULES, DEFINITION_OF_READY, SOURCE_OF_TRUTH, LINEA_BASE) se archivaron en [archive](archive/README.md): la fuente única está en `AsistenciasUCO-Infra/docs/`.
 
 ## Governance
 
-- **NORMATIVE:** [fuentes de verdad](governance/SOURCE_OF_TRUTH.md), [reglas de diseño API](governance/API_DESIGN_RULES.md), [Definition of Ready](governance/DEFINITION_OF_READY.md), [política documental](governance/DOCUMENTATION_POLICY.md), [higiene del repositorio](governance/REPOSITORY_HYGIENE.md).
+- **NORMATIVE:** [fuentes de verdad](../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md), [reglas de diseño API](../../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md), [Definition of Ready](../../AsistenciasUCO-Infra/docs/governance/DEFINITION_OF_READY.md), [política documental](governance/DOCUMENTATION_POLICY.md), [higiene del repositorio](governance/REPOSITORY_HYGIENE.md).
 - Contexto metodológico: [adaptación de Arquisoft](governance/REFERENCE_ADAPTATION.md).
 
 ## Baseline
 
-- **NORMATIVE:** [LINEA_BASE](baseline/LINEA_BASE.md), [Golden Path](baseline/GOLDEN_PATH_ASISTENCIA.md), [Definition of Done única](baseline/DEFINITION_OF_DONE.md).
-- Ledgers: [deuda técnica](baseline/TECHNICAL_DEBT.md), [validación manual](baseline/MANUAL_VALIDATION_LEDGER.md).
+- **NORMATIVE:** [LINEA_BASE](../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md), [Golden Path](baseline/GOLDEN_PATH_ASISTENCIA.md), [Definition of Done única](baseline/DEFINITION_OF_DONE.md).
+- Ledgers: [validación manual](baseline/MANUAL_VALIDATION_LEDGER.md). La deuda técnica vigente es única y vive en [Infra](../../AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md); [esta copia](baseline/TECHNICAL_DEBT.md) es histórica.
 
 ## Architecture
 
@@ -34,8 +34,8 @@ Entrada operativa: [AGENTS](../AGENTS.md). **NORMATIVE** significa regla activa;
 
 ## Persistence
 
-- **NORMATIVE TARGET ACTUAL:** [JPA-only / ADR-003](adr/ADR-003-jpa-only-persistence.md), [arquitectura JPA / ADR-004](adr/ADR-004-jpa-repository-architecture.md) y [LB-008](work-items/LB-008-jpa-only-persistence-migration/PLAN.md). [JDBC → JPA incremental](persistence/JDBC_TO_JPA.md) documenta el piloto histórico; el PR #15 aún requiere merge aprobado.
-- AS-IS: [inventario JDBC/test doubles](integration/repository-mock-inventory.md).
+- **NORMATIVE VIGENTE:** persistencia solo con Spring Data JPA ([JPA-only / ADR-003](adr/ADR-003-jpa-only-persistence.md), [arquitectura JPA / ADR-004](adr/ADR-004-jpa-repository-architecture.md)); ya no queda JDBC en `src/main`. [JDBC → JPA incremental](persistence/JDBC_TO_JPA.md) y [LB-008](work-items/LB-008-jpa-only-persistence-migration/PLAN.md) documentan la migración, histórica.
+- AS-IS histórico: [inventario JDBC/test doubles](integration/repository-mock-inventory.md).
 
 ## Testing
 
@@ -44,8 +44,8 @@ Entrada operativa: [AGENTS](../AGENTS.md). **NORMATIVE** significa regla activa;
 
 ## Security
 
-- **NORMATIVE:** [runtime provider-neutral](security/runtime-security-provider-architecture.md), [provisioning de identidad](security/keycloak-identity-provider.md).
-- Runbooks: [service account](security/keycloak-service-account.md), [inventario de secretos](security/SECRETS_INVENTORY.md), [rotación de secretos](security/SECRETS_ROTATION_RUNBOOK.md), [infraestructura Keycloak LOCAL/DEV](../infra/keycloak/README.md).
+- **NORMATIVE:** [runtime provider-neutral](security/runtime-security-provider-architecture.md) (proveedor vigente: Security Baseline, `security.provider=baseline`). Keycloak propio solo en contingencia (`legacy`): [provisioning de identidad](security/keycloak-identity-provider.md).
+- Runbooks: [inventario de secretos](security/SECRETS_INVENTORY.md), [rotación de secretos](security/SECRETS_ROTATION_RUNBOOK.md); contingencia Keycloak: [service account](security/keycloak-service-account.md), [infraestructura Keycloak LOCAL/DEV](../infra/keycloak/README.md).
 
 ## Observability
 
@@ -60,12 +60,15 @@ Entrada operativa: [AGENTS](../AGENTS.md). **NORMATIVE** significa regla activa;
 
 - **NORMATIVE:** [protocolo de alineación contractual DB ↔ backend ↔ frontend](integration/CONTRACT_ALIGNMENT_PROTOCOL.md); plantilla [CONTRACT_MATRIX](../.claude/templates/CONTRACT_MATRIX.md).
 - **NORMATIVE / AS-IS:** [Azure Runtime Integration](integration/azure-runtime-integration.md): Key Vault, App Configuration, Event Grid, caché local e invalidación.
+- Notificaciones: el backend conserva la outbox y entrega por HTTP al servicio propio `notificaciones-uco` (código en `servicios/notificaciones`); ver [Composition Root §13](architecture/adapter-composition-standard.md).
 - [SQL Server local](integration/sqlserver-connection.md), [alineación frontend pendiente de evidencia externa](integration/frontend-contract-alignment.md).
 
 ## ADR
 
 - [ADR-001 Golden Path](adr/ADR-001-golden-path-asistencia.md).
-- [ADR-002 incrementalidad JPA](adr/ADR-002-jpa-incremental.md).
+- [ADR-002 incrementalidad JPA](adr/ADR-002-jpa-incremental.md) (histórico; vigente: [ADR-003](adr/ADR-003-jpa-only-persistence.md) y [ADR-004](adr/ADR-004-jpa-repository-architecture.md)).
+- [ADR-005 selector de proveedor de notificaciones](adr/ADR-005-notification-provider-switch.md); [ADR-006 correo y plantillas](adr/ADR-006-notification-email-and-templates.md) (*superseded*: el correo vive en el servicio `notificaciones-uco`).
+- [ADR-007 Redis para caché y relevo realtime](adr/ADR-007-redis-cache-y-relevo-realtime.md).
 
 ## Work Items
 

@@ -8,6 +8,8 @@ last-reviewed: 2026-10-26
 
 # Arquitectura de Runtime Security (independiente del proveedor)
 
+> **Nota (2026-12-10).** El proveedor vigente es Security Baseline 0.1.14 con `app.adapters.security.provider=baseline` (predeterminado en `application.yml`); Keycloak propio solo con `legacy` (contingencia) y una configuración incompleta de `baseline` hace fallar el arranque, nunca degrada a `legacy`. Las referencias a 0.1.6/0.1.7 de este documento son la evidencia histórica de la migración. El alcance institucional lo da `InstitutionalScopePort`; un rechazo de autorización es `ForbiddenException` (403).
+
 > **Nota (2026-11-16): decisión del responsable sobre la sesión web.** Se confirma el access token Bearer solo en memoria con Authorization Code + PKCE (modo `baseline`), tal como describe este documento. La migración a cookies `HttpOnly` con CSRF, o a un BFF, se evaluó y se difirió a producción: el PEP de Security Baseline exige el Bearer del usuario, haría falta un cliente confidencial y tres contratos congelados fijan Bearer. Queda registrada como TD-110 en `AsistenciasUCO-Infra/docs/baseline/TECHNICAL_DEBT.md`. No cambia nada de lo que sigue.
 
 ## 1. Alcance
@@ -117,7 +119,7 @@ SessionCreationPolicy.STATELESS
 
 | Capability | Contrato | Provider actual | Selector |
 |---|---|---|---|
-| Runtime authentication | `JwtClaimsExtractor`, `JwtDecoder` | Keycloak legacy / Security Baseline 0.1.7 | `app.adapters.security.provider=legacy|baseline` (`keycloak` es alias legacy) |
+| Runtime authentication | `JwtClaimsExtractor`, `JwtDecoder` | Security Baseline (vigente) / Keycloak legacy (contingencia) | `app.adapters.security.provider=legacy|baseline` (`keycloak` es alias legacy) |
 | Identity provisioning | `IdentityProviderPort` | Keycloak Admin API (realm legacy o realm central) | `app.adapters.identity.provider=legacy|baseline` (`keycloak` es alias legacy); **debe coincidir con el selector de seguridad** o el arranque falla |
 
 `SecurityConfig` es neutral respecto a Keycloak. Depende de:

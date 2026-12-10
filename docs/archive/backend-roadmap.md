@@ -8,7 +8,7 @@ last-reviewed: 2026-09-20
 
 # Documento sustituido
 
-Fuente histórica: `docs/architecture/backend-roadmap.md`. No rige nuevas tareas. Sustituido por [LINEA_BASE.md](../baseline/LINEA_BASE.md).
+Fuente histórica: `docs/architecture/backend-roadmap.md`. No rige nuevas tareas. Sustituido por [LINEA_BASE.md](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md).
 
 # Backend roadmap
 
