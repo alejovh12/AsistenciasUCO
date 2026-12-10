@@ -11,7 +11,7 @@ Derivar pruebas RED de requisitos y contratos, y validar tests, cobertura, arqui
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [TESTING_STANDARD.md](../../../docs/testing/TESTING_STANDARD.md)
 - [VALIDATION_RUNBOOK.md](../../../docs/testing/VALIDATION_RUNBOOK.md)

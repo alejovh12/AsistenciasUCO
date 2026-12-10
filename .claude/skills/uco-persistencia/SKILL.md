@@ -11,7 +11,7 @@ Revisar persistencia JDBC/JPA y planificar o ejecutar la migración JPA-only de 
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [JDBC_TO_JPA.md](../../../docs/persistence/JDBC_TO_JPA.md)
 - [ADR-003-jpa-only-persistence.md](../../../docs/adr/ADR-003-jpa-only-persistence.md)

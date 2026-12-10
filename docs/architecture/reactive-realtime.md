@@ -554,4 +554,4 @@ eventos y las respuestas HTTP. Este documento es arquitectura, no reemplaza Open
 
 ## 14. Evolución y cierre
 
-La distribución futura conserva puertos neutrales y requiere ADR antes de seleccionar tecnología. RabbitMQ/Redis/WebSocket no se incorporan por una mención histórica. Secuencia activa: [LINEA_BASE](../baseline/LINEA_BASE.md); estado de deuda: [TD-003](../baseline/TECHNICAL_DEBT.md#td-003), [TD-017](../baseline/TECHNICAL_DEBT.md#td-017), [TD-018](../baseline/TECHNICAL_DEBT.md#td-018); calidad y cierre: [DoD única](../baseline/DEFINITION_OF_DONE.md).
+La distribución futura conserva puertos neutrales y requiere ADR antes de seleccionar tecnología. RabbitMQ/Redis/WebSocket no se incorporan por una mención histórica. Secuencia activa: [LINEA_BASE](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md); estado de deuda: [TD-003](../baseline/TECHNICAL_DEBT.md#td-003), [TD-017](../baseline/TECHNICAL_DEBT.md#td-017), [TD-018](../baseline/TECHNICAL_DEBT.md#td-018); calidad y cierre: [DoD única](../baseline/DEFINITION_OF_DONE.md).

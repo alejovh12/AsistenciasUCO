@@ -1,10 +1,12 @@
 ---
-status: active
-type: normative
+status: archived
+type: historical
 scope: backend
 owner: backend-team
 last-reviewed: 2026-09-26
 ---
+
+> Histórico (2026-12-10). Vigente: [SOURCE_OF_TRUTH.md](../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Esta copia del Backend duplicaba la fuente de Infra y no se mantiene; los enlaces relativos internos pueden estar rotos.
 
 # Autoridad y fuentes de verdad
 

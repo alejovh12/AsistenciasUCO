@@ -246,7 +246,7 @@ sin conocer ninguna tecnología (no importa `infrastructure.adapter.secondary..`
 
 ## 10. Seguimiento de deuda
 
-Consultar el [ledger único](../baseline/TECHNICAL_DEBT.md): auditoría DML TD-010; storage TD-004; DataSource TD-012; autorización TD-016; frontend/realtime TD-017; nombre de test TD-026. RabbitMQ/Redis son evoluciones sin implementación, sujetas a necesidad real y [LINEA_BASE](../baseline/LINEA_BASE.md), no requisitos de crear infraestructura por anticipado.
+Consultar el [ledger único](../baseline/TECHNICAL_DEBT.md): auditoría DML TD-010; storage TD-004; DataSource TD-012; autorización TD-016; frontend/realtime TD-017; nombre de test TD-026. RabbitMQ/Redis son evoluciones sin implementación, sujetas a necesidad real y [LINEA_BASE](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md), no requisitos de crear infraestructura por anticipado.
 
 ## 11. Ejemplos correctos e incorrectos
 

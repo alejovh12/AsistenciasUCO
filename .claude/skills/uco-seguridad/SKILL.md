@@ -11,7 +11,7 @@ Revisar JWT, roles, scopes institucionales, ownership, secretos e independencia 
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [runtime-security-provider-architecture.md](../../../docs/security/runtime-security-provider-architecture.md)
 - [keycloak-identity-provider.md](../../../docs/security/keycloak-identity-provider.md)

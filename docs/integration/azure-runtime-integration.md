@@ -265,7 +265,7 @@ Registrar, cuando aplique: tipo de evento, subject sanitizado, correlation dispo
 ## 22. References
 
 - [AGENTS.md](../../AGENTS.md)
-- [Source of Truth](../governance/SOURCE_OF_TRUTH.md)
+- [Source of Truth](../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md)
 - [Composition Root](../architecture/adapter-composition-standard.md)
 - [External Services](../architecture/external-services.md)
 - [Testing Standard](../testing/TESTING_STANDARD.md)

@@ -39,4 +39,4 @@ Migrar todas las verticales a la vez se descarta por alcance y dificultad para a
 
 ## Alcance de la aceptación
 
-Selección ratificada por la solicitud LB-000 del 2026-09-20. La implementación futura requiere [DoR](../governance/DEFINITION_OF_READY.md) y [evidencia del Golden Path](../baseline/GOLDEN_PATH_ASISTENCIA.md); este ADR no certifica E2E.
+Selección ratificada por la solicitud LB-000 del 2026-09-20. La implementación futura requiere [DoR](../../../AsistenciasUCO-Infra/docs/governance/DEFINITION_OF_READY.md) y [evidencia del Golden Path](../baseline/GOLDEN_PATH_ASISTENCIA.md); este ADR no certifica E2E.

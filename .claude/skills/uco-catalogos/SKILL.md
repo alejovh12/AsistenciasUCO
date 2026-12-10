@@ -11,7 +11,7 @@ Revisar o modificar `MessageCatalogPort`, `ParameterCatalogPort`, sus providers 
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo lo pertinente:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo lo pertinente:
 
 - [adapter-composition-standard.md](../../../docs/architecture/adapter-composition-standard.md): matriz de capabilities, selectores y Composition Root.
 - [external-services.md](../../../docs/architecture/external-services.md): servicios externos y providers.

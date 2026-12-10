@@ -6,7 +6,7 @@ owner: backend-team
 last-reviewed: 2026-09-20
 ---
 
-> Histórico sustituido por [AGENTS](../../../AGENTS.md), [LINEA_BASE](../../baseline/LINEA_BASE.md) y [work-items](../../work-items/README.md). Sus prompts no se ejecutan; no autorizan JPA ni estado oficial en .workspace.
+> Histórico sustituido por [AGENTS](../../../AGENTS.md), [LINEA_BASE](../../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md) y [work-items](../../work-items/README.md). Sus prompts no se ejecutan; no autorizan JPA ni estado oficial en .workspace.
 
 # Prompt — Planificar Golden Path + piloto JPA
 

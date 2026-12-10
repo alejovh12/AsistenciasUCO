@@ -14,7 +14,7 @@ Usar para Azure Key Vault, Azure App Configuration, Azure Event Grid, `DefaultAz
 Leer, en orden:
 
 - [AGENTS.md](../../../AGENTS.md)
-- [SOURCE_OF_TRUTH.md](../../../docs/governance/SOURCE_OF_TRUTH.md)
+- [SOURCE_OF_TRUTH.md](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md)
 - [azure-runtime-integration.md](../../../docs/integration/azure-runtime-integration.md)
 - [adapter-composition-standard.md](../../../docs/architecture/adapter-composition-standard.md)
 - [uco-catalogos](../uco-catalogos/SKILL.md)

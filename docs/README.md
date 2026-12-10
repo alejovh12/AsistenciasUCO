@@ -8,16 +8,16 @@ last-reviewed: 2026-09-26
 
 # Mapa del conocimiento del backend
 
-Entrada operativa: [AGENTS](../AGENTS.md). **NORMATIVE** significa regla activa; AS-IS es evidencia del comportamiento actual; histórico no rige tareas nuevas. Precedencia en [SOURCE_OF_TRUTH](governance/SOURCE_OF_TRUTH.md).
+Entrada operativa: [AGENTS](../AGENTS.md). **NORMATIVE** significa regla activa; AS-IS es evidencia del comportamiento actual; histórico no rige tareas nuevas. Precedencia en [SOURCE_OF_TRUTH](../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md).
 
 ## Governance
 
-- **NORMATIVE:** [fuentes de verdad](governance/SOURCE_OF_TRUTH.md), [reglas de diseño API](governance/API_DESIGN_RULES.md), [Definition of Ready](governance/DEFINITION_OF_READY.md), [política documental](governance/DOCUMENTATION_POLICY.md), [higiene del repositorio](governance/REPOSITORY_HYGIENE.md).
+- **NORMATIVE:** [fuentes de verdad](../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md), [reglas de diseño API](../../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md), [Definition of Ready](../../AsistenciasUCO-Infra/docs/governance/DEFINITION_OF_READY.md), [política documental](governance/DOCUMENTATION_POLICY.md), [higiene del repositorio](governance/REPOSITORY_HYGIENE.md).
 - Contexto metodológico: [adaptación de Arquisoft](governance/REFERENCE_ADAPTATION.md).
 
 ## Baseline
 
-- **NORMATIVE:** [LINEA_BASE](baseline/LINEA_BASE.md), [Golden Path](baseline/GOLDEN_PATH_ASISTENCIA.md), [Definition of Done única](baseline/DEFINITION_OF_DONE.md).
+- **NORMATIVE:** [LINEA_BASE](../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md), [Golden Path](baseline/GOLDEN_PATH_ASISTENCIA.md), [Definition of Done única](baseline/DEFINITION_OF_DONE.md).
 - Ledgers: [deuda técnica](baseline/TECHNICAL_DEBT.md), [validación manual](baseline/MANUAL_VALIDATION_LEDGER.md).
 
 ## Architecture

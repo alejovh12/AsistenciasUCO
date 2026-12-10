@@ -11,7 +11,7 @@ Revisar publicación de eventos y SSE local, contratos y límites de entrega o d
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [reactive-realtime.md](../../../docs/architecture/reactive-realtime.md)
 - [adapter-composition-standard.md](../../../docs/architecture/adapter-composition-standard.md)

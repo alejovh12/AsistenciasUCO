@@ -8,7 +8,7 @@ last-reviewed: 2026-09-24
 
 # Guía HTTP Command / Query
 
-La norma única es [API_DESIGN_RULES](../governance/API_DESIGN_RULES.md). LB-001C.1 resolvió
+La norma única es [API_DESIGN_RULES](../../../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md). LB-001C.1 resolvió
 CF-001: la API usa `PRAGMATIC_RESOURCE_PLUS_BUSINESS_COMMAND`; no aplica una regla simplista
 `COMMAND→POST` a toda mutación ni normaliza endpoints existentes automáticamente.
 

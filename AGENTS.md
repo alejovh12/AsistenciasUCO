@@ -9,7 +9,7 @@ last-reviewed: 2026-09-26
 # AsistenciasUCO — entrada para agentes
 
 Sigue esta ruta: **AGENTS.md → skill correspondiente → documento normativo → work item → código/tests → validación**.
-El [mapa humano](docs/README.md) y la [precedencia por ámbito](docs/governance/SOURCE_OF_TRUTH.md) identifican la autoridad.
+El [mapa humano](docs/README.md) y la [precedencia por ámbito](../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md) identifican la autoridad.
 
 ## Principios obligatorios
 
@@ -25,13 +25,13 @@ El [mapa humano](docs/README.md) y la [precedencia por ámbito](docs/governance/
 ## Flujo y evidencia
 
 Antes de crear o modificar una API, **MUST** leer
-[API_DESIGN_RULES](docs/governance/API_DESIGN_RULES.md), el
+[API_DESIGN_RULES](../AsistenciasUCO-Infra/docs/governance/API_DESIGN_RULES.md), el
 [BACKEND_GOLDEN_PATH_CONTRACT](docs/contracts/BACKEND_GOLDEN_PATH_CONTRACT.md) cuando aplique y el
 [OpenAPI canónico](docs/contracts/openapi/openapi-golden-path.yaml). No inventar endpoints ni
 usar annotations Java como fuente primaria del contrato.
 
-1. Abre o crea el [work item](docs/work-items/README.md) de la fase en [LINEA_BASE](docs/baseline/LINEA_BASE.md). Usa las [plantillas](.claude/templates/PLAN.md).
-2. Planifica clase de cambio, rutas permitidas/prohibidas, variable principal, alcance/no alcance, evidencia, consumidores, riesgos y rollback. Comprueba la [Definition of Ready](docs/governance/DEFINITION_OF_READY.md): `NOT_READY` impide implementar.
+1. Abre o crea el [work item](docs/work-items/README.md) de la fase en [LINEA_BASE](../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md). Usa las [plantillas](.claude/templates/PLAN.md).
+2. Planifica clase de cambio, rutas permitidas/prohibidas, variable principal, alcance/no alcance, evidencia, consumidores, riesgos y rollback. Comprueba la [Definition of Ready](../AsistenciasUCO-Infra/docs/governance/DEFINITION_OF_READY.md): `NOT_READY` impide implementar.
 3. Congela el contrato aplicable; sigue **REQUIREMENT → CONTRACT → TEST_PLAN → RED → GREEN → VALIDATE** conforme al [estándar de testing](docs/testing/TESTING_STANDARD.md).
 4. El tester deriva pruebas del requisito/contrato. **El implementador no modifica los tests RED para hacer pasar su solución.** Si un test contradice el contrato: `TEST_CONTRACT_CONFLICT`, detener el cambio afectado y devolverlo a contratos/tester tras dictamen del auditor.
 5. Valida con el [runbook](docs/testing/VALIDATION_RUNBOOK.md) y registra comandos, fecha, salida/exit code, cobertura, alcance y limitaciones en `VALIDATION.md`. Una prueba no ejecutada no es PASS.

@@ -94,7 +94,7 @@ Configurar GitHub Rulesets para `develop` y `master`:
 
 ## Evolución prevista (opciones sujetas al roadmap activo)
 
-La secuencia y selección futura se rigen por [LINEA_BASE](../docs/baseline/LINEA_BASE.md); la lista siguiente no autoriza incorporar tecnologías ni implica que ya existan.
+La secuencia y selección futura se rigen por [LINEA_BASE](../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md); la lista siguiente no autoriza incorporar tecnologías ni implica que ya existan.
 
 
 Cuando se agreguen nuevas capacidades, CI debe crecer con ellas:

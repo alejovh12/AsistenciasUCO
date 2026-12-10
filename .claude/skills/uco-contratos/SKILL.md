@@ -11,7 +11,7 @@ Definir o revisar contratos HTTP, OpenAPI, schemas, errores, compatibilidad y ev
 
 ## Fuentes autoritativas
 
-Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
+Lee [AGENTS](../../../AGENTS.md) y la [precedencia](../../../../AsistenciasUCO-Infra/docs/governance/SOURCE_OF_TRUTH.md). Luego carga solo las fuentes pertinentes:
 
 - [OPENAPI_STANDARD.md](../../../docs/contracts/OPENAPI_STANDARD.md)
 - [HTTP_AS_IS_MATRIX.md](../../../docs/contracts/HTTP_AS_IS_MATRIX.md)

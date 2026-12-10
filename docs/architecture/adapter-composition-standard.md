@@ -342,7 +342,7 @@ La fuente de verdad continúa siendo la API/DB, no SSE.
 
 ### 7.5 Evolución prevista
 
-La distribución/durabilidad se evalúa en [LB-005](../baseline/LINEA_BASE.md). RabbitMQ fue una alternativa mencionada históricamente, no un provider implementado ni una obligación ratificada por LB-000. La selección futura requiere ADR y mantiene neutralidad. Detalle del provider actual: [reactive-realtime](reactive-realtime.md).
+La distribución/durabilidad se evalúa en [LB-005](../../../AsistenciasUCO-Infra/docs/baseline/LINEA_BASE.md). RabbitMQ fue una alternativa mencionada históricamente, no un provider implementado ni una obligación ratificada por LB-000. La selección futura requiere ADR y mantiene neutralidad. Detalle del provider actual: [reactive-realtime](reactive-realtime.md).
 
 ---
 
