@@ -158,7 +158,11 @@ public class CierrePeriodoJpaRepository implements CierrePeriodoCommandPort, His
         );
     }
 
-    private static OffsetDateTime parseOffsetDateTime(final Object valor) {
+    /**
+     * El driver devuelve {@code microsoft.sql.DateTimeOffset}, que no es un tipo de java.time; antes ese valor no se reconocia y la fecha
+     * de cada acta salia siempre como "ahora" (E2E F3). El driver solo existe en tiempo de ejecucion, por eso se lee por reflexion.
+     */
+    static OffsetDateTime parseOffsetDateTime(final Object valor) {
         if (valor == null) {
             return OffsetDateTime.now(ZoneOffset.UTC);
         }
@@ -175,6 +179,9 @@ public class CierrePeriodoJpaRepository implements CierrePeriodoCommandPort, His
             return date.toInstant().atOffset(ZoneOffset.UTC);
         }
         try {
+            if ("microsoft.sql.DateTimeOffset".equals(valor.getClass().getName())) {
+                return (OffsetDateTime) valor.getClass().getMethod("getOffsetDateTime").invoke(valor);
+            }
             return OffsetDateTime.parse(valor.toString().strip().replace(' ', 'T'));
         } catch (final Exception _) {
             return OffsetDateTime.now(ZoneOffset.UTC);

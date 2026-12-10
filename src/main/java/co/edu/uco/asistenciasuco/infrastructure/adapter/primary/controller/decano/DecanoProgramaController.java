@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.decano;
 
+import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
 import co.edu.uco.asistenciasuco.application.features.decano.actualizarprograma.primaryports.ActualizarProgramaInputPort;
 import co.edu.uco.asistenciasuco.application.features.decano.actualizarprograma.primaryports.dto.ActualizarProgramaDTO;
 import co.edu.uco.asistenciasuco.application.features.decano.cambiarestadoprograma.primaryports.CambiarEstadoProgramaInputPort;
@@ -75,6 +76,7 @@ public final class DecanoProgramaController {
     }
 
     @PostMapping
+    @AuditableOperation(action = "CREAR_PROGRAMA", resourceType = "PROGRAMA", resourceIdResponseField = "id")
     public ResponseEntity<ApiDataResponse<ProgramaAcademicoResponse>> crear(@Valid @RequestBody final ProgramaAcademicoRequest request) {
         ProgramaAcademicoRequestValidator.validar(request);
         final ProgramaAcademicoDTO creado = crearPrograma.execute(new CrearProgramaDTO(
@@ -85,6 +87,7 @@ public final class DecanoProgramaController {
     }
 
     @PutMapping("/{id}")
+    @AuditableOperation(action = "ACTUALIZAR_PROGRAMA", resourceType = "PROGRAMA", resourceIdPathVariable = "id")
     public ResponseEntity<ApiDataResponse<ProgramaAcademicoResponse>> actualizar(
             @PathVariable final UUID id,
             @Valid @RequestBody final ProgramaAcademicoRequest request
@@ -97,6 +100,7 @@ public final class DecanoProgramaController {
     }
 
     @PatchMapping("/{id}/estado")
+    @AuditableOperation(action = "CAMBIAR_ESTADO_PROGRAMA", resourceType = "PROGRAMA", resourceIdPathVariable = "id")
     public ResponseEntity<ApiDataResponse<ProgramaAcademicoResponse>> cambiarEstado(
             @PathVariable final UUID id,
             @Valid @RequestBody final CambiarEstadoProgramaRequest request

@@ -58,7 +58,7 @@ class MessageUcoLabCatalogoTest {
     }
 
     @Test
-    void el_catalogo_trae_los_562_codigos_de_usuario_de_los_seeds() throws Exception {
+    void el_catalogo_trae_los_566_codigos_de_usuario_de_los_seeds() throws Exception {
         // SES-GEN-01: + HOR_006..HOR_014, ASI_013, ASI_014, PER_010, PER_011 y VAL_APP_076 (migraciones 57 y 59 de BD).
         // HU074: + ASI_011 y ASI_012 de confirmacion; ASI_009/ASI_010 conservan el codigo con el significado de migracion 58.
         // CULM-001 A.1: - SIG_001..SIG_015 y ERR_SOLICITUD_MATRICULA_NO_IMPLEMENTADA (seeds 23 y 04 retirados).
@@ -88,9 +88,10 @@ class MessageUcoLabCatalogoTest {
         // E2E-C (H-41, seed 82 de BD): + MQR_010 (bloqueo del PIN de matricula).
         // E2E paquete G (H-53, seed 85 de BD): + CTA_001, CTA_002 y CTA_003 (etiqueta institucional del estado de la cuenta).
         // E2E Medias (H-31, seed 87 / migracion 87 de BD): + PLA_007 (INP del plan fuera de formato o de rango).
+        // E2E 2026-12-10 P1 (seed 92 / migracion 112 de BD): + PER_013, FAC_003, FAC_004 y PROG_009.
         // Cierre pre-pruebas 2026-12-04 (seed 88 / migracion 96 de BD): + DEC_021, COO_004, COO_005 (TD-093) y RTM_001 (TD-104);
         // el fixture quedo al dia con los seeds: PRM_013 a PRM_017 (INT-004) ya existian en la BD.
-        assertEquals(562, catalogo().size());
+        assertEquals(566, catalogo().size());
     }
 
     @Test

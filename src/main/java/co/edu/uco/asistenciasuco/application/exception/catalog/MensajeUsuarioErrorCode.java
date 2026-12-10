@@ -174,6 +174,8 @@ public enum MensajeUsuarioErrorCode implements ErrorDefinition {
     PER_010("PER_010", ErrorKind.CONFLICT,
             "El período académico {} no está vigente: ya terminó, está cerrado o no es de tu institución."),
     PER_011("PER_011", ErrorKind.VALIDATION, "El período debe durar {} semanas: la fecha de fin debe ser {}."),
+    // E2E P1 (migracion 112 de BD): las fechas del periodo deben caer en el rango de anios del parametro PERIODO/ANIO_MINIMO..ANIO_MAXIMO.
+    PER_013("PER_013", ErrorKind.VALIDATION, "Las fechas del período deben estar entre los años {} y {}."),
     SES_005("SES_005", ErrorKind.CONFLICT,
             "El horario institucional incluye una hora local inexistente por cambio de horario; no se generaron sesiones."),
     // DEC-081 (migracion 68 de BD): receso academico del periodo. La base publica estos codigos con su propio texto (los marcadores {}

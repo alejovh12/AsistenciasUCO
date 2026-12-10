@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.coordinador;
 
+import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
 import co.edu.uco.asistenciasuco.application.features.coordinador.consultarestudiantesprograma.primaryports.dto.EstudianteProgramaDTO;
 import co.edu.uco.asistenciasuco.application.features.coordinador.consultarperiodosacademicos.primaryports.dto.PeriodoAcademicoDTO;
 import co.edu.uco.asistenciasuco.application.features.coordinador.consultarestudiantesprograma.primaryports.ConsultarEstudiantesProgramaInputPort;
@@ -59,6 +60,7 @@ public final class CoordinadorPortalController {
 
 
     @PostMapping("/planes-estudio")
+    @AuditableOperation(action = "CREAR_PLAN_ESTUDIO", resourceType = "PLAN_ESTUDIO")
     public ResponseEntity<ApiDataResponse<Void>> crearPlanEstudio(@Valid @RequestBody final GuardarPlanEstudioRequest request) {
         gestionarPlanEstudioInputPort.guardar(new GuardarPlanEstudioDTO(
                 null,
@@ -68,6 +70,7 @@ public final class CoordinadorPortalController {
         return ResponseEntity.ok(new ApiDataResponse<>(true, null));
     }
     @PutMapping("/planes-estudio/{id}")
+    @AuditableOperation(action = "ACTUALIZAR_PLAN_ESTUDIO", resourceType = "PLAN_ESTUDIO", resourceIdPathVariable = "id")
     public ResponseEntity<ApiDataResponse<Void>> actualizarPlanEstudio(
             @PathVariable final UUID id,
             @Valid @RequestBody final GuardarPlanEstudioRequest request
@@ -80,6 +83,7 @@ public final class CoordinadorPortalController {
         return ResponseEntity.ok(new ApiDataResponse<>(true, null));
     }
     @PatchMapping("/planes-estudio/{id}/toggle-estado")
+    @AuditableOperation(action = "CAMBIAR_ESTADO_PLAN_ESTUDIO", resourceType = "PLAN_ESTUDIO", resourceIdPathVariable = "id")
     public ResponseEntity<ApiDataResponse<Void>> toggleEstadoPlanEstudio(@PathVariable final UUID id) {
         gestionarPlanEstudioInputPort.cambiarEstado(id, authenticatedUserResolver.requireAuthenticatedUserId());
         return ResponseEntity.ok(new ApiDataResponse<>(true, null));
@@ -96,6 +100,7 @@ public final class CoordinadorPortalController {
     }
 
     @PostMapping("/planes-estudio/{id}/asignaturas")
+    @AuditableOperation(action = "CREAR_ASIGNATURA", resourceType = "PLAN_ESTUDIO", resourceIdPathVariable = "id")
     public ResponseEntity<ApiDataResponse<Void>> crearAsignaturaPlan(
             @PathVariable final UUID id,
             @Valid @RequestBody final GuardarAsignaturaRequest request
@@ -106,6 +111,7 @@ public final class CoordinadorPortalController {
         return ResponseEntity.ok(new ApiDataResponse<>(true, null));
     }
     @PutMapping("/planes-estudio/{planId}/asignaturas/{asigId}")
+    @AuditableOperation(action = "ACTUALIZAR_ASIGNATURA", resourceType = "ASIGNATURA", resourceIdPathVariable = "asigId")
     public ResponseEntity<ApiDataResponse<Void>> actualizarAsignaturaPlan(
             @PathVariable final UUID planId,
             @PathVariable final UUID asigId,
@@ -119,6 +125,7 @@ public final class CoordinadorPortalController {
     // usp_desvincular_asignatura_plan.
 
     @PatchMapping("/asignaturas/{id}/estado")
+    @AuditableOperation(action = "CAMBIAR_ESTADO_ASIGNATURA", resourceType = "ASIGNATURA", resourceIdPathVariable = "id")
     public ResponseEntity<ApiDataMensajeResponse<EstadoAsignaturaResponse>> toggleEstadoAsignatura(
             @PathVariable final UUID id,
             @Valid @RequestBody(required = false) final CambiarEstadoAsignaturaRequest request

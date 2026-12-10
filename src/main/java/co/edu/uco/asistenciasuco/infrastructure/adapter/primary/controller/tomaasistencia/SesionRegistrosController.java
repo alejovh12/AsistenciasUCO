@@ -5,6 +5,8 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.respo
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses.RegistroSesionResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.security.contract.AuthenticatedUserResolver;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.PaginacionRequestValidator;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.RequestValidationGuard;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,6 +39,7 @@ public final class SesionRegistrosController {
             @RequestParam(name = "pagina", required = false) final Integer pagina,
             @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
+        RequestValidationGuard.validate(PaginacionRequestValidator.validate(pagina, tamano), PaginacionRequestValidator.CODIGO);
         return ResponseEntity.ok(TomaAsistenciaHttpResponses.pagina(consultarRegistros.execute(new ConsultarRegistrosSesionInputPort.Consulta(
                 sesionId, busqueda, pagina, tamano, authenticatedUserResolver.requireAuthenticatedUserId())), RegistroSesionResponse::from));
     }

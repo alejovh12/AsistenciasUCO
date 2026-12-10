@@ -32,7 +32,9 @@ public final class ConsultarPadronGrupoUseCaseImpl implements ConsultarPadronGru
     @Override
     public PadronGrupoPaginaDomain execute(final ConsultarPadronGrupoDomain domain) {
         if (!puedeConsultar(domain)) {
-            throw new ForbiddenException(MensajeUsuarioErrorCode.ACC_APP_001);
+            // E2E F7: el texto de titularidad es del docente; al coordinador (u otro perfil) se le da el rechazo de acceso al grupo.
+            throw new ForbiddenException(scopePort.findDocenteIdByUsuario(domain.usuarioEjecutor()).isPresent()
+                    ? MensajeUsuarioErrorCode.ACC_APP_001 : MensajeUsuarioErrorCode.ACC_APP_017);
         }
         final PadronGrupoPaginaProjection pagina = queryPort.consultarPadronPagina(
                 domain.grupoId(), domain.usuarioEjecutor(), domain.pagina(), domain.tamano(), domain.busqueda());

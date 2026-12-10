@@ -561,3 +561,7 @@ DEC_021|DEC021|Funcional|Error|DEC_021 - La persona ya está registrada como…|
 COO_004|COO004|Funcional|Error|COO_004 - La persona ya está registrada como…|La persona ya está registrada como coordinador.
 COO_005|COO005|Funcional|Error|COO_005 - La persona ya está registrada como…|La persona ya está registrada como coordinador, pero está inactiva. Actívala desde la lista de coordinadores.
 RTM_001|RTM001|Funcional|Error|RTM_001 - Tienes demasiadas pestañas abiertas…|Tienes demasiadas pestañas abiertas con actualizaciones en tiempo real. Cierra alguna y vuelve a intentar.
+PER_013|PER013|Funcional|Error|PER_013 - Las fechas del período deben estar entr…|Las fechas del período deben estar entre los años {} y {}.
+FAC_003|FAC003|Funcional|Error|FAC_003 - La facultad ya tiene un decano titular …|La facultad ya tiene un decano titular activo. Para cambiarlo, edita la facultad.
+FAC_004|FAC004|Funcional|Error|FAC_004 - No se puede inactivar la facultad porqu…|No se puede inactivar la facultad porque tiene programas activos. Inactiva primero sus programas.
+PROG_009|PROG009|Funcional|Error|PROG_009 - El programa ya tiene un coordinador ac…|El programa ya tiene un coordinador activo. Para cambiarlo, edita el programa.

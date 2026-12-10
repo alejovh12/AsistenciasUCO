@@ -79,6 +79,7 @@ public final class GrupoController {
     }
 
     @PostMapping
+    @AuditableOperation(action = "CREAR_GRUPO", resourceType = "GRUPO", resourceIdResponseField = "id")
     public ResponseEntity<ApiDataResponse<CrearGrupoResultadoDTO>> crearGrupo(
             @Valid @RequestBody final CrearGrupoRequest request
     ) {
@@ -89,6 +90,7 @@ public final class GrupoController {
     }
 
     @PutMapping("/{id}")
+    @AuditableOperation(action = "ACTUALIZAR_GRUPO", resourceType = "GRUPO", resourceIdPathVariable = "id", metadataRequestFields = "cupoMaximo")
     public ResponseEntity<ApiDataResponse<ActualizarGrupoResultadoDTO>> actualizarGrupo(
             @PathVariable final UUID id,
             @Valid @RequestBody final ActualizarGrupoRequest request
