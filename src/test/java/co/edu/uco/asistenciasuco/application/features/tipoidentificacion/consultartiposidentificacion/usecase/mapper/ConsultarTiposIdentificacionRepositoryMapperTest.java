@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.tipoidentificacion.consultartiposidentificacion.usecase.mapper;
 
+import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.ReglaNumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.TipoIdentificacionDomain;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.TipoIdentificacionRepositoryProjection;
 import org.junit.jupiter.api.Test;
@@ -39,9 +40,7 @@ class ConsultarTiposIdentificacionRepositoryMapperTest {
                         "CC", "Cedula", Boolean.FALSE, 6, 10)
         ));
 
-        assertEquals(Boolean.FALSE, resultado.get(0).getAdmiteLetras());
-        assertEquals(6, resultado.get(0).getLongitudMinima());
-        assertEquals(10, resultado.get(0).getLongitudMaxima());
+        assertEquals(new ReglaNumeroIdentificacion(Boolean.FALSE, 6, 10), resultado.get(0).getRegla());
     }
 
     @Test

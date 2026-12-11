@@ -28,9 +28,9 @@ public final class ConsultarTiposIdentificacionMapper {
                     domain.getTipoIdentificacion(),
                     domain.getNombre()
             );
-            dto.setAdmiteLetras(domain.getAdmiteLetras());
-            dto.setLongitudMinima(domain.getLongitudMinima());
-            dto.setLongitudMaxima(domain.getLongitudMaxima());
+            dto.setAdmiteLetras(domain.getRegla().admiteLetras());
+            dto.setLongitudMinima(domain.getRegla().longitudMinima());
+            dto.setLongitudMaxima(domain.getRegla().longitudMaxima());
             resultado.add(dto);
         }
 

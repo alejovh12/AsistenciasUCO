@@ -1,6 +1,7 @@
 package co.edu.uco.asistenciasuco.application.features.tipoidentificacion.consultartiposidentificacion.primaryports.mapper;
 
 import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.consultartiposidentificacion.primaryports.dto.TipoIdentificacionDTO;
+import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.ReglaNumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.TipoIdentificacionDomain;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +41,7 @@ class ConsultarTiposIdentificacionMapperTest {
     void toDTOs_expone_la_regla_de_formato_del_numero_td006b() {
         final List<TipoIdentificacionDTO> resultado = ConsultarTiposIdentificacionMapper.toDTOs(List.of(
                 TipoIdentificacionDomain.reconstruir(UUID.fromString("796a6c0f-f9fd-4327-a322-efd4d90bb81d"),
-                        "PA", "Pasaporte", Boolean.TRUE, 5, 20)
+                        "PA", "Pasaporte", new ReglaNumeroIdentificacion(Boolean.TRUE, 5, 20))
         ));
 
         assertEquals(Boolean.TRUE, resultado.get(0).getAdmiteLetras());

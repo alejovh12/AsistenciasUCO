@@ -20,24 +20,14 @@ public final class TipoIdentificacionDomain {
     private final UUID id;
     private final String tipoIdentificacion;
     private final String nombre;
-    private final Boolean admiteLetras;
-    private final Integer longitudMinima;
-    private final Integer longitudMaxima;
+    private final ReglaNumeroIdentificacion regla;
 
-    private TipoIdentificacionDomain(
-            final UUID id,
-            final String tipoIdentificacion,
-            final String nombre,
-            final Boolean admiteLetras,
-            final Integer longitudMinima,
-            final Integer longitudMaxima
-    ) {
+    private TipoIdentificacionDomain(final UUID id, final String tipoIdentificacion, final String nombre,
+                                     final ReglaNumeroIdentificacion regla) {
         this.id = id;
         this.tipoIdentificacion = tipoIdentificacion;
         this.nombre = nombre;
-        this.admiteLetras = admiteLetras;
-        this.longitudMinima = longitudMinima;
-        this.longitudMaxima = longitudMaxima;
+        this.regla = regla;
     }
 
     public static TipoIdentificacionDomain reconstruir(
@@ -45,29 +35,16 @@ public final class TipoIdentificacionDomain {
             final String tipoIdentificacion,
             final String nombre
     ) {
-        return reconstruir(id, tipoIdentificacion, nombre, null, null, null);
+        return reconstruir(id, tipoIdentificacion, nombre, ReglaNumeroIdentificacion.SIN_REGLA);
     }
 
     /**
-     * TD-006B: la regla de formato del numero (admiteLetras, longitudMinima, longitudMaxima) viene del catalogo de la BD,
-     * que la aplica al dar de alta o corregir un documento; aqui solo se transporta para que el cliente ayude al usuario.
+     * TD-006B: incluye la regla de formato del numero del tipo; NULL equivale a {@link ReglaNumeroIdentificacion#SIN_REGLA}.
      */
-    public static TipoIdentificacionDomain reconstruir(
-            final UUID id,
-            final String tipoIdentificacion,
-            final String nombre,
-            final Boolean admiteLetras,
-            final Integer longitudMinima,
-            final Integer longitudMaxima
-    ) {
-        return new TipoIdentificacionDomain(
-                validarId(id),
-                validarCodigo(tipoIdentificacion),
-                validarNombre(nombre),
-                admiteLetras,
-                longitudMinima,
-                longitudMaxima
-        );
+    public static TipoIdentificacionDomain reconstruir(final UUID id, final String tipoIdentificacion, final String nombre,
+                                                       final ReglaNumeroIdentificacion regla) {
+        return new TipoIdentificacionDomain(validarId(id), validarCodigo(tipoIdentificacion), validarNombre(nombre),
+                Objects.requireNonNullElse(regla, ReglaNumeroIdentificacion.SIN_REGLA));
     }
 
     private static UUID validarId(final UUID id) {
@@ -114,16 +91,8 @@ public final class TipoIdentificacionDomain {
         return nombre;
     }
 
-    public Boolean getAdmiteLetras() {
-        return admiteLetras;
-    }
-
-    public Integer getLongitudMinima() {
-        return longitudMinima;
-    }
-
-    public Integer getLongitudMaxima() {
-        return longitudMaxima;
+    public ReglaNumeroIdentificacion getRegla() {
+        return regla;
     }
 
     @Override

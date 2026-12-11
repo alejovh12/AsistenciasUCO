@@ -25,14 +25,9 @@ public final class TipoIdentificacionRepositoryProjection {
     /**
      * TD-006B: incluye la regla de formato del numero de identificacion del tipo (uv_tipo_identificacion).
      */
-    public TipoIdentificacionRepositoryProjection(
-            final UUID id,
-            final String tipoIdentificacion,
-            final String nombre,
-            final Boolean admiteLetras,
-            final Integer longitudMinima,
-            final Integer longitudMaxima
-    ) {
+    public TipoIdentificacionRepositoryProjection(final UUID id, final String tipoIdentificacion, final String nombre,
+                                                  final Boolean admiteLetras, final Integer longitudMinima,
+                                                  final Integer longitudMaxima) {
         this.id = id;
         this.tipoIdentificacion = tipoIdentificacion;
         this.nombre = nombre;

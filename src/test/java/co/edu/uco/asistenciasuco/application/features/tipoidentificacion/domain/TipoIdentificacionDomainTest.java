@@ -51,10 +51,10 @@ class TipoIdentificacionDomainTest {
 
     @Test
     void reconstruir_transporta_la_regla_de_formato_del_numero_td006b() {
-        final TipoIdentificacionDomain domain = TipoIdentificacionDomain.reconstruir(ID, "PA", "Pasaporte", Boolean.TRUE, 5, 20);
+        final ReglaNumeroIdentificacion regla = new ReglaNumeroIdentificacion(Boolean.TRUE, 5, 20);
 
-        assertEquals(Boolean.TRUE, domain.getAdmiteLetras());
-        assertEquals(5, domain.getLongitudMinima());
-        assertEquals(20, domain.getLongitudMaxima());
+        assertEquals(regla, TipoIdentificacionDomain.reconstruir(ID, "PA", "Pasaporte", regla).getRegla());
+        assertEquals(ReglaNumeroIdentificacion.SIN_REGLA, TipoIdentificacionDomain.reconstruir(ID, "PA", "Pasaporte", null).getRegla());
+        assertEquals(ReglaNumeroIdentificacion.SIN_REGLA, TipoIdentificacionDomain.reconstruir(ID, "PA", "Pasaporte").getRegla());
     }
 }
