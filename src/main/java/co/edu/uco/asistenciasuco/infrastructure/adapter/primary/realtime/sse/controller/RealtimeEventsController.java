@@ -1,8 +1,10 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.controller;
 
+import co.edu.uco.asistenciasuco.application.exception.business.FeatureUnavailableException;
 import co.edu.uco.asistenciasuco.application.features.catalogo.resolvermensajeusuario.primaryports.ResolverMensajeUsuarioInputPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.MensajesExito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.ApiDataResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.MensajesExitoHttp;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.validation.RealtimeEmitValidator;
@@ -45,6 +47,8 @@ public class RealtimeEventsController {
     private final RealtimeStreamGateway realtimeStreamGateway;
     private final AuthenticatedUserResolver authenticatedUserResolver;
     private final MensajesExito mensajes;
+    /** TD-018: el diagnostico {@code POST /emit} se apaga con {@code app.adapters.realtime.emit-enabled=false} (perfil prod). */
+    private boolean emitHabilitado = true;
 
     public RealtimeEventsController(
             final RealtimeStreamGateway realtimeStreamGateway,
@@ -68,6 +72,11 @@ public class RealtimeEventsController {
                 authenticatedUserResolver,
                 "AuthenticatedUserResolver es requerido."
         );
+    }
+
+    @Value("${app.adapters.realtime.emit-enabled:true}")
+    void setEmitHabilitado(final boolean emitHabilitado) {
+        this.emitHabilitado = emitHabilitado;
     }
 
     /**
@@ -122,7 +131,8 @@ public class RealtimeEventsController {
     }
 
     /**
-     * Utilidad diagnostica restringida a ADMINISTRADOR (DEC-042, DEC-044 (5)).
+     * Utilidad diagnostica restringida a ADMINISTRADOR (DEC-042, DEC-044 (5)). TD-018 (decision 2026-12-10): se conserva y se
+     * condiciona por propiedad; el perfil {@code prod} la apaga (501 {@code FEATURE_UNAVAILABLE}) para que nadie emita eventos a mano.
      *
      * <p>Cuerpo validado (CULM-001 D.9-c, F-TRX-016): {@code tipo} del catalogo de eventos de
      * {@link RealtimeAudienciaPolicy}, {@code audiencia} obligatoria y autorizada por la politica para ese tipo, y
@@ -133,6 +143,9 @@ public class RealtimeEventsController {
     public ResponseEntity<ApiDataResponse<Map<String, Object>>> emitCustomEvent(
             @RequestBody(required = false) final Map<String, Object> cuerpo
     ) {
+        if (!emitHabilitado) {
+            throw new FeatureUnavailableException("La emisión manual de eventos en tiempo real está deshabilitada en este ambiente.");
+        }
         final RealtimeEmitValidator.EventoEmitido evento = RealtimeEmitValidator.validar(cuerpo);
 
         realtimeStreamGateway.emit(evento.tipo(), evento.payload());

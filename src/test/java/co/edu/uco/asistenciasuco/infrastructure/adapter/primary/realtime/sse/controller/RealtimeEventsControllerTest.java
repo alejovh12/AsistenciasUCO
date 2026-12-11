@@ -140,6 +140,18 @@ class RealtimeEventsControllerTest {
     // CULM-001 D.9-c (F-TRX-016, DEC-042, DEC-044 (5)): POST /realtime/emit con cuerpo validado
     // {tipo del catalogo, audiencia de la politica de C, payload objeto JSON}.
     @Test
+    void emitCustomEvent_deshabilitado_por_configuracion_responde_501_y_no_publica() {
+        final RealtimeEventsController sinEmision = new RealtimeEventsController(gateway, authenticatedUserResolver);
+        sinEmision.setEmitHabilitado(false);
+
+        final var error = assertThrows(co.edu.uco.asistenciasuco.application.exception.business.FeatureUnavailableException.class,
+                () -> sinEmision.emitCustomEvent(Map.of("tipo", "SESION_CANCELADA", "audiencia", "DOCENTE_TITULAR", "payload", Map.of())));
+
+        assertEquals("FEATURE_UNAVAILABLE", error.getCode());
+        verify(gateway, never()).emit(any(), any());
+    }
+
+    @Test
     void emitCustomEvent_valido_publica_el_tipo_del_catalogo_con_su_payload() {
         when(gateway.activeSubscribersCount()).thenReturn(2);
 
