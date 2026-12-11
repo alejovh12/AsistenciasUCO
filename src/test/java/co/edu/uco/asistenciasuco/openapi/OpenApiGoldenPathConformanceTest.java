@@ -152,7 +152,7 @@ class OpenApiGoldenPathConformanceTest {
     }
 
     @Test
-    void successStatusesAndMediaTypesMatchTheRunningControllerContracts() {
+    void successStatusesAndMediaTypesMatchTheRunningControllerContracts() throws Exception {
         final Map<OperationKey, Integer> actualStatuses = invokeGoldenPathSuccesses();
         final Map<OperationKey, String> expectedResponseMedia = Map.of(
                 new OperationKey("/api/v1/realtime/stream", HttpMethod.GET), "text/event-stream"
@@ -356,7 +356,7 @@ class OpenApiGoldenPathConformanceTest {
     }
 
     @Test
-    void allGoldenPathOperationsDeclareReusableBearerAndCorrelationContracts() {
+    void allGoldenPathOperationsDeclareReusableBearerAndCorrelationContracts() throws Exception {
         final SecurityScheme bearer = OPEN_API.getComponents().getSecuritySchemes().get("bearerAuth");
         assertNotNull(bearer, "Falta el security scheme reusable bearerAuth");
         assertEquals(SecurityScheme.Type.HTTP, bearer.getType());
@@ -405,7 +405,7 @@ class OpenApiGoldenPathConformanceTest {
         });
     }
 
-    private static Map<OperationKey, Integer> invokeGoldenPathSuccesses() {
+    private static Map<OperationKey, Integer> invokeGoldenPathSuccesses() throws Exception {
         final AuthenticatedUserResolver identity = () -> ACTOR;
 
         final ConsultarHorariosDocenteInputPort schedules = mock(ConsultarHorariosDocenteInputPort.class);

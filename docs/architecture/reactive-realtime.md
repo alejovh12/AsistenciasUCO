@@ -307,6 +307,9 @@ realtime.events.dropped
 realtime.subscribers.active
 ```
 
+TD-018 y TD-050 agregan métricas de conexiones y de latencia de entrega en el gateway SSE, y un indicador de salud
+`realtime` (ver [observabilidad](../observability/README.md#diagnóstico-del-tiempo-real-en-producción-td-018-td-050)).
+
 En Prometheus se normalizan al formato correspondiente, por ejemplo los counters terminan
 expuestos con sufijo `_total`.
 

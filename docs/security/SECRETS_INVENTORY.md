@@ -51,6 +51,15 @@ responsable hoy aparece entre paréntesis.
 
 Este secreto pasa por la caché del adaptador (50 entradas, 5 minutos) y se invalida con Event Grid.
 
+## Secretos que viven en el entorno, fuera del catálogo del baúl
+
+Hoy no tienen secreto homólogo en Key Vault: el orquestador los entrega como variable de entorno o secreto del
+contenedor. Con el perfil `prod` el arranque falla si falta o es débil (`ProduccionConfiguracionValidator`, TD-108).
+
+| Propiedad Spring | Variable de entorno | Requisito | Dueño | Rotación |
+|---|---|---|---|---|
+| `app.verificacion-correo.clave-enlace` | `VERIFICACION_CORREO_CLAVE_ENLACE` | **Mínimo 32 caracteres** (aleatoria). Con ella el token de verificación de correo se deriva como `HMAC-SHA256(clave, idNotificacion)` y un reinicio entre intentos reenvía el mismo enlace (TD-126). Sin ella, el perfil `prod` no arranca; fuera de `prod` el backend avisa y usa un token aleatorio en memoria | Dueño de notificaciones (Sergio) | Al rotarla, los enlaces de verificación aún no usados de avisos pendientes quedan inválidos y se reemiten con el siguiente intento; rotar con el outbox vacío (`notification_outbox_backlog{estado="PENDIENTE"} = 0`) |
+
 ## Valores que no son secretos
 
 No van al baúl: los endpoints `AZURE_KEYVAULT_ENDPOINT` y `AZURE_APPCONFIG_ENDPOINT` (nombres de recursos, sin valor

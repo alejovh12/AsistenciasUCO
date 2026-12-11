@@ -2,6 +2,7 @@ package co.edu.uco.asistenciasuco.infrastructure.config.adapters.notification.ou
 
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.outbox.LogNotificacionChannelSender;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.outbox.NotificacionChannelSender;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.outbox.NotificacionOutboxBacklogMetrics;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.outbox.NotificacionOutboxDispatcher;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.outbox.NotificacionOutboxRepository;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.notification.outbox.OutboxNotificacionAdapter;
@@ -47,6 +48,18 @@ public class OutboxNotificacionAdapterConfiguration {
             final MeterRegistry meterRegistry
     ) {
         return new NotificacionOutboxDispatcher(repository, senderProvider.getObject(), properties, meterRegistry, Clock.systemUTC());
+    }
+
+    /** TD-011: gauges de pendientes y de antiguedad del outbox (lectura agrupada de las vistas, con cache corta). */
+    @Bean
+    @Conditional(OutboxAdapterCondition.class)
+    public NotificacionOutboxBacklogMetrics notificacionOutboxBacklogMetrics(
+            final NotificacionOutboxRepository repository,
+            final MeterRegistry meterRegistry
+    ) {
+        final NotificacionOutboxBacklogMetrics metricas = new NotificacionOutboxBacklogMetrics(repository, Clock.systemUTC());
+        metricas.registrar(meterRegistry);
+        return metricas;
     }
 
     /** Canal de log: sender=log explicito o, sin sender, sin URL del Servicio de Notificaciones (pruebas y desarrollo aislado). */

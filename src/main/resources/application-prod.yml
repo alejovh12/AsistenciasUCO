@@ -1,0 +1,69 @@
+# TD-108: perfil de produccion (SPRING_PROFILES_ACTIVE=prod). Se suma a application.yml y fija lo que en produccion no se negocia.
+# ProduccionConfiguracionEnvironmentPostProcessor valida al arrancar que los secretos, el transporte y los proveedores esten
+# completos; si no lo estan, el arranque falla con la lista de propiedades faltantes (sin imprimir valores).
+# Procedimiento de despliegue: AsistenciasUCO-Infra/docs/runbooks/PRODUCCION_BORRADOR.md
+
+server:
+  # Detras del proxy inverso que termina TLS: toma X-Forwarded-Proto/Host/Port para saber que la peticion llego por HTTPS
+  # (HSTS, enlaces absolutos). El backend solo debe ser alcanzable desde el proxy, que debe descartar esas cabeceras si vienen de fuera.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        same-site: strict
+
+asistencias:
+  swagger-ui:
+    enabled: false
+
+spring:
+  jpa:
+    show-sql: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+
+# Logs solo por stdout en JSON (logstash); el archivo solo si ASISTENCIAS_UCO_LOG_FILE se define a proposito.
+logging:
+  level:
+    root: INFO
+    co.edu.uco: INFO
+  structured:
+    format:
+      console: logstash
+    json:
+      add:
+        environment: ${ASISTENCIAS_UCO_ENVIRONMENT:prod}
+
+app:
+  adapters:
+    security:
+      provider: baseline
+    identity:
+      provider: baseline
+    vault:
+      provider: azure_keyvault
+    notification:
+      # El correo sale por el outbox durable hacia el Servicio de Notificaciones (log no envia nada).
+      provider: ${APP_ADAPTERS_NOTIFICATION_PROVIDER:outbox}
+    realtime:
+      # TD-018: el diagnostico POST /api/v1/realtime/emit se apaga en produccion.
+      emit-enabled: false
+  secrets:
+    runtime-from-vault:
+      enabled: true
+  security:
+    headers:
+      hsts-enabled: true
+  providers:
+    security-baseline-pep:
+      environment: prod

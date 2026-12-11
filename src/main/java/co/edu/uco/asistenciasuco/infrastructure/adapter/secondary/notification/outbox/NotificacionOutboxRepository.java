@@ -27,4 +27,12 @@ public interface NotificacionOutboxRepository {
     );
 
     int depurar(int retencionDias, int lote);
+
+    /**
+     * TD-011: resumen del outbox por estado (lectura de las vistas {@code uv_*}, sin bloqueos) para las metricas de pendientes.
+     * Los adaptadores que no lo soportan devuelven una lista vacia.
+     */
+    default List<ResumenOutboxEstado> resumenPorEstado() {
+        return List.of();
+    }
 }

@@ -13,6 +13,9 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.con
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.response.RealtimeEventResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.realtime.localsse.ReactorRealtimeAdapter;
 import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -24,6 +27,7 @@ import reactor.core.scheduler.Schedulers;
 import java.time.Duration;
 import java.util.EnumSet;
 import java.util.Map;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -86,6 +90,17 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
     static final long GRACIA_SIN_SUSCRIBIR_MS_DEFECTO = 30_000L;
     private volatile long graciaSinSuscribirMs = GRACIA_SIN_SUSCRIBIR_MS_DEFECTO;
     private int maximoConexionesPorUsuario = MAXIMO_CONEXIONES_POR_USUARIO_DEFECTO;
+    private MeterRegistry metricas;
+
+    /** Canal del grupo ({@code /realtime/stream}) y del usuario ({@code /realtime/stream/usuario}) como etiqueta de las metricas. */
+    static final String CANAL_GRUPO = "grupo";
+    static final String CANAL_USUARIO = "usuario";
+    /** TD-018/TD-050: conexiones SSE abiertas y cerradas por canal y motivo de cierre. */
+    static final String METRICA_CONEXIONES_ABIERTAS = "realtime.connections.opened";
+    static final String METRICA_CONEXIONES_CERRADAS = "realtime.connections.closed";
+    static final String METRICA_CONEXIONES_RECHAZADAS = "realtime.connections.rejected";
+    /** TD-050: tiempo desde que el evento se publico ({@code occurredAt}) hasta que se entrega al flujo SSE del cliente. */
+    static final String METRICA_LATENCIA_ENTREGA = "realtime.event.delivery.latency";
 
     public LocalSseRealtimeStreamGateway(
             final ReactorRealtimeAdapter realtimeAdapter,
@@ -135,6 +150,15 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
         return this;
     }
 
+    /**
+     * TD-018/TD-050: activa las metricas de diagnostico (conexiones abiertas, cerradas y rechazadas por canal, y latencia de
+     * entrega de eventos). Sin registro las pruebas y el uso minimo siguen funcionando sin metricas.
+     */
+    public LocalSseRealtimeStreamGateway conMetricas(final MeterRegistry registro) {
+        this.metricas = Objects.requireNonNull(registro, "El registro de metricas es obligatorio.");
+        return this;
+    }
+
     @Override
     public Flux<RealtimeEventResponse> subscribe(final UUID usuarioId, final UUID grupoId) {
         Objects.requireNonNull(usuarioId, "El usuario autenticado es obligatorio para suscribirse a realtime.");
@@ -146,11 +170,12 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
         final AtomicReference<AmbitoRecordado> vigente =
                 new AtomicReference<>(new AmbitoRecordado(delSuscriptor, relojNanos.getAsLong() + VIGENCIA_AMBITO.toNanos()));
         final String grupoIdTexto = grupoId.toString();
-        return conCupo(usuarioId, realtimeAdapter.events()
+        return conCupo(usuarioId, CANAL_GRUPO, realtimeAdapter.events()
                 .filter(event -> grupoIdTexto.equals(event.payload().get("grupo")))
                 .publishOn(Schedulers.boundedElastic())
                 .takeWhile(event -> !audienciasVigentes(usuarioId, grupoId, vigente).isEmpty())
                 .filter(event -> audienciaPolicy.entrega(event.type(), vigente.get().audiencias(), usuarioId, event.destinatariosUsuario()))
+                .doOnNext(event -> registrarLatencia(CANAL_GRUPO, event))
                 .map(RealtimeEventResponse::from));
     }
 
@@ -209,10 +234,11 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
     }
 
     /** TD-104: toma un cupo del usuario (429 RTM_001 si ya tiene el maximo) y lo devuelve al terminar o cancelar el stream. */
-    private Flux<RealtimeEventResponse> conCupo(final UUID usuarioId, final Flux<RealtimeEventResponse> flujo) {
+    private Flux<RealtimeEventResponse> conCupo(final UUID usuarioId, final String canal, final Flux<RealtimeEventResponse> flujo) {
         final AtomicInteger abiertas = conexionesPorUsuario.computeIfAbsent(usuarioId, id -> new AtomicInteger());
         if (abiertas.incrementAndGet() > maximoConexionesPorUsuario) {
             liberarCupo(usuarioId, abiertas);
+            contar(METRICA_CONEXIONES_RECHAZADAS, canal, null);
             throw new TooManyRequestsException(MensajeUsuarioErrorCode.RTM_001);
         }
         // E2E P3 (Ola 3 «para revisar»): el cupo se reserva al armar el stream; si el cliente aborta antes de que Spring lo suscriba, el
@@ -230,7 +256,41 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
                 liberar.run();
             }
         }, graciaSinSuscribirMs, TimeUnit.MILLISECONDS);
-        return flujo.doOnSubscribe(senal -> suscrito.set(true)).doFinally(senal -> liberar.run());
+        return flujo
+                .doOnSubscribe(senal -> {
+                    suscrito.set(true);
+                    contar(METRICA_CONEXIONES_ABIERTAS, canal, null);
+                })
+                .doFinally(senal -> {
+                    contar(METRICA_CONEXIONES_CERRADAS, canal, senal.name().toLowerCase(java.util.Locale.ROOT));
+                    liberar.run();
+                });
+    }
+
+    private void contar(final String metrica, final String canal, final String motivo) {
+        if (metricas == null) {
+            return;
+        }
+        final Counter.Builder contador = Counter.builder(metrica)
+                .description("Conexiones SSE del canal realtime (apertura, cierre con su motivo o rechazo por el tope por usuario).")
+                .tag("canal", canal);
+        if (motivo != null) {
+            contador.tag("motivo", motivo);
+        }
+        contador.register(metricas).increment();
+    }
+
+    private void registrarLatencia(final String canal, final RealtimeEvent evento) {
+        if (metricas == null || evento.occurredAt() == null) {
+            return;
+        }
+        final Duration espera = Duration.between(evento.occurredAt(), Instant.now());
+        Timer.builder(METRICA_LATENCIA_ENTREGA)
+                .description("Tiempo entre la publicacion de un evento realtime y su entrega al flujo SSE de un cliente.")
+                .tag("canal", canal)
+                .publishPercentileHistogram()
+                .register(metricas)
+                .record(espera.isNegative() ? Duration.ZERO : espera);
     }
 
     /** Pruebas: tiempo de gracia (ms) antes de liberar el cupo de un stream que nunca se suscribio. */
@@ -264,10 +324,11 @@ public final class LocalSseRealtimeStreamGateway implements RealtimeStreamGatewa
     Flux<RealtimeEventResponse> subscribeUsuario(final UUID usuarioId, final boolean porGrupo) {
         Objects.requireNonNull(usuarioId, "El usuario autenticado es obligatorio para suscribirse a realtime.");
         final Map<UUID, AmbitoRecordado> ambitos = new ConcurrentHashMap<>();
-        return conCupo(usuarioId, realtimeAdapter.events()
+        return conCupo(usuarioId, CANAL_USUARIO, realtimeAdapter.events()
                 .filter(event -> esDestinatario(event, usuarioId) || (porGrupo && grupoParaCanalUsuario(event) != null))
                 .publishOn(Schedulers.boundedElastic())
                 .filter(event -> esDestinatario(event, usuarioId) || entregaPorGrupo(event, usuarioId, ambitos))
+                .doOnNext(event -> registrarLatencia(CANAL_USUARIO, event))
                 .map(RealtimeEventResponse::from));
     }
 
