@@ -249,14 +249,15 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
                                                                    final UUID usuarioEjecutor) {
         final UUID correlacion = CorrelationIdContext.require();
         return JpaQueryExecutor.execute("consultarAsistenciasToma", "No fue posible consultar las asistencias de la toma.", () -> {
-            final List<Tuple> filas = tuplas(SQL_ASISTENCIAS, paginacion(tomaId, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion));
+            final Map<String, Object> parametros = paginacion(tomaId, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion);
+            final List<Tuple> filas = tuplas(SQL_ASISTENCIAS, parametros);
             final List<AsistenciaTomaFila> elementos = new ArrayList<>(filas.size());
             for (final Tuple f : filas) {
                 elementos.add(new AsistenciaTomaFila(NativeRowValues.uuid(f.get(C_ESTUDIANTE)),
                         NativeRowValues.texto(f.get(PARAM_NOMBRE_COMPLETO_ESTUDIANTE)), NativeRowValues.texto(f.get("codigoRazonCausa")),
                         NativeRowValues.bit(f.get("registradoPorEstudiante")), NativeRowValues.instanteUtc(f.get("fechaRegistroUtc"))));
             }
-            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas));
+            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, totalAunFueraDeRango(filas, numeroPagina, SQL_ASISTENCIAS, parametros));
         }, excepcion -> DbCodeTranslator.traducir(excepcion, "toma"));
     }
 
@@ -265,14 +266,15 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
                                                                final UUID usuarioEjecutor) {
         final UUID correlacion = CorrelationIdContext.require();
         return JpaQueryExecutor.execute("consultarFaltantesToma", "No fue posible consultar los faltantes de la toma.", () -> {
-            final List<Tuple> filas = tuplas(SQL_FALTANTES, paginacion(tomaId, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion));
+            final Map<String, Object> parametros = paginacion(tomaId, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion);
+            final List<Tuple> filas = tuplas(SQL_FALTANTES, parametros);
             final List<FaltanteTomaFila> elementos = new ArrayList<>(filas.size());
             for (final Tuple f : filas) {
                 elementos.add(new FaltanteTomaFila(NativeRowValues.uuid(f.get(C_ESTUDIANTE)),
                         NativeRowValues.texto(f.get(PARAM_NOMBRE_COMPLETO_ESTUDIANTE)), NativeRowValues.bit(f.get("tieneRegistro")),
                         NativeRowValues.texto(f.get("codigoRazonCausa")), NativeRowValues.bit(f.get("fueMarcadoAlCerrar"))));
             }
-            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas));
+            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, totalAunFueraDeRango(filas, numeroPagina, SQL_FALTANTES, parametros));
         }, excepcion -> DbCodeTranslator.traducir(excepcion, "toma"));
     }
 
@@ -321,13 +323,14 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
                                                                                               final UUID usuarioEjecutor) {
         final UUID correlacion = CorrelationIdContext.require();
         return JpaQueryExecutor.execute("consultarResumenTomasSesionPaginado", "No fue posible consultar el resumen de tomas de la sesion.", () -> {
-            final List<Tuple> filas = tuplas(SQL_RESUMEN_TOMAS_SESION_PAGINADO,
-                    paginacionSesion(sesionId, busqueda, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion));
+            final Map<String, Object> parametros = paginacionSesion(sesionId, busqueda, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion);
+            final List<Tuple> filas = tuplas(SQL_RESUMEN_TOMAS_SESION_PAGINADO, parametros);
             final List<ResumenTomasSesionPaginadaFila> elementos = new ArrayList<>(filas.size());
             for (final Tuple f : filas) {
                 elementos.add(new ResumenTomasSesionPaginadaFila(resumenFila(f), estadosTomas(NativeRowValues.texto(f.get("estadosTomasJson")))));
             }
-            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas));
+            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina,
+                    totalAunFueraDeRango(filas, numeroPagina, SQL_RESUMEN_TOMAS_SESION_PAGINADO, parametros));
         }, excepcion -> DbCodeTranslator.traducir(excepcion, "sesion"));
     }
 
@@ -336,14 +339,14 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
                                                                        final int tamanoPagina, final UUID usuarioEjecutor) {
         final UUID correlacion = CorrelationIdContext.require();
         return JpaQueryExecutor.execute("consultarRegistrosSesion", "No fue posible consultar el detalle de la sesion.", () -> {
-            final List<Tuple> filas = tuplas(SQL_REGISTROS_SESION,
-                    paginacionSesion(sesionId, busqueda, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion));
+            final Map<String, Object> parametros = paginacionSesion(sesionId, busqueda, numeroPagina, tamanoPagina, usuarioEjecutor, correlacion);
+            final List<Tuple> filas = tuplas(SQL_REGISTROS_SESION, parametros);
             final List<RegistroSesionFila> elementos = new ArrayList<>(filas.size());
             for (final Tuple f : filas) {
                 elementos.add(new RegistroSesionFila(NativeRowValues.uuid(f.get(C_ESTUDIANTE)), NativeRowValues.texto(f.get("documento")),
                         NativeRowValues.texto(f.get("nombreCompleto")), NativeRowValues.texto(f.get("codigoRazonCausa"))));
             }
-            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, total(filas));
+            return new PaginaResultado<>(elementos, numeroPagina, tamanoPagina, totalAunFueraDeRango(filas, numeroPagina, SQL_REGISTROS_SESION, parametros));
         }, excepcion -> DbCodeTranslator.traducir(excepcion, "sesion"));
     }
 
@@ -403,6 +406,21 @@ public class TomaAsistenciaJpaRepository implements TomaAsistenciaRepositoryPort
         parametros.put("numeroPagina", numeroPagina);
         parametros.put("tamanoPagina", tamanoPagina);
         return parametros;
+    }
+
+    /**
+     * E2E F2: con COUNT(*) OVER() una pagina fuera de rango (por ejemplo la ultima tras marcar todas sus filas) no trae ninguna fila y el
+     * total salia 0. Si la pagina pedida es posterior a la primera y viene vacia, se repite la consulta con la pagina 1 de una fila para
+     * leer el total real; el contenido sigue vacio.
+     */
+    private long totalAunFueraDeRango(final List<Tuple> filas, final int numeroPagina, final String sql, final Map<String, Object> parametros) {
+        if (!filas.isEmpty() || numeroPagina <= 1) {
+            return total(filas);
+        }
+        final Map<String, Object> primera = new LinkedHashMap<>(parametros);
+        primera.put("numeroPagina", 1);
+        primera.put("tamanoPagina", 1);
+        return total(tuplas(sql, primera));
     }
 
     private static long total(final List<Tuple> filas) {

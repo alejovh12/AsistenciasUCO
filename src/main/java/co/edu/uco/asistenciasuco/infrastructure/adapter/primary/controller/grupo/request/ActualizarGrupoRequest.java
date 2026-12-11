@@ -15,6 +15,7 @@ public final class ActualizarGrupoRequest {
     private String nombre;
     private UUID idDocente;
     private UUID docenteId;
+    @Positive(message = "El cupo máximo debe ser un entero positivo.")
     private Integer cupoMaximo;
     private List<String> dias;
     private String horaInicio;

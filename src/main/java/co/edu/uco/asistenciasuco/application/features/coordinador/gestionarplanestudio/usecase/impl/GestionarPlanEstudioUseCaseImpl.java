@@ -38,6 +38,10 @@ public final class GestionarPlanEstudioUseCaseImpl implements GestionarPlanEstud
             throw new CrosscuttingException("El dominio para guardar plan de estudio es obligatorio.");
         }
         final UUID programa = resolverProgramaCoordinador(domain.usuario());
+        // E2E V2B-009: editar (PUT con id) un plan que no es del programa del coordinador o no existe es 404; antes la BD lo creaba (upsert).
+        if (domain.idPlanEstudio() != null) {
+            buscarPlanDelPrograma(programa, domain.idPlanEstudio());
+        }
         commandPort.registrarOActualizarPlanEstudio(
                 domain.idPlanEstudio() == null ? UUID.randomUUID() : domain.idPlanEstudio(),
                 programa,
@@ -53,11 +57,16 @@ public final class GestionarPlanEstudioUseCaseImpl implements GestionarPlanEstud
     @Override
     public void cambiarEstado(final UUID idPlanEstudio, final UUID usuario) {
         final UUID programa = resolverProgramaCoordinador(usuario);
-        final PlanEstudioProjection plan = queryPort.consultarPlanesPorPrograma(programa).stream()
+        buscarPlanDelPrograma(programa, idPlanEstudio);
+        // E2E V2B-011: la alternancia es atomica en la BD (bloqueo del plan); el backend ya no calcula el estado contrario.
+        commandPort.alternarEstadoPlanEstudio(idPlanEstudio, usuario);
+    }
+
+    private PlanEstudioProjection buscarPlanDelPrograma(final UUID programa, final UUID idPlanEstudio) {
+        return queryPort.consultarPlanesPorPrograma(programa).stream()
                 .filter(candidato -> candidato.id().equals(idPlanEstudio))
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException(MensajeUsuarioErrorCode.NOF_APP_005));
-        commandPort.cambiarEstadoPlanEstudio(idPlanEstudio, !plan.estaActivoPlanEstudio(), usuario);
     }
 
     @Override

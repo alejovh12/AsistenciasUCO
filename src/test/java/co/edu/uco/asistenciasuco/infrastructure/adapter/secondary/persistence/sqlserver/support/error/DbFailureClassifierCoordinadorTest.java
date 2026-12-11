@@ -32,7 +32,7 @@ class DbFailureClassifierCoordinadorTest {
     @Test
     void gen_001_en_otras_operaciones_sigue_sin_clasificar() {
         assertNotEquals(CommonErrorCode.RESOURCE_NOT_FOUND,
-                DbFailureClassifier.classify(USER, tecnico("GEN_001"), "crearCoordinador"));
+                DbFailureClassifier.classify(USER, tecnico("GEN_001"), "crearProgramaAcademico"));
     }
 
     // Hallazgo de la validacion en la UI: con CommonErrorCode.CONFLICT el usuario recibia el mensaje generico

@@ -173,4 +173,26 @@ class TomaPaginadaLote6ControllerTest {
         mvc.perform(get("/api/v1/sesiones/{s}/registros/paginados", SESION))
                 .andExpect(status().isForbidden());
     }
+
+    /** E2E F6: pagina=0 en las cinco rutas paginadas de la toma y la sesion es 400 PAG_001 (antes VALIDATION_ERROR) y no llega al caso de uso. */
+    @Test
+    void pagina_cero_responde_400_pag_001_en_las_rutas_paginadas() throws Exception {
+        for (final String ruta : new String[]{"/api/v1/tomas/" + TOMA + "/asistencias/filtradas", "/api/v1/tomas/" + TOMA + "/asistencias",
+                "/api/v1/tomas/" + TOMA + "/faltantes", "/api/v1/sesiones/" + SESION + "/tomas/resumen/paginado",
+                "/api/v1/sesiones/" + SESION + "/registros/paginados"}) {
+            mvc.perform(get(ruta).param("pagina", "0"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("PAG_001"));
+        }
+        verify(filtradas, never()).execute(any());
+        verify(registros, never()).execute(any());
+    }
+
+    /** E2E F1: una pagina que desborda el desplazamiento tambien es PAG_001. */
+    @Test
+    void pagina_que_desborda_el_desplazamiento_responde_400_pag_001() throws Exception {
+        mvc.perform(get("/api/v1/tomas/{t}/asistencias/filtradas", TOMA).param("pagina", "2147483647").param("tamano", "100"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PAG_001"));
+    }
 }

@@ -225,9 +225,24 @@ class DbExceptionTranslatorTest {
     }
 
     @Test
-    void gen_001_no_se_convierte_en_404_falso_de_tipo_identificacion_aunque_el_texto_lo_sugiera() {
+    void gen_001_no_se_convierte_en_404_falso_en_una_operacion_desconocida_aunque_el_texto_lo_sugiera() {
         final DatabaseOperationException exception = assertThrows(
                 DatabaseOperationException.class,
+                () -> translateFailure(
+                        "El tipo de identificacion seleccionado no existe en el sistema.",
+                        "DBCODE=GEN_001|tipo de identificacion no existe en uv_tipo_identificacion",
+                        "operacionDesconocida"
+                )
+        );
+
+        assertEquals("ERR_DB_UNCLASSIFIED", exception.getCode());
+    }
+
+    /** E2E V2B-124/213: el alta de un alumno nuevo con un tipo de identificacion inexistente es 404 con el texto de la BD, no un 500. */
+    @Test
+    void gen_001_en_la_matricula_de_un_alumno_nuevo_es_404_con_el_texto_de_la_base() {
+        final ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> translateFailure(
                         "El tipo de identificacion seleccionado no existe en el sistema.",
                         "DBCODE=GEN_001|tipo de identificacion no existe en uv_tipo_identificacion",
@@ -235,7 +250,7 @@ class DbExceptionTranslatorTest {
                 )
         );
 
-        assertEquals("ERR_DB_UNCLASSIFIED", exception.getCode());
+        assertEquals("RESOURCE_NOT_FOUND", exception.getErrorDefinition().orElseThrow().code());
     }
 
     @Test

@@ -99,4 +99,22 @@ class DbFailureClassifierPeriodoAcademicoTest {
         assertEquals("PER_010", excepcion.getErrorDefinition().orElseThrow().code());
         assertEquals(mensaje, excepcion.getMessage());
     }
+
+    /** E2E P1 (migracion 112): rango de anios del periodo (400) y reglas de integridad de las altas (409). */
+    @Test
+    void rango_de_anios_del_periodo_responde_400_y_las_reglas_de_integridad_409() {
+        assertEquals(MensajeUsuarioErrorCode.PER_013, clasificar("PER_013"));
+        assertEquals(co.edu.uco.asistenciasuco.application.features.admin.exception.FacultadErrorCode.FAC_003, clasificar("FAC_003"));
+        assertEquals(co.edu.uco.asistenciasuco.application.features.admin.exception.FacultadErrorCode.FAC_004, clasificar("FAC_004"));
+        assertEquals(CommonErrorCode.CONFLICT, clasificar("PROG_009"));
+    }
+
+    /** E2E P1: un tipo de identificacion, decano, facultad, programa o asignatura inexistente en un alta es 404, no un 500 sin clasificar. */
+    @ParameterizedTest
+    @ValueSource(strings = {"crearFacultad", "actualizarFacultad", "crearDecano", "crearCoordinador", "admitirEstudiante",
+            "vincularDocentePrograma", "registrarEstudianteEnGrupo", "asociarAsignaturaPlan", "registrarEstudiantePorTokenPublico",
+            "matricularEstudiantePorToken", "crearUsuario", "sincronizarUsuario"})
+    void gen_001_en_un_alta_con_referencia_inexistente_responde_404(final String operacion) {
+        assertEquals(CommonErrorCode.RESOURCE_NOT_FOUND, DbFailureClassifier.classify("mensaje", "DBCODE=GEN_001|detalle", operacion));
+    }
 }

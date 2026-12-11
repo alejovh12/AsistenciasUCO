@@ -80,7 +80,7 @@ final class DbFailureClassifier {
             // coordinador no existe o es de otra facultad (la DB no distingue los casos para no revelar su existencia).
             case "GEN_001" -> classifyGen001(operation);
             // HU076-HU078: programa academico. Duplicados y reglas 1 a 1 / grupos activos son conflictos de negocio.
-            case "PROG_002", "PROG_003", "PROG_005", "PROG_007", "PROG_008" -> CommonErrorCode.CONFLICT;
+            case "PROG_002", "PROG_003", "PROG_005", "PROG_007", "PROG_008", "PROG_009" -> CommonErrorCode.CONFLICT;
             case "PROG_004", "PROG_006", "PAG_001" -> CommonErrorCode.VALIDATION_ERROR;
             // GEN_003: "Ya existe un {} registrado con este {}"; lo emite usp_registrar_o_actualizar_plan_estudio
             // ante un plan duplicado (programa + inp). Conflicto de negocio, no fallo tecnico.
@@ -159,6 +159,8 @@ final class DbFailureClassifier {
             case "VCE_007" -> VerificacionCorreoErrorCode.VCE_007;
             // FAC_002: el decano ya es titular de otra facultad activa (HU117/HU111, F-ADM-S05).
             case "FAC_002" -> FacultadErrorCode.FAC_002;
+            case "FAC_003" -> FacultadErrorCode.FAC_003;
+            case "FAC_004" -> FacultadErrorCode.FAC_004;
             case "VAL_007" -> classifyVal007(operation);
             // SES-04: resolucion del reclamo. Accion fuera del contrato 400; ya resuelto con otra decision, asistencia
             // presente o sin detalle 409; solicitud inexistente 404.
@@ -244,6 +246,7 @@ final class DbFailureClassifier {
             case "EST_010" -> MensajeUsuarioErrorCode.EST_010;
             case "EST_011" -> MensajeUsuarioErrorCode.EST_011;
             case "PER_011" -> MensajeUsuarioErrorCode.PER_011;
+            case "PER_013" -> MensajeUsuarioErrorCode.PER_013;
             // DEC-081: receso academico (migracion 68). 400 fecha/motivo invalidos, 404 inexistente, 409 festivo/repetido/cerrado/aplicado.
             case "REC_003" -> MensajeUsuarioErrorCode.REC_003;
             case "REC_004" -> MensajeUsuarioErrorCode.REC_004;
@@ -385,7 +388,19 @@ final class DbFailureClassifier {
         };
     }
 
+    /**
+     * E2E P1: operaciones de alta o vinculacion cuyo GEN_001 significa que un id referenciado (tipo de identificacion, decano, facultad,
+     * programa, asignatura, plan, grupo) no existe: 404 con el texto de la BD, no un 500 sin clasificar.
+     */
+    private static final java.util.Set<String> OPERACIONES_REFERENCIA_INEXISTENTE = java.util.Set.of(
+            "crearFacultad", "actualizarFacultad", "crearDecano", "crearCoordinador", "admitirEstudiante", "vincularDocentePrograma",
+            "registrarEstudianteEnGrupo", "asociarAsignaturaPlan", "registrarEstudiantePorTokenPublico", "matricularEstudiantePorToken",
+            "crearUsuario", "sincronizarUsuario");
+
     private static ErrorDefinition classifyGen001(final String operation) {
+        if (operation != null && OPERACIONES_REFERENCIA_INEXISTENTE.contains(operation)) {
+            return CommonErrorCode.RESOURCE_NOT_FOUND;
+        }
         if (OPERATION_ACTUALIZAR_COORDINADOR.equals(operation) || OPERATION_CAMBIAR_ESTADO_COORDINADOR.equals(operation)
                 || OPERATION_CONSULTAR_HISTORIAL_GRUPOS_DOCENTE.equals(operation)
                 // P5: area o componente inexistente al guardar una asignatura.

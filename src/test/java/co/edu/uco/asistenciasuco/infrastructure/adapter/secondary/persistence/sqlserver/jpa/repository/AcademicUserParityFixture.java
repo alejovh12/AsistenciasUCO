@@ -325,9 +325,27 @@ final class AcademicUserParityFixture {
 
     // ------------------------------------------------------------------ restauracion y limpieza
 
+    /**
+     * E2E F-02/F-03: crear un coordinador o un decano ya no desplaza al titular activo del programa o la facultad (PROG_009,
+     * FAC_003). Para probar el camino de exito se inactiva el rol del titular de la semilla; {@link #restaurarReferencias()} lo
+     * reactiva. El decano no se libera en el alta de coordinador porque es quien ejecuta.
+     */
+    void liberarCoordinador() {
+        final Semilla s = semilla();
+        jdbc.update("UPDATE dbo.Coordinador SET estado = 0 WHERE id = ?", s.coordinadorOriginal().toString());
+    }
+
+    /** Inactiva el rol del decano titular de la semilla (ver {@link #liberarCoordinador()}); el alta la ejecuta el administrador. */
+    void liberarDecano() {
+        final Semilla s = semilla();
+        jdbc.update("UPDATE dbo.Decano SET estado = 0 WHERE id = ?", s.decanoOriginal().toString());
+    }
+
     /** Devuelve a la semilla las dos referencias que los SP de coordinador y decano reasignan. */
     void restaurarReferencias() {
         final Semilla s = semilla();
+        jdbc.update("UPDATE dbo.Coordinador SET estado = 1 WHERE id = ?", s.coordinadorOriginal().toString());
+        jdbc.update("UPDATE dbo.Decano SET estado = 1 WHERE id = ?", s.decanoOriginal().toString());
         jdbc.update("UPDATE dbo.Programa SET coordinador = ? WHERE id = ?",
                 s.coordinadorOriginal().toString(), s.programa().toString());
         jdbc.update("UPDATE dbo.Facultad SET decano = ? WHERE id = ?",

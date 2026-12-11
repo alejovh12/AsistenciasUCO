@@ -67,19 +67,35 @@ class GestionarPlanEstudioUseCaseImplTest {
         final UUID planId = UUID.randomUUID();
         final PlanEstudioDomain domain = new PlanEstudioDomain(planId, 2027, usuario);
         when(scopePort.findProgramaIdByCoordinadorUsuario(usuario)).thenReturn(Optional.of(programa));
+        when(queryPort.consultarPlanesPorPrograma(programa)).thenReturn(List.of(plan(planId, programa, true)));
 
         useCase.guardar(domain);
 
         verify(commandPort).registrarOActualizarPlanEstudio(planId, programa, 2027, usuario);
     }
 
+    /** E2E V2B-009: un PUT sobre un plan inexistente o de otro programa es 404 y no se crea nada. */
+    @Test
+    void guardar_con_un_plan_inexistente_o_ajeno_responde_404_sin_upsert() {
+        final UUID usuario = UUID.randomUUID();
+        final UUID programa = UUID.randomUUID();
+        when(scopePort.findProgramaIdByCoordinadorUsuario(usuario)).thenReturn(Optional.of(programa));
+        when(queryPort.consultarPlanesPorPrograma(programa)).thenReturn(List.of(plan(UUID.randomUUID(), programa, true)));
+        final PlanEstudioDomain domain = new PlanEstudioDomain(UUID.randomUUID(), 2027, usuario);
+
+        assertThrows(ResourceNotFoundException.class, () -> useCase.guardar(domain));
+        verifyNoInteractions(commandPort);
+    }
+
     @Test
     void guardar_propaga_el_coordinador_autenticado_como_ejecutor_para_que_la_db_revalide_la_autorizacion() {
         final UUID coordinador = UUID.randomUUID();
         final UUID programa = UUID.randomUUID();
+        final UUID planExistente = UUID.randomUUID();
         when(scopePort.findProgramaIdByCoordinadorUsuario(coordinador)).thenReturn(Optional.of(programa));
+        when(queryPort.consultarPlanesPorPrograma(programa)).thenReturn(List.of(plan(planExistente, programa, true)));
 
-        useCase.guardar(new PlanEstudioDomain(UUID.randomUUID(), 2028, coordinador));
+        useCase.guardar(new PlanEstudioDomain(planExistente, 2028, coordinador));
 
         final ArgumentCaptor<UUID> ejecutor = ArgumentCaptor.forClass(UUID.class);
         verify(commandPort).registrarOActualizarPlanEstudio(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(programa),
@@ -88,7 +104,7 @@ class GestionarPlanEstudioUseCaseImplTest {
     }
 
     @Test
-    void cambiarEstado_inactiva_un_plan_activo_del_programa_del_coordinador() {
+    void cambiarEstado_alterna_un_plan_activo_del_programa_del_coordinador() {
         final UUID coordinador = UUID.randomUUID();
         final UUID programa = UUID.randomUUID();
         final UUID plan = UUID.randomUUID();
@@ -97,11 +113,11 @@ class GestionarPlanEstudioUseCaseImplTest {
 
         useCase.cambiarEstado(plan, coordinador);
 
-        verify(commandPort).cambiarEstadoPlanEstudio(plan, false, coordinador);
+        verify(commandPort).alternarEstadoPlanEstudio(plan, coordinador);
     }
 
     @Test
-    void cambiarEstado_activa_un_plan_inactivo() {
+    void cambiarEstado_alterna_un_plan_inactivo() {
         final UUID coordinador = UUID.randomUUID();
         final UUID programa = UUID.randomUUID();
         final UUID plan = UUID.randomUUID();
@@ -110,7 +126,7 @@ class GestionarPlanEstudioUseCaseImplTest {
 
         useCase.cambiarEstado(plan, coordinador);
 
-        verify(commandPort).cambiarEstadoPlanEstudio(plan, true, coordinador);
+        verify(commandPort).alternarEstadoPlanEstudio(plan, coordinador);
     }
 
     @Test

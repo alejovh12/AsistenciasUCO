@@ -294,4 +294,31 @@ class TomaAsistenciaJpaRepositoryTest {
         assertThrows(NullPointerException.class, () -> new TomaAsistenciaJpaRepository(null, executor));
         assertThrows(NullPointerException.class, () -> new TomaAsistenciaJpaRepository(entityManager, null));
     }
+
+    /** E2E F2: una pagina fuera de rango no trae filas; el total real se lee con la pagina 1 de una fila y el contenido sigue vacio. */
+    @Test
+    void una_pagina_fuera_de_rango_devuelve_el_total_real_sin_elementos() {
+        final UUID estudiante = UUID.randomUUID();
+        final Map<String, Object> primera = new HashMap<>();
+        primera.put("idEstudiante", estudiante.toString());
+        primera.put("nombreCompletoEstudiante", "Ana Perez");
+        primera.put("totalRegistros", 31);
+        when(query.getResultList()).thenReturn(List.of()).thenReturn(List.of(tupla(primera)));
+
+        final PaginaResultado<AsistenciaTomaFila> pagina = repository.consultarAsistencias(TOMA, 9, 10, USUARIO);
+
+        assertEquals(31, pagina.totalElementos());
+        assertEquals(0, pagina.elementos().size());
+        assertEquals(9, pagina.numeroPagina());
+        verify(query).setParameter("numeroPagina", 1);
+        verify(query).setParameter("tamanoPagina", 1);
+    }
+
+    @Test
+    void la_primera_pagina_vacia_no_repite_la_consulta() {
+        when(query.getResultList()).thenReturn(List.of());
+
+        assertEquals(0, repository.consultarFaltantes(TOMA, 1, 10, USUARIO).totalElementos());
+        verify(query, org.mockito.Mockito.times(1)).getResultList();
+    }
 }

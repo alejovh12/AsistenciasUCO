@@ -138,15 +138,7 @@ public class AsignaturaDocenteJpaRepository implements AsignaturaDocenteQueryPor
         final UUID correlationId = CorrelationIdContext.require();
         return JpaQueryExecutor.execute("consultarAsignaturasDocentePaginadas",
                 "No fue posible consultar los grupos del docente desde base de datos.", () -> {
-                    final List<?> filas = entityManager.createNativeQuery(SQL_GRUPOS_PAGINADOS)
-                            .setParameter("idUsuario", usuarioEjecutor)
-                            .setParameter("busqueda", busqueda)
-                            .setParameter("idTipoPrograma", idTipoPrograma)
-                            .setParameter("idGrupo", idGrupo)
-                            .setParameter("numeroPagina", pagina)
-                            .setParameter("tamanoPagina", tamano)
-                            .setParameter("idCorrelacion", correlationId)
-                            .getResultList();
+                    final List<?> filas = gruposPaginados(usuarioEjecutor, busqueda, idTipoPrograma, idGrupo, pagina, tamano, correlationId);
                     long total = 0;
                     final List<AsignaturaDocenteProjection> grupos = new java.util.ArrayList<>();
                     for (final Object fila : filas) {
@@ -162,8 +154,28 @@ public class AsignaturaDocenteJpaRepository implements AsignaturaDocenteQueryPor
                                 NativeRowValues.texto(c[14]), NativeRowValues.texto(c[2])));
                         total = NativeRowValues.entero(c[15]);
                     }
+                    // E2E F2: una pagina fuera de rango no trae filas y COUNT(*) OVER() daria 0; se lee el total con la pagina 1 de una fila.
+                    if (grupos.isEmpty() && pagina > 1) {
+                        final List<?> primera = gruposPaginados(usuarioEjecutor, busqueda, idTipoPrograma, idGrupo, 1, 1, correlationId);
+                        if (!primera.isEmpty()) {
+                            total = NativeRowValues.entero(((Object[]) primera.getFirst())[COLUMNAS_GRUPOS_PAGINADOS - 1]);
+                        }
+                    }
                     return new PaginaAsignaturasDocenteProjection(grupos, total);
                 }, DbCodeTranslator::traducir);
+    }
+
+    private List<?> gruposPaginados(final UUID usuarioEjecutor, final String busqueda, final UUID idTipoPrograma, final UUID idGrupo,
+                                    final int pagina, final int tamano, final UUID correlationId) {
+        return entityManager.createNativeQuery(SQL_GRUPOS_PAGINADOS)
+                .setParameter("idUsuario", usuarioEjecutor)
+                .setParameter("busqueda", busqueda)
+                .setParameter("idTipoPrograma", idTipoPrograma)
+                .setParameter("idGrupo", idGrupo)
+                .setParameter("numeroPagina", pagina)
+                .setParameter("tamanoPagina", tamano)
+                .setParameter("idCorrelacion", correlationId)
+                .getResultList();
     }
 
     private static Integer enteroONulo(final Object valor) {

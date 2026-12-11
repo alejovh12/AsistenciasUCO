@@ -113,6 +113,8 @@ public final class DbExceptionTranslator {
             DecanoErrorCode.DEC_020,
             DecanoErrorCode.DEC_021,
             FacultadErrorCode.FAC_002,
+            FacultadErrorCode.FAC_003,
+            FacultadErrorCode.FAC_004,
             CatalogoErrorCode.TPR_002,
             CatalogoErrorCode.ARE_002,
             // HU074: conservar los códigos y el 409 de asignatura compartida, inactivación y uso inactivo.
@@ -252,6 +254,7 @@ public final class DbExceptionTranslator {
             MensajeUsuarioErrorCode.HOR_008,
             MensajeUsuarioErrorCode.ASI_013,
             MensajeUsuarioErrorCode.PER_011,
+            MensajeUsuarioErrorCode.PER_013,
             // DEC-081: fecha fuera del periodo, no futura y motivo invalido.
             MensajeUsuarioErrorCode.REC_003,
             MensajeUsuarioErrorCode.REC_004,
@@ -298,6 +301,7 @@ public final class DbExceptionTranslator {
             MensajeUsuarioErrorCode.EST_011,
             MensajeUsuarioErrorCode.PER_010,
             MensajeUsuarioErrorCode.PER_011,
+            MensajeUsuarioErrorCode.PER_013,
             MensajeUsuarioErrorCode.SES_005,
             // DEC-081: la BD sustituye fechas, nombre del periodo, longitud maxima, festivo y clases canceladas.
             MensajeUsuarioErrorCode.REC_003,
@@ -317,7 +321,7 @@ public final class DbExceptionTranslator {
             "PER_003", "PER_004",
             "PLA_003", "PLA_005", "PLA_006",
             "GEN_003",
-            "PROG_002", "PROG_003", "PROG_005", "PROG_007", "PROG_008"
+            "PROG_002", "PROG_003", "PROG_005", "PROG_007", "PROG_008", "PROG_009"
     );
 
     private static final Map<Set<ErrorDefinition>, ExceptionFactory> EXCEPTION_BY_CODES = Map.of(

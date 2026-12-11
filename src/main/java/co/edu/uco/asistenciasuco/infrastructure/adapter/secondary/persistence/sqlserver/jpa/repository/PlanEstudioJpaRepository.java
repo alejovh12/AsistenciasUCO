@@ -42,6 +42,13 @@ public class PlanEstudioJpaRepository implements PlanEstudioQueryPort, PlanEstud
                  @idUsuarioEjecutor = :idUsuarioEjecutor
             """;
 
+    static final String SQL_ALTERNAR_ESTADO_PLAN = """
+            EXEC dbo.usp_alternar_estado_plan_estudio
+                 @idPlanEstudio = :idPlanEstudio,
+                 @idCorrelacion = :idCorrelacion,
+                 @idUsuarioEjecutor = :idUsuarioEjecutor
+            """;
+
     static final String SQL_AGREGAR_SEMESTRE_PLAN = """
             EXEC dbo.usp_agregar_semestre_plan_estudio
                  @idPlanEstudio = :idPlanEstudio,
@@ -93,6 +100,7 @@ public class PlanEstudioJpaRepository implements PlanEstudioQueryPort, PlanEstud
 
     static final String OP_REGISTRAR_O_ACTUALIZAR_PLAN = "registrarOActualizarPlanEstudio";
     static final String OP_CAMBIAR_ESTADO_PLAN = "cambiarEstadoPlanEstudio";
+    static final String OP_ALTERNAR_ESTADO_PLAN = "alternarEstadoPlanEstudio";
     static final String OP_AGREGAR_SEMESTRE_PLAN = "agregarSemestrePlanEstudio";
     static final String OP_QUITAR_SEMESTRE_PLAN = "quitarSemestrePlanEstudio";
 
@@ -122,6 +130,13 @@ public class PlanEstudioJpaRepository implements PlanEstudioQueryPort, PlanEstud
         parametros.put(PARAM_ID_PLAN_ESTUDIO, idPlanEstudio);
         parametros.put("estaActivo", estaActivo);
         ejecutarComandoPlan(OP_CAMBIAR_ESTADO_PLAN, SQL_CAMBIAR_ESTADO_PLAN, parametros, idUsuarioEjecutor);
+    }
+
+    @Override
+    public void alternarEstadoPlanEstudio(final UUID idPlanEstudio, final UUID idUsuarioEjecutor) {
+        final Map<String, Object> parametros = new LinkedHashMap<>();
+        parametros.put(PARAM_ID_PLAN_ESTUDIO, idPlanEstudio);
+        ejecutarComandoPlan(OP_ALTERNAR_ESTADO_PLAN, SQL_ALTERNAR_ESTADO_PLAN, parametros, idUsuarioEjecutor);
     }
 
     @Override

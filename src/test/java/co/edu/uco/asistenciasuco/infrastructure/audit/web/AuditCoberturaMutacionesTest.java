@@ -45,4 +45,31 @@ class AuditCoberturaMutacionesTest {
         exigeAccion(DecanoCoordinadorGestionController.class, "actualizarCoordinador", "ACTUALIZAR_COORDINADOR");
         exigeAccion(DecanoCoordinadorGestionController.class, "cambiarEstadoCoordinador", "CAMBIAR_ESTADO_COORDINADOR");
     }
+
+    /** E2E P1 (N6, V2B-012): programas, planes, asignaturas, grupos y cupo dejan rastro en la auditoria. */
+    @Test
+    void programas_planes_asignaturas_y_grupos_se_auditan() {
+        final String pc = "co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.";
+        exigeAccion(clase(pc + "decano.DecanoProgramaController"), "crear", "CREAR_PROGRAMA");
+        exigeAccion(clase(pc + "decano.DecanoProgramaController"), "actualizar", "ACTUALIZAR_PROGRAMA");
+        exigeAccion(clase(pc + "decano.DecanoProgramaController"), "cambiarEstado", "CAMBIAR_ESTADO_PROGRAMA");
+        exigeAccion(clase(pc + "coordinador.CoordinadorPortalController"), "crearPlanEstudio", "CREAR_PLAN_ESTUDIO");
+        exigeAccion(clase(pc + "coordinador.CoordinadorPortalController"), "actualizarPlanEstudio", "ACTUALIZAR_PLAN_ESTUDIO");
+        exigeAccion(clase(pc + "coordinador.CoordinadorPortalController"), "toggleEstadoPlanEstudio", "CAMBIAR_ESTADO_PLAN_ESTUDIO");
+        exigeAccion(clase(pc + "coordinador.CoordinadorPortalController"), "crearAsignaturaPlan", "CREAR_ASIGNATURA");
+        exigeAccion(clase(pc + "coordinador.CoordinadorPortalController"), "actualizarAsignaturaPlan", "ACTUALIZAR_ASIGNATURA");
+        exigeAccion(clase(pc + "coordinador.CoordinadorPortalController"), "toggleEstadoAsignatura", "CAMBIAR_ESTADO_ASIGNATURA");
+        exigeAccion(clase(pc + "coordinador.AsignaturaPlanController"), "asociar", "ASOCIAR_ASIGNATURA_PLAN");
+        exigeAccion(clase(pc + "coordinador.AsignaturaPlanController"), "desvincular", "DESVINCULAR_ASIGNATURA_PLAN");
+        exigeAccion(clase(pc + "grupo.GrupoController"), "crearGrupo", "CREAR_GRUPO");
+        exigeAccion(clase(pc + "grupo.GrupoController"), "actualizarGrupo", "ACTUALIZAR_GRUPO");
+    }
+
+    private static Class<?> clase(final String nombre) {
+        try {
+            return Class.forName(nombre);
+        } catch (final ClassNotFoundException e) {
+            throw new AssertionError(nombre + " no existe", e);
+        }
+    }
 }

@@ -250,6 +250,7 @@ class AcademicUserCommandsSuccessParityIT {
         fixture.registrarUsuario(correoJpa);
 
         final UUID corrJdbc = nuevaCorrelacion();
+        fixture.liberarCoordinador();
         final List<Long> antesJdbc = fixture.conteos();
         final ProcedureResult jdbc = oracle.crearCoordinador(UUID.randomUUID(),
                 String.valueOf(fixture.numeroIdentificacionUnico()), "Nombre", "", "Apellido", "", correoJdbc,
@@ -261,6 +262,7 @@ class AcademicUserCommandsSuccessParityIT {
         fixture.restaurarReferencias();
 
         nuevaCorrelacion();
+        fixture.liberarCoordinador();
         final List<Long> antesJpa = fixture.conteos();
         final String resultadoJpa = exitoJpa(() -> new CoordinadorJpaRepository(entityManager, new JpaProcedureExecutor(entityManager)).crearCoordinador(UUID.randomUUID(),
                 String.valueOf(fixture.numeroIdentificacionUnico()), "Nombre", "", "Apellido", "", correoJpa,
@@ -292,6 +294,7 @@ class AcademicUserCommandsSuccessParityIT {
         fixture.registrarUsuario(correoJpa);
 
         final UUID corrJdbc = nuevaCorrelacion();
+        fixture.liberarDecano();
         final List<Long> antesJdbc = fixture.conteos();
         final ProcedureResult jdbc = oracle.crearDecano(UUID.randomUUID(), fixture.numeroIdentificacionUnico(),
                 "Nombre", "", "Apellido", "", correoJdbc, s.facultad(), "", AcademicUserParityFixture.PASSWORD_IT,
@@ -303,6 +306,7 @@ class AcademicUserCommandsSuccessParityIT {
         fixture.restaurarReferencias();
 
         nuevaCorrelacion();
+        fixture.liberarDecano();
         final List<Long> antesJpa = fixture.conteos();
         final String resultadoJpa = exitoJpa(() -> new DecanoJpaRepository(entityManager, new JpaProcedureExecutor(entityManager)).crearDecano(
                 new DecanoCommandPort.CrearDecanoCommand(UUID.randomUUID(), null, fixture.numeroIdentificacionUnico(),

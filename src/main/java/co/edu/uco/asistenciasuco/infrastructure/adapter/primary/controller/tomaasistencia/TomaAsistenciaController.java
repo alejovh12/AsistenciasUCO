@@ -18,6 +18,8 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaa
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.tomaasistencia.response.TomaAsistenciaHttpResponses.LoteTomaResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.security.contract.AuthenticatedUserResolver;
 import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.PaginacionRequestValidator;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.RequestValidationGuard;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -101,6 +103,7 @@ public final class TomaAsistenciaController {
             @RequestParam(name = "pagina", required = false) final Integer pagina,
             @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
+        RequestValidationGuard.validate(PaginacionRequestValidator.validate(pagina, tamano), PaginacionRequestValidator.CODIGO);
         return ResponseEntity.ok(TomaAsistenciaHttpResponses.pagina(consultarAsistencias.execute(new ConsultarAsistenciasTomaInputPort.Consulta(
                 tomaId, pagina, tamano, authenticatedUserResolver.requireAuthenticatedUserId())), AsistenciaTomaResponse::from));
     }
@@ -111,6 +114,7 @@ public final class TomaAsistenciaController {
             @RequestParam(name = "pagina", required = false) final Integer pagina,
             @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
+        RequestValidationGuard.validate(PaginacionRequestValidator.validate(pagina, tamano), PaginacionRequestValidator.CODIGO);
         return ResponseEntity.ok(TomaAsistenciaHttpResponses.pagina(consultarFaltantes.execute(new ConsultarFaltantesTomaInputPort.Consulta(
                 tomaId, pagina, tamano, authenticatedUserResolver.requireAuthenticatedUserId())), FaltanteTomaResponse::from));
     }
@@ -124,6 +128,7 @@ public final class TomaAsistenciaController {
             @RequestParam(name = "pagina", required = false) final Integer pagina,
             @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
+        RequestValidationGuard.validate(PaginacionRequestValidator.validate(pagina, tamano), PaginacionRequestValidator.CODIGO);
         return ResponseEntity.ok(AsistenciasTomaFiltradasResponse.from(consultarFiltradas.execute(
                 new ConsultarAsistenciasTomaFiltradasInputPort.Consulta(tomaId, estado, busqueda, pagina, tamano,
                         authenticatedUserResolver.requireAuthenticatedUserId()))));

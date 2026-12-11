@@ -26,8 +26,15 @@ class DbFailureClassifierAltaCompuestaTest {
         assertEquals(CommonErrorCode.RESOURCE_NOT_FOUND, DbFailureClassifier.classify(USER, tecnico("GEN_001"), operacion));
     }
 
+    // E2E P1: un id inexistente (tipo de identificacion, facultad, programa) en las altas ya no es un 500 sin clasificar.
     @ParameterizedTest
-    @CsvSource({"crearDecano", "crearFacultad", "crearProgramaAcademico"})
+    @CsvSource({"crearDecano", "crearFacultad", "crearCoordinador", "actualizarFacultad"})
+    void gen_001_es_recurso_no_encontrado_en_las_altas_simples(final String operacion) {
+        assertEquals(CommonErrorCode.RESOURCE_NOT_FOUND, DbFailureClassifier.classify(USER, tecnico("GEN_001"), operacion));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"crearProgramaAcademico", "operacionDesconocida"})
     void gen_001_sigue_siendo_tecnico_en_otras_operaciones_con_nombre(final String operacion) {
         assertEquals(DatabaseErrorCode.ERR_DB_UNCLASSIFIED, DbFailureClassifier.classify(USER, tecnico("GEN_001"), operacion));
     }

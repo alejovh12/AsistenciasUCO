@@ -68,6 +68,16 @@ class PlanEstudioJpaRepositoryTest {
     }
 
     @Test
+    void alternarEstado_ejecuta_el_sp_atomico_sin_calcular_el_estado_en_el_backend() {
+        repository.alternarEstadoPlanEstudio(PLAN, ACTOR);
+
+        verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_alternar_estado_plan_estudio"));
+        verify(query).setParameter("idPlanEstudio", PLAN);
+        verify(query).setParameter("idCorrelacion", CORRELATION);
+        verify(query).setParameter("idUsuarioEjecutor", ACTOR);
+    }
+
+    @Test
     void agregarSemestre_ejecuta_el_sp_del_plan() {
         repository.agregarSemestrePlanEstudio(PLAN, ACTOR);
 

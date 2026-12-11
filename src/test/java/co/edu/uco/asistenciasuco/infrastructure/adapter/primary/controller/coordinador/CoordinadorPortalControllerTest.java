@@ -153,7 +153,7 @@ class CoordinadorPortalControllerTest {
         assertEquals(2027, planCaptor.getAllValues().get(1).inp());
 
         final String body = "{\"codigo\":\"A01\",\"nombre\":\"Álgebra\",\"creditos\":3,"
-                + "\"semestreNumero\":2,\"nombreArea\":\"Matemáticas\",\"nombreComponente\":\"Básico\"}";
+                + "\"semestreNumero\":2,\"nombreArea\":\"Matemáticas\",\"nombreComponente\":\"Básico\",\"horasSemanales\":4}";
         mvc.perform(post("/api/v1/coordinador/planes-estudio/{id}/asignaturas", PLAN)
                         .contentType("application/json").content(body)).andExpect(status().isOk());
         mvc.perform(put("/api/v1/coordinador/planes-estudio/{planId}/asignaturas/{asigId}", PLAN, SUBJECT)

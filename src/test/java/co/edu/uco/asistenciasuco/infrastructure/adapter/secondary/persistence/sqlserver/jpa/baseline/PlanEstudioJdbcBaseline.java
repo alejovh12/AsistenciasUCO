@@ -52,6 +52,11 @@ public final class PlanEstudioJdbcBaseline implements PlanEstudioQueryPort, Plan
     }
 
     @Override
+    public void alternarEstadoPlanEstudio(final UUID idPlanEstudio, final UUID idUsuarioEjecutor) {
+        commands.alternarEstadoPlanEstudio(idPlanEstudio, idUsuarioEjecutor);
+    }
+
+    @Override
     public void agregarSemestrePlanEstudio(final UUID idPlanEstudio, final UUID idUsuarioEjecutor) {
         commands.agregarSemestrePlanEstudio(idPlanEstudio, idUsuarioEjecutor);
     }
