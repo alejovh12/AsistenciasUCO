@@ -16,7 +16,7 @@ public enum RevisionCancelacionErrorCode implements ErrorDefinition {
     RCN_014("RCN_014", "No puedes resolver una propuesta de cancelación que hiciste como docente.", ErrorKind.CONFLICT),
     /** DEC-065 (1): el decano no resuelve; la decision final es del coordinador del programa. */
     RCN_016("RCN_016", "La resolución de la revisión corresponde al coordinador del programa.", ErrorKind.FORBIDDEN),
-    /** A1 (decision 5B): se supero REVISION_CANCELACION/MAX_REPROPUESTAS; la DB responde RCN_017 al volver a proponer una cancelacion rechazada. */
+    /** A1 (decision 5B): se supero CANCELACION/MAX_REPROPUESTAS; la DB responde RCN_017 al volver a proponer una cancelacion rechazada. */
     RCN_017("RCN_017", "Esta propuesta de cancelación ya se volvió a presentar {} veces después de ser rechazada; no se admite una nueva propuesta.", ErrorKind.CONFLICT);
 
     private final String code;
