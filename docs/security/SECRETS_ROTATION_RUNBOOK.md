@@ -22,6 +22,7 @@ tickets, ni en evidencias.
 | Secreto de cliente del PDP y credencial del PEP | 90 días o la política del PDP | Dueño de seguridad, con Security Baseline | Reinicio escalonado |
 | Claves de aplicación de MinIO | 90 días | Dueño de Infra | Reinicio escalonado |
 | Clave de API del servicio de notificaciones (`NOTIFICACIONES_API_KEY`, cabecera `X-Api-Key`) | Con la rotación acordada con el dueño de notificaciones | Dueño de notificaciones | Reinicio escalonado |
+| Clave de enlace de verificación de correo (`VERIFICACION_CORREO_CLAVE_ENLACE`, mínimo 32 caracteres, TD-126) | Cada 12 meses o si se expone | Dueño de notificaciones | Reinicio escalonado, con el outbox vacío (los enlaces aún no usados de avisos pendientes se reemiten) |
 
 > La contraseña SMTP ya no es un secreto del backend: pertenece al `.env` del servicio `notificaciones-uco`.
 | Token del webhook de Event Grid | 90 días | Dueño de Azure | Reinicio escalonado |

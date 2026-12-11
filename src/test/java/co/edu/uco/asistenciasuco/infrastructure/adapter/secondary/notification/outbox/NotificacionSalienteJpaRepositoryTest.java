@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -280,5 +281,24 @@ class NotificacionSalienteJpaRepositoryTest {
         assertEquals(1, res.size());
         assertEquals(id, res.get(0).id());
         assertEquals(corrId, res.get(0).idCorrelacion());
+    }
+
+    @Test
+    @DisplayName("BE-J11: resumenPorEstado lee las vistas agrupadas por estado y tolera una fecha nula")
+    void BE_J11_resumen_por_estado_lee_vistas() {
+        final Query query = mock(Query.class);
+        final ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        when(entityManager.createNativeQuery(sql.capture())).thenReturn(query);
+        final Instant antigua = Instant.parse("2026-12-10T10:00:00Z");
+        final Object[] pendiente = {"PENDIENTE", 3L, java.sql.Timestamp.from(antigua)};
+        final Object[] entregada = {"ENTREGADA", 12, null};
+        when(query.getResultList()).thenReturn(List.of((Object) pendiente, (Object) entregada));
+
+        final List<ResumenOutboxEstado> resumen = repository.resumenPorEstado();
+
+        assertEquals(List.of(new ResumenOutboxEstado("PENDIENTE", 3L, antigua), new ResumenOutboxEstado("ENTREGADA", 12L, null)), resumen);
+        assertTrue(sql.getValue().contains("dbo.uv_notificacion_saliente"));
+        assertTrue(sql.getValue().contains("dbo.uv_estado_notificacion"));
+        assertFalse(sql.getValue().contains("dbo.NotificacionSaliente "), "Debe leer por vista, nunca por la tabla.");
     }
 }

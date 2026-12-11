@@ -1,3 +1,5 @@
+# TD-108: el perfil prod valida la configuracion al arrancar (despues de cargar los secretos del baul).
 # VAL-oleada3-baul-secretos (SEC-02): secretos de ejecucion desde el baul cuando app.adapters.vault.provider=azure_keyvault.
 org.springframework.boot.EnvironmentPostProcessor=\
-co.edu.uco.asistenciasuco.infrastructure.config.adapters.vault.runtime.VaultRuntimeSecretsEnvironmentPostProcessor
+co.edu.uco.asistenciasuco.infrastructure.config.adapters.vault.runtime.VaultRuntimeSecretsEnvironmentPostProcessor,\
+co.edu.uco.asistenciasuco.infrastructure.config.produccion.ProduccionConfiguracionEnvironmentPostProcessor

@@ -116,6 +116,21 @@ La respuesta se parsea con Jackson a un record (`access_token`), nunca con regex
 concatenación manual. Se valida: HTTP 2xx, `access_token` presente y no vacío. El secret y el
 token **nunca** aparecen en mensajes de excepción ni en logs.
 
+### 3.1.1 Quién provisiona cada rol (TD-013, cerrada el 2026-12-10)
+
+La política es la del catálogo de acceso (`infra/security-baseline/access-catalog.json`, fuente única) y la fuerza el
+procedimiento almacenado de cada alta; `POST /usuarios` ya no existe. Cada ruta crea la cuenta en el IdP después de
+confirmar la BD (DB primero) con `AsegurarCuentaIdentidadService` o el caso de uso propio:
+
+| Rol creado | Ruta | Quién la ejecuta |
+| :--- | :--- | :--- |
+| `DECANO` | `POST /api/v1/admin/decanos` | `ADMINISTRADOR` |
+| `COORDINADOR` | `POST /api/v1/decano/coordinadores` | `DECANO` (de su facultad) |
+| `DOCENTE` | `POST /api/v1/coordinador/docentes` (vincula o crea) | `COORDINADOR` (de su programa) |
+| `ESTUDIANTE` | `POST /api/v1/admin/estudiantes/admision`, `POST /api/v1/grupos/{grupoId}/estudiantes`, `POST /api/v1/estudiante/matricular-grupo` (QR) | `ADMINISTRADOR`, `DOCENTE` titular, el propio estudiante con el QR del docente |
+
+No hay ninguna ruta de alta bajo `authenticated()` sin rol.
+
 ### 3.2 Creación de usuario
 
 `POST {serverUrl}/admin/realms/{realm}/users` con payload construido con un record Jackson:
@@ -132,12 +147,14 @@ El nombre del atributo sale de `userIdAttribute` (configurable, default `idUsuar
 hardcodeado. El UUID es exactamente el recibido desde Application (`dbo.Usuario.id`); el
 adapter nunca genera otro.
 
-Para las cuentas de `ESTUDIANTE` registradas manualmente por el docente (IDENT-001) la cuenta nueva se crea
-**deshabilitada y con `emailVerified=false`** (`CrearCuentaIdentidadDTO.requiereVerificacionCorreo`) y se habilita al
-confirmar el enlace (`IdentityProviderPort.confirmarCorreoCuenta`: `PUT /users/{id}` con `enabled=true` y
-`emailVerified=true`, idempotente). Para los demás roles el adapter sigue marcando `emailVerified=true` porque supone
-que el correo institucional recibido desde Application ya es confiable (TD-014 sigue abierta para ellos). Una cuenta
-que ya existía en el IdP nunca se modifica.
+Toda cuenta nueva (TD-014, cerrada el 2026-12-10) se crea **deshabilitada y con `emailVerified=false`**
+(`CrearCuentaIdentidadDTO.requiereVerificacionCorreo`) y se habilita al confirmar el enlace
+(`IdentityProviderPort.confirmarCorreoCuenta`: `PUT /users/{id}` con `enabled=true` y `emailVerified=true`,
+idempotente). Las seis rutas de alta de `src/main` piden la verificación: registro manual del docente, matrícula por
+QR, admisión de estudiante, alta de decano, alta de coordinador y vinculación de docente
+(`conVerificacionCorreo()`, o `true` en `SolicitudCuentaIdentidad`). El `emailVerified=true` inmediato queda solo como
+comportamiento del DTO sin la bandera (compatibilidad), que ninguna ruta usa. Una cuenta que ya existía en el IdP nunca
+se modifica.
 
 - **Búsqueda previa**: `GET /admin/realms/{realm}/users?q={userIdAttribute}:{idUsuario}`
   (parámetro `q` codificado). `idUsuario` es el vínculo institucional estable. Cero resultados
@@ -374,4 +391,4 @@ Estado real de qué flujo provisiona identidad, a la fecha:
 | `CrearCoordinadorUseCaseImpl` | No | — |
 | `RegistrarDocenteDesdeUsuarioUseCaseImpl` | No | — |
 
-Seguimiento único de pendientes: [TD-013](../baseline/TECHNICAL_DEBT.md#td-013) (roles/provisioning), [TD-014](../baseline/TECHNICAL_DEBT.md#td-014) (confianza de correo), [TD-015](../baseline/TECHNICAL_DEBT.md#td-015) (consistencia/reconciliación). La semántica técnica de DB-first y compensación se conserva arriba; no implica una corrida E2E acreditada.
+Seguimiento único de pendientes: [TD-013](../baseline/TECHNICAL_DEBT.md#td-013) (roles/provisioning), [TD-014](../baseline/TECHNICAL_DEBT.md#td-014) (confianza de correo, cerrada: toda cuenta nace sin verificar), [TD-015](../baseline/TECHNICAL_DEBT.md#td-015) (consistencia/reconciliación). La semántica técnica de DB-first y compensación se conserva arriba; no implica una corrida E2E acreditada.
