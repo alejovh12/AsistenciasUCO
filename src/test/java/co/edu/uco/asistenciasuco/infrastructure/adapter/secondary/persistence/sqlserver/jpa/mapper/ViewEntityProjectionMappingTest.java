@@ -85,7 +85,7 @@ class ViewEntityProjectionMappingTest {
 
     @Test
     void decano_y_coordinador_solo_activos_con_flag_uno() {
-        final Map<String, Object> decano = cols("id", A, "idUsuario", B, "numeroIdentificacion", 1037,
+        final Map<String, Object> decano = cols("id", A, "idUsuario", B, "numeroIdentificacion", "1037",
                 "nombreCompleto", "Luz Mar", "idFacultad", C, "nombreFacultad", "Ingenieria", "estaActivoDecano", 1);
         assertEquals(new DecanoProjection(A, B, "1037", "Luz Mar", C, "Ingenieria", true),
                 AcademicViewJpaProjectionMapper.toDecano(HydratedViewRow.of(UvDecanoEntity.class, decano)));
@@ -104,7 +104,7 @@ class ViewEntityProjectionMappingTest {
         assertFalse(AcademicViewJpaProjectionMapper.toDecano(
                 HydratedViewRow.of(UvDecanoEntity.class, decano)).estaActivoDecano());
 
-        final Map<String, Object> coordinador = cols("id", A, "idUsuario", B, "numeroIdentificacion", 2048,
+        final Map<String, Object> coordinador = cols("id", A, "idUsuario", B, "numeroIdentificacion", "2048",
                 "nombreCompleto", "Juan Paz", "idPrograma", C, "nombrePrograma", "Sistemas", "idFacultad", D,
                 "estaActivoCoordinador", 1);
         assertEquals(new CoordinadorProjection(A, B, "2048", "Juan Paz", C, "Sistemas", true),
@@ -156,9 +156,9 @@ class ViewEntityProjectionMappingTest {
 
     @Test
     void identidades_de_usuario_y_tipo_identificacion() {
-        assertEquals(new UsuarioIdentidadRepositoryProjection(A, B, 1037, "Luz", "Mar", "luz@uco.edu.co"),
+        assertEquals(new UsuarioIdentidadRepositoryProjection(A, B, "1037", "Luz", "Mar", "luz@uco.edu.co"),
                 CoreViewJpaProjectionMapper.toUsuario(HydratedViewRow.of(UvUsuarioEntity.class,
-                        cols("id", A, "idTipoIdentificacion", B, "numeroIdentificacion", 1037,
+                        cols("id", A, "idTipoIdentificacion", B, "numeroIdentificacion", "1037",
                                 "primerApellido", "Mar", "segundoApellido", "Paz", "primerNombre", "Luz",
                                 "segundoNombre", "Ana", "nombreCompleto", "Luz Ana Mar Paz",
                                 "correo", "luz@uco.edu.co", "estaActivoUsuario", Boolean.TRUE))));
@@ -176,7 +176,7 @@ class ViewEntityProjectionMappingTest {
         assertEquals(new EstudianteContextoAcademicoRepositoryProjection(A, "UCO", B, "Ingenieria", C,
                         "Sistemas", D, "77", E, "Calculo", A, "G1"),
                 CoreViewJpaProjectionMapper.toEstudianteContexto(HydratedViewRow.of(UvEstudianteEntity.class,
-                        cols("id", B, "idUsuario", C, "numeroIdentificacion", 1037, "nombreCompleto", "Ana",
+                        cols("id", B, "idUsuario", C, "numeroIdentificacion", "1037", "nombreCompleto", "Ana",
                                 "estaActivoUsuario", Boolean.TRUE, "idInstitucion", A, "nombreInstitucion", "UCO",
                                 "idFacultad", B, "nombreFacultad", "Ingenieria", "idPrograma", C,
                                 "nombrePrograma", "Sistemas", "idPlanEstudio", D, "inpPlanEstudio", 77,
@@ -221,7 +221,7 @@ class ViewEntityProjectionMappingTest {
     }
 
     private static Map<String, Object> docenteColumns() {
-        return cols("id", A, "idUsuario", E, "numeroIdentificacion", 1037, "nombreCompleto", "Luz Mar",
+        return cols("id", A, "idUsuario", E, "numeroIdentificacion", "1037", "nombreCompleto", "Luz Mar",
                 "estaActivoUsuario", Boolean.TRUE, "idInstitucion", A, "nombreInstitucion", "UCO",
                 "idFacultad", E, "nombreFacultad", "Ingenieria", "idPrograma", B, "nombrePrograma", "Sistemas",
                 "idPlanEstudio", A, "inpPlanEstudio", 77, "idAsignatura", C, "nombreAsignatura", "Calculo",

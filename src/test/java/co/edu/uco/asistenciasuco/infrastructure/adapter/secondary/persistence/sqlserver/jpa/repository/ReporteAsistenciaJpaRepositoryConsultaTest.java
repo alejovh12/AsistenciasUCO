@@ -45,8 +45,8 @@ class ReporteAsistenciaJpaRepositoryConsultaTest {
         when(query.setParameter(anyString(), any())).thenReturn(query);
         final LocalDateTime t = LocalDateTime.of(2026, 11, 23, 13, 0);
         when(query.getResultList()).thenReturn(List.of(
-                new ReporteAsistenciaQueryRow(1, "G", 2, "S2", t, t.plusHours(2), 1950000003, "Persona", "p@x", null, null, true),
-                new ReporteAsistenciaQueryRow(1, "G", 3, "S3", t, t.plusHours(2), 1950000003, "Persona", "p@x", Boolean.TRUE, null, false)));
+                new ReporteAsistenciaQueryRow(1, "G", 2, "S2", t, t.plusHours(2), "1950000003", "Persona", "p@x", null, null, true),
+                new ReporteAsistenciaQueryRow(1, "G", 3, "S3", t, t.plusHours(2), "1950000003", "Persona", "p@x", Boolean.TRUE, null, false)));
 
         final List<ReporteAsistenciaRow> filas = new ReporteAsistenciaJpaRepository(entityManager)
                 .consultarReporteAsistenciaGrupo(UUID.randomUUID());

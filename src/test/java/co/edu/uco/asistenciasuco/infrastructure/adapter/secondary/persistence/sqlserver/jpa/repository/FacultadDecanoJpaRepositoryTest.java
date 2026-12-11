@@ -69,7 +69,7 @@ class FacultadDecanoJpaRepositoryTest {
     void T_104_PAT_01_estudiantes_enlaza_filtros_y_mapea_total() {
         when(query.getResultList()).thenReturn(List.of(
                 entidad(SpEstudianteFacultadPaginadoEntity.class, Map.of("idEstudiante", ESTUDIANTE,
-                        "numeroIdentificacion", 1017000111, "nombreCompleto", "Ana Ruiz", "estaActivoUsuario", true,
+                        "numeroIdentificacion", "1017000111", "nombreCompleto", "Ana Ruiz", "estaActivoUsuario", true,
                         "programas", "Sistemas, Industrial", "totalGrupos", 3, "totalRegistros", 21,
                         "codigoTipoIdentificacion", "CC ")),
                 entidad(SpEstudianteFacultadPaginadoEntity.class, Map.of("idEstudiante", UUID.randomUUID()))));
@@ -107,7 +107,7 @@ class FacultadDecanoJpaRepositoryTest {
     void T_105_PAT_01_detalle_enlaza_estudiante_y_mapea_matriculas() {
         final UUID grupo = UUID.randomUUID();
         when(query.getResultList()).thenReturn(List.of(entidad(SpMatriculaEstudianteFacultadEntity.class, Map.of(
-                "idGrupo", grupo, "idEstudiante", ESTUDIANTE, "numeroIdentificacion", 1017000111,
+                "idGrupo", grupo, "idEstudiante", ESTUDIANTE, "numeroIdentificacion", "1017000111",
                 "inpPlanEstudio", 20241, "estaActivoEstudiante", true))));
 
         final var matriculas = repository.consultarDetalleEstudiante(EJECUTOR, ESTUDIANTE);

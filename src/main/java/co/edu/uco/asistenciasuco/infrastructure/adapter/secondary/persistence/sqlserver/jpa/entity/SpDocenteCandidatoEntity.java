@@ -12,7 +12,7 @@ public class SpDocenteCandidatoEntity {
     @Id @Column(name = "idDocente") private UUID idDocente;
     @Column(name = "idUsuario") private UUID idUsuario;
     @Column(name = "codigoTipoIdentificacion") private String codigoTipoIdentificacion;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "nombreCompleto") private String nombreCompleto;
 
     protected SpDocenteCandidatoEntity() { }
@@ -20,6 +20,6 @@ public class SpDocenteCandidatoEntity {
     public UUID idDocente() { return idDocente; }
     public UUID idUsuario() { return idUsuario; }
     public String codigoTipoIdentificacion() { return codigoTipoIdentificacion; }
-    public Integer numeroIdentificacion() { return numeroIdentificacion; }
+    public String numeroIdentificacion() { return numeroIdentificacion; }
     public String nombreCompleto() { return nombreCompleto; }
 }

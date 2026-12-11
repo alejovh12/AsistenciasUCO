@@ -150,12 +150,12 @@ class GrupoJpaCommandPatternTest {
     @Test
     void GRP_PAT_003_registrar_estudiante_usa_el_provider_publico_y_propaga_ejecutor_y_tipo_identificacion() {
         command.registrarEstudianteEnGrupo(new RegistrarEstudianteRepositoryDTO(
-                TIPO_IDENTIFICACION, 123456, "PEREZ", "GOMEZ", "ANA", "MARIA",
+                TIPO_IDENTIFICACION, "123456", "PEREZ", "GOMEZ", "ANA", "MARIA",
                 "ana@example.test", GRUPO, EJECUTOR));
 
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_registrar_estudiante_en_grupo"));
         verify(query).setParameter("idTipoIdIdentificacion", TIPO_IDENTIFICACION);
-        verify(query).setParameter("numeroIdentificacion", 123456);
+        verify(query).setParameter("numeroIdentificacion", "123456");
         verify(query).setParameter("primerApellido", "PEREZ");
         verify(query).setParameter("segundoApellido", "GOMEZ");
         verify(query).setParameter("primerNombre", "ANA");
@@ -173,7 +173,7 @@ class GrupoJpaCommandPatternTest {
         when(query.getResultList()).thenThrow(new PersistenceException("Could not find stored procedure"));
 
         final var registrarEstudianteRepositoryDTO = new RegistrarEstudianteRepositoryDTO(
-                        TIPO_IDENTIFICACION, 123456, "PEREZ", "GOMEZ", "ANA", "MARIA",
+                        TIPO_IDENTIFICACION, "123456", "PEREZ", "GOMEZ", "ANA", "MARIA",
                         "ana@example.test", GRUPO, EJECUTOR);
         final DatabaseOperationException exception = assertThrows(DatabaseOperationException.class,
                 () -> command.registrarEstudianteEnGrupo(registrarEstudianteRepositoryDTO));

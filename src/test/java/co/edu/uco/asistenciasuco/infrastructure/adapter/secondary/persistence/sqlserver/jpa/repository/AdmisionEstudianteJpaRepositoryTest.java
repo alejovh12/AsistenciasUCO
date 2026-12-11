@@ -67,7 +67,7 @@ class AdmisionEstudianteJpaRepositoryTest {
     }
 
     private static AdmisionEstudianteCommand orden() {
-        return new AdmisionEstudianteCommand(TIPO, 1017123456, "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", PROGRAMA, ADMIN);
+        return new AdmisionEstudianteCommand(TIPO, "1017123456", "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", PROGRAMA, ADMIN);
     }
 
     private static Object[] fila(final boolean exitoso, final String tecnico, final Object idUsuario, final Object idEstudiante,
@@ -86,7 +86,7 @@ class AdmisionEstudianteJpaRepositoryTest {
         verify(manager).createNativeQuery(AdmisionEstudianteJpaRepository.SQL_ADMITIR);
         assertTrue(AdmisionEstudianteJpaRepository.SQL_ADMITIR.contains("usp_admitir_estudiante"));
         verify(query).setParameter("idTipoIdIdentificacion", TIPO);
-        verify(query).setParameter("numeroIdentificacion", 1017123456);
+        verify(query).setParameter("numeroIdentificacion", "1017123456");
         verify(query).setParameter("primerNombre", "Ana");
         verify(query).setParameter("segundoNombre", null);
         verify(query).setParameter("primerApellido", "Perez");
@@ -148,7 +148,7 @@ class AdmisionEstudianteJpaRepositoryTest {
         assertThrows(CrosscuttingException.class, () -> admision3.admitir(null));
         final var admision2 = admision();
         final var admisionEstudianteCommand = new AdmisionEstudianteCommand(
-                TIPO, 1, "Ana", null, "Perez", null, "a@uco.edu.co", PROGRAMA, null);
+                TIPO, "1", "Ana", null, "Perez", null, "a@uco.edu.co", PROGRAMA, null);
         assertThrows(CrosscuttingException.class, () -> admision2.admitir(admisionEstudianteCommand));
         verify(manager, never()).createNativeQuery(anyString());
         assertThrows(NullPointerException.class, () -> new AdmisionEstudianteJpaRepository(null));

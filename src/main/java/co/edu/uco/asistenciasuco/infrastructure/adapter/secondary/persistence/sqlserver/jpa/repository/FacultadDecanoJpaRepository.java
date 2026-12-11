@@ -147,8 +147,8 @@ public class FacultadDecanoJpaRepository implements FacultadDecanoQueryPort {
         return totalRegistros == null ? 0 : totalRegistros;
     }
 
-    private static String texto(final Integer numero) {
-        return numero == null ? null : String.valueOf(numero);
+    private static String texto(final String numero) {
+        return numero == null ? null : numero.strip();
     }
 
     /** El SP rechaza la paginacion fuera de rango con DBCODE=PAG_001: es una entrada invalida (400). */

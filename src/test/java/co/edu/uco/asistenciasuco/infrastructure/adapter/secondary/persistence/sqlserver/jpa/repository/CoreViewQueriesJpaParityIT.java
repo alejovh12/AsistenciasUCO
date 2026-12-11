@@ -125,7 +125,7 @@ class CoreViewQueriesJpaParityIT {
         final List<Object> expected = before.getFirst();
         final UUID id = (UUID) expected.get(0);
         final UUID type = (UUID) expected.get(1);
-        final Integer number = (Integer) expected.get(2);
+        final String number = (String) expected.get(2);
         final String email = (String) expected.get(5);
 
         assertEquals(expected, userJpa(usuarios.consultarUsuarioPorId(id).orElseThrow()));
@@ -256,7 +256,7 @@ class CoreViewQueriesJpaParityIT {
         final List<Object> expectedStudent = before.getFirst();
         final var filtered = estudiantes.consultarEstudiantes(new ConsultarEstudiantesRepositoryDTO(
                 (UUID) expectedStudent.get(2),
-                (Integer) expectedStudent.get(3),
+                (String) expectedStudent.get(3),
                 (String) expectedStudent.get(8),
                 (String) expectedStudent.get(9),
                 null, null, null, null,

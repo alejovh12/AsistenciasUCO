@@ -9,7 +9,7 @@ import java.util.UUID;
 @Entity
 public class SpEstudianteFacultadPaginadoEntity {
     @Id @Column(name = "idEstudiante") private UUID idEstudiante;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "nombreCompleto") private String nombreCompleto;
     @Column(name = "correo") private String correo;
     @Column(name = "estaActivoUsuario") private Boolean estaActivoUsuario;
@@ -26,7 +26,7 @@ public class SpEstudianteFacultadPaginadoEntity {
         return idEstudiante;
     }
 
-    public Integer numeroIdentificacion() {
+    public String numeroIdentificacion() {
         return numeroIdentificacion;
     }
 

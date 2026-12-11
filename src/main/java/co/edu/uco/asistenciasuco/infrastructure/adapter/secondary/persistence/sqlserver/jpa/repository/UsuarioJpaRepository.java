@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.UsuarioIdentidadRepositoryProjection;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.UsuarioRepositoryPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.mapper.CoreViewJpaProjectionMapper;
@@ -59,15 +60,15 @@ public class UsuarioJpaRepository implements UsuarioRepositoryPort {
 
     @Override
     public Optional<UsuarioIdentidadRepositoryProjection> consultarUsuarioPorIdentificacion(
-            final UUID tipoIdentificacionId, final Integer numeroIdentificacion) {
+            final UUID tipoIdentificacionId, final String numeroIdentificacion) {
         return consultarPorIdentificacion(tipoIdentificacionId, numeroIdentificacion);
     }
 
     @Override
     public Optional<UsuarioIdentidadRepositoryProjection> consultarUsuarioPorNumeroIdentificacion(
-            final Integer numeroIdentificacion) {
+            final String numeroIdentificacion) {
         return first(HQL_POR_NUMERO_IDENTIFICACION,
-                query -> query.setParameter(PARAM_NUMERO_IDENTIFICACION, numeroIdentificacion),
+                query -> query.setParameter(PARAM_NUMERO_IDENTIFICACION, NumeroIdentificacion.normalizar(numeroIdentificacion)),
                 "consultarUsuarioPorNumeroIdentificacion",
                 "No fue posible consultar el usuario por numero de identificacion.");
     }
@@ -83,9 +84,9 @@ public class UsuarioJpaRepository implements UsuarioRepositoryPort {
     }
 
     private Optional<UsuarioIdentidadRepositoryProjection> consultarPorIdentificacion(
-            final UUID tipoIdentificacionId, final Integer numeroIdentificacion) {
+            final UUID tipoIdentificacionId, final String numeroIdentificacion) {
         return first(HQL_POR_IDENTIFICACION, query -> query.setParameter("tipoIdentificacionId", tipoIdentificacionId)
-                        .setParameter(PARAM_NUMERO_IDENTIFICACION, numeroIdentificacion),
+                        .setParameter(PARAM_NUMERO_IDENTIFICACION, NumeroIdentificacion.normalizar(numeroIdentificacion)),
                 "consultarUsuarioPorIdentificacion", "No fue posible consultar el usuario por identificacion.");
     }
 

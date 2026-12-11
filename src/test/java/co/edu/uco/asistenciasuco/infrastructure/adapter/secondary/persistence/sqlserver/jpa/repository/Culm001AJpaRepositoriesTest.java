@@ -73,12 +73,12 @@ class Culm001AJpaRepositoriesTest {
         when(query.getResultList()).thenReturn(java.util.Collections.<Object>singletonList(new Object[]{estudiante.toString(), "Ana ", null, "Perez", "Gomez",
                 "ANA PEREZ GOMEZ", 1017123456, "a***@uco.edu.co", null}));
 
-        final var encontrado = grupos().buscarEstudiantePorDocumento(grupo, tipo, 1017123456, ACTOR).orElseThrow();
+        final var encontrado = grupos().buscarEstudiantePorDocumento(grupo, tipo, "1017123456", ACTOR).orElseThrow();
 
         verify(manager).createNativeQuery(GrupoJpaRepository.SQL_BUSCAR_ESTUDIANTE_POR_DOCUMENTO);
         verify(query).setParameter("idGrupo", grupo);
         verify(query).setParameter("idTipoIdentificacion", tipo);
-        verify(query).setParameter("numeroIdentificacion", 1017123456);
+        verify(query).setParameter("numeroIdentificacion", "1017123456");
         verify(query).setParameter("idUsuarioEjecutor", ACTOR);
         verify(query).setParameter("idCorrelacion", CORRELACION);
         assertEquals(estudiante, encontrado.idEstudiante());
@@ -91,14 +91,14 @@ class Culm001AJpaRepositoriesTest {
     @Test
     void busqueda_sin_filas_es_vacia_no_titular_es_403_y_columnas_distintas_fallan() {
         when(query.getResultList()).thenReturn(List.of());
-        assertTrue(grupos().buscarEstudiantePorDocumento(UUID.randomUUID(), UUID.randomUUID(), 123456, ACTOR).isEmpty());
+        assertTrue(grupos().buscarEstudiantePorDocumento(UUID.randomUUID(), UUID.randomUUID(), "123456", ACTOR).isEmpty());
 
         when(query.getResultList()).thenThrow(new PersistenceException("x", new RuntimeException("DBCODE=SEC_002|no titular")));
         final var grupos2 = grupos();
         final var uuid = UUID.randomUUID();
         final var uuid2 = UUID.randomUUID();
         assertThrows(ForbiddenException.class,
-                () -> grupos2.buscarEstudiantePorDocumento(uuid, uuid2, 123456, ACTOR));
+                () -> grupos2.buscarEstudiantePorDocumento(uuid, uuid2, "123456", ACTOR));
 
         final Query corta = mock(Query.class, RETURNS_SELF);
         when(corta.getResultList()).thenReturn(java.util.Collections.<Object>singletonList(new Object[8]));
@@ -107,22 +107,22 @@ class Culm001AJpaRepositoriesTest {
         final var idGrupo = UUID.randomUUID();
         final var idEstudiante = UUID.randomUUID();
         assertInstanceOf(IllegalStateException.class, assertThrows(DatabaseOperationException.class,
-                () -> gruposRepo.buscarEstudiantePorDocumento(idGrupo, idEstudiante, 123456, ACTOR)).getCause());
+                () -> gruposRepo.buscarEstudiantePorDocumento(idGrupo, idEstudiante, "123456", ACTOR)).getCause());
     }
 
     @Test
     void busqueda_y_consultas_de_grupo_sin_datos_obligatorios_no_llegan_a_la_db() {
         final GrupoJpaRepository repository = grupos();
         final var uuid7 = UUID.randomUUID();
-        assertThrows(CrosscuttingException.class, () -> repository.buscarEstudiantePorDocumento(null, uuid7, 1, ACTOR));
+        assertThrows(CrosscuttingException.class, () -> repository.buscarEstudiantePorDocumento(null, uuid7, "1", ACTOR));
         final var uuid6 = UUID.randomUUID();
-        assertThrows(CrosscuttingException.class, () -> repository.buscarEstudiantePorDocumento(uuid6, null, 1, ACTOR));
+        assertThrows(CrosscuttingException.class, () -> repository.buscarEstudiantePorDocumento(uuid6, null, "1", ACTOR));
         final var uuid4 = UUID.randomUUID();
         final var uuid5 = UUID.randomUUID();
         assertThrows(CrosscuttingException.class, () -> repository.buscarEstudiantePorDocumento(uuid4, uuid5, null, ACTOR));
         final var uuid2 = UUID.randomUUID();
         final var uuid3 = UUID.randomUUID();
-        assertThrows(CrosscuttingException.class, () -> repository.buscarEstudiantePorDocumento(uuid2, uuid3, 1, null));
+        assertThrows(CrosscuttingException.class, () -> repository.buscarEstudiantePorDocumento(uuid2, uuid3, "1", null));
         assertThrows(CrosscuttingException.class, () -> repository.consultarGrupos(null));
         assertThrows(CrosscuttingException.class, () -> repository.consultarEstudiantesGrupo(null, ACTOR));
         final var uuid = UUID.randomUUID();

@@ -59,7 +59,7 @@ class EstudianteJpaQueryContractTest {
     }
 
     private static ConsultarEstudiantesRepositoryDTO dto(final int page, final int size) {
-        return new ConsultarEstudiantesRepositoryDTO(TIPO, 12345678, "Ana", "ana@", UUID.randomUUID(), null, null, null,
+        return new ConsultarEstudiantesRepositoryDTO(TIPO, "12345678", "Ana", "ana@", UUID.randomUUID(), null, null, null,
                 Boolean.TRUE, page, size, ACTOR);
     }
 
@@ -99,7 +99,7 @@ class EstudianteJpaQueryContractTest {
         final var e = pagina.items().getFirst();
         assertEquals(ESTUDIANTE, e.id());
         assertEquals(TIPO, e.tipoIdentificacionId());
-        assertEquals(12345678, e.numeroIdentificacion());
+        assertEquals("12345678", e.numeroIdentificacion());
         assertEquals("Perez", e.primerApellido());
         assertNull(e.segundoApellido());
         assertEquals("ana@uco.edu.co", e.correo());
@@ -217,7 +217,7 @@ class EstudianteJpaQueryContractTest {
 
         final var pagina = repository.consultarEstudiantes(dto(0, 20));
 
-        assertEquals(98765432, pagina.items().getFirst().numeroIdentificacion());
+        assertEquals("98765432", pagina.items().getFirst().numeroIdentificacion());
         assertFalse(pagina.items().getFirst().estaActivoUsuario());
         assertEquals(0, pagina.totalItems());
     }

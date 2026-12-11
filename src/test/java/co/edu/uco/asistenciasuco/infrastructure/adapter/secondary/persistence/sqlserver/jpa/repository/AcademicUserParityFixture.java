@@ -87,8 +87,8 @@ final class AcademicUserParityFixture {
         return token.toLowerCase().replace(IT_PREFIX.toLowerCase(), IT_EMAIL_PREFIX) + IT_EMAIL_DOMAIN;
     }
 
-    int numeroIdentificacionUnico() {
-        return ThreadLocalRandom.current().nextInt(800_000_000, 899_999_999);
+    String numeroIdentificacionUnico() {
+        return String.valueOf(ThreadLocalRandom.current().nextInt(800_000_000, 899_999_999));
     }
 
     int codigoEnteroUnico() {

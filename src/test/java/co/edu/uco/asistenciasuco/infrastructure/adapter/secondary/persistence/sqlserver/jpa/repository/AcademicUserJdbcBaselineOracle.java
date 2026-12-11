@@ -207,7 +207,7 @@ public final class AcademicUserJdbcBaselineOracle {
 
     public CanonicalProcedureResult crearDecano(
             final UUID idDecano,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerNombre,
             final String segundoNombre,
             final String primerApellido,

@@ -11,7 +11,7 @@ import java.util.UUID;
 public class SpAlertaTempranaEntity {
     @Id @Column(name = "idEstudiante") private UUID idEstudiante;
     @Column(name = "nombreCompleto") private String nombreCompleto;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "correo") private String correo;
     @Column(name = "totalMatriculasActivas") private Integer totalMatriculasActivas;
     @Column(name = "porcentajeInasistencia") private BigDecimal porcentajeInasistencia;
@@ -31,7 +31,7 @@ public class SpAlertaTempranaEntity {
         return nombreCompleto;
     }
 
-    public Integer numeroIdentificacion() {
+    public String numeroIdentificacion() {
         return numeroIdentificacion;
     }
 

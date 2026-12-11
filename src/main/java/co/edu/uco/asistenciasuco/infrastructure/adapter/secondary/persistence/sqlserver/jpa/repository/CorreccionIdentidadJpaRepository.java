@@ -73,6 +73,6 @@ public class CorreccionIdentidadJpaRepository implements CorreccionIdentidadComm
         }
         final Object numero = extras.get(2);
         return new ResultadoCorreccionIdentidad(idUsuario, extras.get(1) == null ? null : String.valueOf(extras.get(1)),
-                numero instanceof Number n ? Integer.valueOf(n.intValue()) : null);
+                numero == null ? null : String.valueOf(numero).strip());
     }
 }

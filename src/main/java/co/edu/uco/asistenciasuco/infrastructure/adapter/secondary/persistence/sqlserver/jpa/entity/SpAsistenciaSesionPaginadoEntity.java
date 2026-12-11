@@ -13,7 +13,7 @@ public class SpAsistenciaSesionPaginadoEntity {
     @Column(name = "idSesion") private UUID idSesion;
     @Column(name = "nombreSesion") private String nombreSesion;
     @Column(name = "idEstudiante") private UUID idEstudiante;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "nombreCompleto") private String nombreCompleto;
     @Column(name = "asistio") private Boolean asistio;
     @Column(name = "codigoRazonCausa") private String codigoRazonCausa;
@@ -41,7 +41,7 @@ public class SpAsistenciaSesionPaginadoEntity {
         return idEstudiante;
     }
 
-    public Integer numeroIdentificacion() {
+    public String numeroIdentificacion() {
         return numeroIdentificacion;
     }
 

@@ -404,9 +404,9 @@ class AsistenciaRepositorySqlServerIT {
         return id;
     }
 
-    private int numeroIdentificacionLibre() {
+    private String numeroIdentificacionLibre() {
         for (int intento = 0; intento < 50; intento++) {
-            final int candidato = 1_900_000_000 + RANDOM.nextInt(200_000_000);
+            final String candidato = String.valueOf(1_900_000_000 + RANDOM.nextInt(200_000_000));
             final Integer usados = jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM dbo.Usuario WHERE numeroIdentificacion = ?", Integer.class, candidato);
             if (usados != null && usados == 0) {

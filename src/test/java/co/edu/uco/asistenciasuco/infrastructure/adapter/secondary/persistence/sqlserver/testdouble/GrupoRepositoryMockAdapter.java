@@ -55,7 +55,7 @@ public final class GrupoRepositoryMockAdapter implements GrupoRepositoryPort {
 
     @Override
     public java.util.Optional<co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.EstudianteBusquedaRepositoryProjection> buscarEstudiantePorDocumento(
-            final UUID grupoId, final UUID tipoIdentificacionId, final Integer numeroIdentificacion, final UUID usuarioEjecutor) {
+            final UUID grupoId, final UUID tipoIdentificacionId, final String numeroIdentificacion, final UUID usuarioEjecutor) {
         return java.util.Optional.empty();
     }
 }

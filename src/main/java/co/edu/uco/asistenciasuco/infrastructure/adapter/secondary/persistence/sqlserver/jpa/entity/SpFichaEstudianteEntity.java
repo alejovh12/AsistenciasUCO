@@ -10,7 +10,7 @@ import java.util.UUID;
 public class SpFichaEstudianteEntity {
     @Id @Column(name = "idEstudiante") private UUID idEstudiante;
     @Column(name = "tipoIdentificacion") private String tipoIdentificacion;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "primerNombre") private String primerNombre;
     @Column(name = "segundoNombre") private String segundoNombre;
     @Column(name = "primerApellido") private String primerApellido;
@@ -32,7 +32,7 @@ public class SpFichaEstudianteEntity {
         return tipoIdentificacion;
     }
 
-    public Integer numeroIdentificacion() {
+    public String numeroIdentificacion() {
         return numeroIdentificacion;
     }
 

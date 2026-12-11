@@ -63,15 +63,11 @@ public class PerfilUsuarioJpaRepository implements PerfilUsuarioQueryPort {
                             .map(fila -> new VinculoUsuarioProjection(texto(fila[12]), NativeRowValues.uuid(fila[13]), texto(fila[14]),
                                     texto(fila[15]), Boolean.TRUE.equals(fila[16])))
                             .toList();
-                    return Optional.of(new PerfilUsuarioProjection(NativeRowValues.uuid(f[0]), texto(f[1]), texto(f[2]), entero(f[3]),
+                    return Optional.of(new PerfilUsuarioProjection(NativeRowValues.uuid(f[0]), texto(f[1]), texto(f[2]), texto(f[3]),
                             texto(f[4]), texto(f[5]), texto(f[6]), texto(f[7]), texto(f[8]), texto(f[9]),
                             Boolean.TRUE.equals(f[10]), Boolean.TRUE.equals(f[11]), vinculos));
                 }
         );
-    }
-
-    private static Integer entero(final Object valor) {
-        return valor == null ? null : ((Number) valor).intValue();
     }
 
     private static String texto(final Object valor) {

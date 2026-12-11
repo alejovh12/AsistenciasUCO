@@ -84,7 +84,7 @@ class AltaCompuestaJpaCommandPatternTest {
         assertEquals("Facultad de Ingenieria", resultado.nombreFacultad());
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_crear_decano_con_facultad"));
         verify(query).setParameter("idDecano", DECANO);
-        verify(query).setParameter("numeroIdentificacion", 7);
+        verify(query).setParameter("numeroIdentificacion", "7");
         verify(query).setParameter("primerNombre", "ANA");
         verify(query).setParameter("segundoNombre", null);
         verify(query).setParameter("primerApellido", "PEREZ");
@@ -221,7 +221,7 @@ class AltaCompuestaJpaCommandPatternTest {
     }
 
     private static CrearDecanoConFacultadCommand comandoDecano() {
-        return new CrearDecanoConFacultadCommand(DECANO, TIPO_ID, 7, "ANA", null, "PEREZ", null, "ana@example.test",
+        return new CrearDecanoConFacultadCommand(DECANO, TIPO_ID, "7", "ANA", null, "PEREZ", null, "ana@example.test",
                 "Facultad de Ingenieria", "ING", INSTITUCION, EJECUTOR);
     }
 

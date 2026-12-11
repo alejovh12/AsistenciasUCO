@@ -65,7 +65,7 @@ class DecanoJpaCommandPatternTest {
 
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_crear_decano"));
         verify(query).setParameter("idDecano", DECANO);
-        verify(query).setParameter("numeroIdentificacion", 7);
+        verify(query).setParameter("numeroIdentificacion", "7");
         verify(query).setParameter("idFacultad", FACULTAD);
         verify(query).setParameter("nombreFacultad", "FACULTAD PRUEBA");
         verify(query).setParameter("password", (Object) null);
@@ -100,7 +100,7 @@ class DecanoJpaCommandPatternTest {
     }
 
     private static CrearDecanoCommand comando() {
-        return new CrearDecanoCommand(DECANO, TIPO_IDENTIFICACION, 7, "ANA", null, "PEREZ", null,
+        return new CrearDecanoCommand(DECANO, TIPO_IDENTIFICACION, "7", "ANA", null, "PEREZ", null,
                 "ana@example.test", FACULTAD, "FACULTAD PRUEBA", EJECUTOR);
     }
 }

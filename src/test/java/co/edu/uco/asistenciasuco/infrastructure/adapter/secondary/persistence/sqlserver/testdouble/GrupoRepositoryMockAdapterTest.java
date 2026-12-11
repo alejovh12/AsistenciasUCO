@@ -50,7 +50,7 @@ class GrupoRepositoryMockAdapterTest {
     @Test
     void registrarEstudianteEnGrupo_retorna_mensaje_fijo() {
         final RegistrarEstudianteRepositoryProjection resultado = adapter.registrarEstudianteEnGrupo(
-                new RegistrarEstudianteRepositoryDTO(UUID.randomUUID(), 123456789, "PEREZ", "GOMEZ",
+                new RegistrarEstudianteRepositoryDTO(UUID.randomUUID(), "123456789", "PEREZ", "GOMEZ",
                         "ANA", "MARIA", "ana@uco.edu.co", UUID.randomUUID(), UUID.randomUUID()));
 
         assertEquals("Estudiante registrado correctamente.", resultado.getMensajeUsuario());
@@ -61,6 +61,6 @@ class GrupoRepositoryMockAdapterTest {
         assertTrue(adapter.consultarGrupos(UUID.randomUUID()).isEmpty());
         assertTrue(adapter.consultarEstudiantesGrupo(UUID.randomUUID(), UUID.randomUUID()).isEmpty());
         assertEquals(List.of(), adapter.consultarGrupos(UUID.randomUUID()));
-        assertTrue(adapter.buscarEstudiantePorDocumento(UUID.randomUUID(), UUID.randomUUID(), 123456, UUID.randomUUID()).isEmpty());
+        assertTrue(adapter.buscarEstudiantePorDocumento(UUID.randomUUID(), UUID.randomUUID(), "123456", UUID.randomUUID()).isEmpty());
     }
 }

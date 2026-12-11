@@ -148,7 +148,7 @@ class CoordinadorIndicadoresJpaRepositoryTest {
         final SpAlertaTempranaEntity fila = mock(SpAlertaTempranaEntity.class);
         when(fila.idEstudiante()).thenReturn(ESTUDIANTE);
         when(fila.nombreCompleto()).thenReturn("Ana Perez");
-        when(fila.numeroIdentificacion()).thenReturn(1017000001);
+        when(fila.numeroIdentificacion()).thenReturn("1017000001");
         when(fila.correo()).thenReturn("ana@uco.edu.co");
         when(fila.totalMatriculasActivas()).thenReturn(2);
         when(fila.porcentajeInasistencia()).thenReturn(new BigDecimal("66.67"));
@@ -217,7 +217,7 @@ class CoordinadorIndicadoresJpaRepositoryTest {
         final SpFichaEstudianteEntity fila = mock(SpFichaEstudianteEntity.class);
         when(fila.idEstudiante()).thenReturn(ESTUDIANTE);
         when(fila.tipoIdentificacion()).thenReturn("CC");
-        when(fila.numeroIdentificacion()).thenReturn(1017000001);
+        when(fila.numeroIdentificacion()).thenReturn("1017000001");
         when(fila.nombreCompleto()).thenReturn("Ana Perez");
         when(fila.correo()).thenReturn("ana@uco.edu.co");
         when(fila.estaActivoUsuario()).thenReturn(Boolean.TRUE);
