@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.tipoidentificacion.consultartiposidentificacion.usecase.mapper;
 
+import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.ReglaNumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.TipoIdentificacionDomain;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.TipoIdentificacionRepositoryProjection;
 import co.edu.uco.asistenciasuco.crosscutting.util.ObjectHelper;
@@ -28,7 +29,8 @@ public final class ConsultarTiposIdentificacionRepositoryMapper {
             resultado.add(TipoIdentificacionDomain.reconstruir(
                     entity.getId(),
                     entity.getTipoIdentificacion(),
-                    entity.getNombre()
+                    entity.getNombre(),
+                    new ReglaNumeroIdentificacion(entity.getAdmiteLetras(), entity.getLongitudMinima(), entity.getLongitudMaxima())
             ));
         }
 

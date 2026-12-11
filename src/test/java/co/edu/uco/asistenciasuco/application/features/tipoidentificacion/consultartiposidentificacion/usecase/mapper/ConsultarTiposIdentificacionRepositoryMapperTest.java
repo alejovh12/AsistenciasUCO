@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.tipoidentificacion.consultartiposidentificacion.usecase.mapper;
 
+import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.ReglaNumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.features.tipoidentificacion.domain.TipoIdentificacionDomain;
 import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.TipoIdentificacionRepositoryProjection;
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,16 @@ class ConsultarTiposIdentificacionRepositoryMapperTest {
         assertEquals(id, resultado.get(0).getId());
         assertEquals("CC", resultado.get(0).getTipoIdentificacion());
         assertEquals("Cedula", resultado.get(0).getNombre());
+    }
+
+    @Test
+    void toDomains_preserva_la_regla_de_formato_del_numero_td006b() {
+        final List<TipoIdentificacionDomain> resultado = ConsultarTiposIdentificacionRepositoryMapper.toDomains(List.of(
+                new TipoIdentificacionRepositoryProjection(UUID.fromString("13641bab-e3cd-485c-b275-47e7b731e18c"),
+                        "CC", "Cedula", Boolean.FALSE, 6, 10)
+        ));
+
+        assertEquals(new ReglaNumeroIdentificacion(Boolean.FALSE, 6, 10), resultado.get(0).getRegla());
     }
 
     @Test

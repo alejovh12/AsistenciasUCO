@@ -20,15 +20,14 @@ public final class TipoIdentificacionDomain {
     private final UUID id;
     private final String tipoIdentificacion;
     private final String nombre;
+    private final ReglaNumeroIdentificacion regla;
 
-    private TipoIdentificacionDomain(
-            final UUID id,
-            final String tipoIdentificacion,
-            final String nombre
-    ) {
+    private TipoIdentificacionDomain(final UUID id, final String tipoIdentificacion, final String nombre,
+                                     final ReglaNumeroIdentificacion regla) {
         this.id = id;
         this.tipoIdentificacion = tipoIdentificacion;
         this.nombre = nombre;
+        this.regla = regla;
     }
 
     public static TipoIdentificacionDomain reconstruir(
@@ -36,11 +35,16 @@ public final class TipoIdentificacionDomain {
             final String tipoIdentificacion,
             final String nombre
     ) {
-        return new TipoIdentificacionDomain(
-                validarId(id),
-                validarCodigo(tipoIdentificacion),
-                validarNombre(nombre)
-        );
+        return reconstruir(id, tipoIdentificacion, nombre, ReglaNumeroIdentificacion.SIN_REGLA);
+    }
+
+    /**
+     * TD-006B: incluye la regla de formato del numero del tipo; NULL equivale a {@link ReglaNumeroIdentificacion#SIN_REGLA}.
+     */
+    public static TipoIdentificacionDomain reconstruir(final UUID id, final String tipoIdentificacion, final String nombre,
+                                                       final ReglaNumeroIdentificacion regla) {
+        return new TipoIdentificacionDomain(validarId(id), validarCodigo(tipoIdentificacion), validarNombre(nombre),
+                Objects.requireNonNullElse(regla, ReglaNumeroIdentificacion.SIN_REGLA));
     }
 
     private static UUID validarId(final UUID id) {
@@ -85,6 +89,10 @@ public final class TipoIdentificacionDomain {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public ReglaNumeroIdentificacion getRegla() {
+        return regla;
     }
 
     @Override

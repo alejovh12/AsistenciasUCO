@@ -48,4 +48,13 @@ class TipoIdentificacionDomainTest {
         assertEquals(primero, segundo);
         assertEquals(primero.hashCode(), segundo.hashCode());
     }
+
+    @Test
+    void reconstruir_transporta_la_regla_de_formato_del_numero_td006b() {
+        final ReglaNumeroIdentificacion regla = new ReglaNumeroIdentificacion(Boolean.TRUE, 5, 20);
+
+        assertEquals(regla, TipoIdentificacionDomain.reconstruir(ID, "PA", "Pasaporte", regla).getRegla());
+        assertEquals(ReglaNumeroIdentificacion.SIN_REGLA, TipoIdentificacionDomain.reconstruir(ID, "PA", "Pasaporte", null).getRegla());
+        assertEquals(ReglaNumeroIdentificacion.SIN_REGLA, TipoIdentificacionDomain.reconstruir(ID, "PA", "Pasaporte").getRegla());
+    }
 }

@@ -67,7 +67,8 @@ public final class CoreViewJpaProjectionMapper {
     }
 
     public static TipoIdentificacionRepositoryProjection toTipoIdentificacion(final UvTipoIdentificacionEntity row) {
-        return new TipoIdentificacionRepositoryProjection(row.id(), row.tipoIdentificacion(), row.nombre());
+        return new TipoIdentificacionRepositoryProjection(row.id(), row.tipoIdentificacion(), row.nombre(),
+                row.admiteLetras(), row.longitudMinima(), row.longitudMaxima());
     }
 
     /**

@@ -243,7 +243,8 @@ class OpenApiGoldenPathConformanceTest {
         // E2E H-46: golden path 1.8.0, SesionV2 agrega tieneAsistencia (cambio aditivo; Sesion v1 no cambia).
         // A1 N5: golden path 1.9.0, CancelacionSesion.tipo agrega COORDINADOR (cancelacion del coordinador; cambio aditivo en una enumeracion).
         // TD-006: golden path 2.0.0, numeroIdentificacion pasa de integer a string (cambio incompatible de tipo).
-        assertEquals("2.0.0", OPEN_API.getInfo().getVersion());
+        // TD-006B: 2.1.0, solo descripciones (regla del numero de identificacion por tipo de documento).
+        assertEquals("2.1.0", OPEN_API.getInfo().getVersion());
         assertEquals(java.util.List.of("DOCENTE", "FESTIVO", "RECESO", "COORDINADOR"),
                 schema("CancelacionSesion").getProperties().get("tipo").getEnum().stream().map(String::valueOf).toList(),
                 "CancelacionSesion.tipo debe listar los cuatro tipos del catalogo");
