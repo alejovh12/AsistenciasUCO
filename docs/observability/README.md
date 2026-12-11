@@ -72,8 +72,8 @@ activos, eventos publicados y descartados. **No** forma parte de `readiness`: el
 debe sacar réplicas del balanceo. Prueba: `RealtimeHealthIndicatorTest`.
 
 `POST /api/v1/realtime/emit` (diagnóstico para ADMINISTRADOR) se conserva y se condiciona por propiedad
-(`app.adapters.realtime.emit-enabled`, verdadera por defecto): el perfil `prod` la apaga y la ruta responde 501
-`FEATURE_UNAVAILABLE`. Decisión de TD-018 (2026-12-10).
+(`app.adapters.realtime.emit-enabled`, verdadera por defecto): el perfil `prod` la apaga y la ruta responde 404
+(como si no existiera). Decisión de TD-018 (2026-12-10).
 
 ## Pendientes del outbox de notificaciones (TD-011)
 

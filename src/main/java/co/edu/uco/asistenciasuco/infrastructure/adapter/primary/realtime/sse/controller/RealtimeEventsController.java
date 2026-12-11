@@ -1,6 +1,5 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.controller;
 
-import co.edu.uco.asistenciasuco.application.exception.business.FeatureUnavailableException;
 import co.edu.uco.asistenciasuco.application.features.catalogo.resolvermensajeusuario.primaryports.ResolverMensajeUsuarioInputPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.response.MensajesExito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +10,7 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.val
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.response.RealtimeEventResponse;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.realtime.sse.contract.RealtimeStreamGateway;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.security.contract.AuthenticatedUserResolver;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.codec.ServerSentEvent;
@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import reactor.core.publisher.Flux;
 
 import java.time.Duration;
@@ -132,7 +133,7 @@ public class RealtimeEventsController {
 
     /**
      * Utilidad diagnostica restringida a ADMINISTRADOR (DEC-042, DEC-044 (5)). TD-018 (decision 2026-12-10): se conserva y se
-     * condiciona por propiedad; el perfil {@code prod} la apaga (501 {@code FEATURE_UNAVAILABLE}) para que nadie emita eventos a mano.
+     * condiciona por propiedad; el perfil {@code prod} la apaga (la ruta responde 404, como si no existiera) para que nadie emita eventos a mano.
      *
      * <p>Cuerpo validado (CULM-001 D.9-c, F-TRX-016): {@code tipo} del catalogo de eventos de
      * {@link RealtimeAudienciaPolicy}, {@code audiencia} obligatoria y autorizada por la politica para ese tipo, y
@@ -142,9 +143,9 @@ public class RealtimeEventsController {
     @PostMapping("/emit")
     public ResponseEntity<ApiDataResponse<Map<String, Object>>> emitCustomEvent(
             @RequestBody(required = false) final Map<String, Object> cuerpo
-    ) {
+    ) throws NoResourceFoundException {
         if (!emitHabilitado) {
-            throw new FeatureUnavailableException("La emisión manual de eventos en tiempo real está deshabilitada en este ambiente.");
+            throw new NoResourceFoundException(HttpMethod.POST, "api/v1/realtime/emit", "api/v1/realtime/emit");
         }
         final RealtimeEmitValidator.EventoEmitido evento = RealtimeEmitValidator.validar(cuerpo);
 
