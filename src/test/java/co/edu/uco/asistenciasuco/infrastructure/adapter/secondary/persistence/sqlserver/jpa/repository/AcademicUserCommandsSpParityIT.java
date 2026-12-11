@@ -286,7 +286,7 @@ class AcademicUserCommandsSpParityIT {
         assertEquals(firmaAntes, firmaDespues, escenario + ": el rechazo dejo escrituras (firma de conteos distinta).");
     }
 
-    /** Conteos de las tablas que escriben estos providers mas los cierres masivos auditados. */
+    /** Conteos de las tablas que escriben estos providers mas los cierres masivos ejecutados (SUCCESS); desde A1 el rechazo se audita como FAILURE y no cuenta como cierre. */
     private String firmaDeEscrituras() {
         return jdbcTemplate.queryForObject("""
                 SELECT CONCAT(
@@ -296,7 +296,7 @@ class AcademicUserCommandsSpParityIT {
                     (SELECT COUNT_BIG(*) FROM dbo.Coordinador), '|',
                     (SELECT COUNT_BIG(*) FROM dbo.Decano), '|',
                     (SELECT COUNT_BIG(*) FROM dbo.PlanEstudio), '|',
-                    (SELECT COUNT_BIG(*) FROM dbo.AuditoriaEvento WHERE action = 'CIERRE_MASIVO_PERIODO'))
+                    (SELECT COUNT_BIG(*) FROM dbo.AuditoriaEvento WHERE action = 'CIERRE_MASIVO_PERIODO' AND result = 'SUCCESS'))
                 """, String.class);
     }
 
