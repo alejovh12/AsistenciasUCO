@@ -164,6 +164,22 @@ public class NotificacionSalienteJpaRepository implements NotificacionOutboxRepo
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public List<ResumenOutboxEstado> resumenPorEstado() {
+        final String sql = "SELECT e.codigo, COUNT_BIG(*), MIN(n.creadoEn) "
+                + "FROM dbo.uv_notificacion_saliente n "
+                + "INNER JOIN dbo.uv_estado_notificacion e ON e.id = n.idEstado "
+                + "GROUP BY e.codigo";
+        final List<Object> filas = entityManager.createNativeQuery(sql).getResultList();
+        final List<ResumenOutboxEstado> resumen = new ArrayList<>();
+        for (final Object filaObj : filas) {
+            final Object[] fila = (Object[]) filaObj;
+            resumen.add(new ResumenOutboxEstado((String) fila[0], ((Number) fila[1]).longValue(), fila[2] == null ? null : toInstant(fila[2])));
+        }
+        return resumen;
+    }
+
+    @Override
     public int depurar(final int retencionDias, final int lote) {
         final UUID corrId = resolveCorrelationId();
 
