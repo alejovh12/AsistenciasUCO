@@ -241,7 +241,11 @@ class OpenApiGoldenPathConformanceTest {
     void goldenPath160DeclaraElVersionadoEl406DelStreamYElEmitSoloAdministrador() {
         // DEC-065 (2): golden path 1.7.0, Sesion y SesionV2 agregan estadoSolicitud y pendienteAprobacion (cambio aditivo).
         // E2E H-46: golden path 1.8.0, SesionV2 agrega tieneAsistencia (cambio aditivo; Sesion v1 no cambia).
-        assertEquals("1.8.0", OPEN_API.getInfo().getVersion());
+        // A1 N5: golden path 1.9.0, CancelacionSesion.tipo agrega COORDINADOR (cancelacion del coordinador; cambio aditivo en una enumeracion).
+        assertEquals("1.9.0", OPEN_API.getInfo().getVersion());
+        assertEquals(java.util.List.of("DOCENTE", "FESTIVO", "RECESO", "COORDINADOR"),
+                schema("CancelacionSesion").getProperties().get("tipo").getEnum().stream().map(String::valueOf).toList(),
+                "CancelacionSesion.tipo debe listar los cuatro tipos del catalogo");
         assertTrue(schema("SesionV2").getProperties().containsKey("tieneAsistencia") && schema("SesionV2").getRequired().contains("tieneAsistencia"),
                 "SesionV2 siempre serializa tieneAsistencia");
         assertFalse(schema("Sesion").getProperties().containsKey("tieneAsistencia"), "Sesion (v1) no cambia");

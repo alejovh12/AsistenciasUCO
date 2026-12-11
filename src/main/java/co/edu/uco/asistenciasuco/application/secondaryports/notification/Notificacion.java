@@ -48,6 +48,8 @@ public record Notificacion(
     public static final String TIPO_CANCELACION_APROBADA = "CANCELACION_APROBADA";
     /** CULM-001 C.1: el resolutor rechazo la cancelacion (aviso al docente). */
     public static final String TIPO_CANCELACION_RECHAZADA = "CANCELACION_RECHAZADA";
+    /** A1: la cancelacion por inasistencia se resolvio (aprobada o rechazada): aviso informativo al decano de la facultad del grupo. */
+    public static final String TIPO_CANCELACION_RESUELTA_DECANO = "CANCELACION_RESUELTA_DECANO";
 
     /** CULM-001 / DEC-064 (HU047): el docente creo una sesion manualmente (aviso a cada estudiante activo del grupo). */
     public static final String TIPO_SESION_MANUAL_CREADA_ESTUDIANTE = "SESION_MANUAL_CREADA_ESTUDIANTE";

@@ -268,6 +268,9 @@ class VerificarCorreoUseCaseImplTest {
 
         final ValidationException debil = assertThrows(ValidationException.class, () -> useCase.execute(TOKEN, "corta1A"));
         assertEquals("ERR_PASSWORD_POLITICA_INVALIDA", debil.getCode());
+        // V2B-211: la activacion por enlace tambien rechaza ocho letras iguales.
+        final ValidationException repetida = assertThrows(ValidationException.class, () -> useCase.execute(TOKEN, "aaaaaaaa"));
+        assertEquals("ERR_PASSWORD_POLITICA_INVALIDA", repetida.getCode());
         final var documentoTexto = String.valueOf(DOCUMENTO);
         final ValidationException igualDocumento = assertThrows(ValidationException.class,
                 () -> useCase.execute(TOKEN, documentoTexto));

@@ -164,6 +164,8 @@ public final class DbExceptionTranslator {
             RevisionCancelacionErrorCode.RCN_012,
             RevisionCancelacionErrorCode.RCN_013,
             RevisionCancelacionErrorCode.RCN_014,
+            // A1 (decision 5B): limite de repropuestas de una cancelacion rechazada.
+            RevisionCancelacionErrorCode.RCN_017,
             // FIX-CIERRE-002: cierre masivo de un periodo que aun no termino.
             MensajeUsuarioErrorCode.PER_007,
             // DEC-078: grupo compartido por varios programas, el estudiante debe elegir el suyo.

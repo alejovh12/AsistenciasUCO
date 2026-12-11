@@ -574,3 +574,5 @@ PER_013|PER013|Funcional|Error|PER_013 - Las fechas del período deben estar ent
 FAC_003|FAC003|Funcional|Error|FAC_003 - La facultad ya tiene un decano titular …|La facultad ya tiene un decano titular activo. Para cambiarlo, edita la facultad.
 FAC_004|FAC004|Funcional|Error|FAC_004 - No se puede inactivar la facultad porqu…|No se puede inactivar la facultad porque tiene programas activos. Inactiva primero sus programas.
 PROG_009|PROG009|Funcional|Error|PROG_009 - El programa ya tiene un coordinador ac…|El programa ya tiene un coordinador activo. Para cambiarlo, edita el programa.
+RCN_017|RCN017|Funcional|Error|RCN_017 - Esta propuesta de cancelación ya se…|Esta propuesta de cancelación ya se volvió a presentar {} veces después de ser rechazada; no se admite una nueva propuesta.
+ERR_CUPO_GRUPO_INVALIDO|ERR125|Funcional|Error|ERR_CUPO_GRUPO_INVALIDO - El cupo del grupo debe…|El cupo del grupo debe ser mayor que cero.
