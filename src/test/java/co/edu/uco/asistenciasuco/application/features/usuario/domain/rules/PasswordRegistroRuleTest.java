@@ -50,6 +50,15 @@ class PasswordRegistroRuleTest {
         assertPasswordInvalido("A".repeat(256), "ERR_PASSWORD_LONGITUD_INVALIDA");
     }
 
+    /** V2B-211: ocho letras iguales cumplen la longitud pero no la politica (digito, mayuscula y especial). */
+    @Test
+    void resolver_rechaza_aaaaaaaa_y_otras_claves_largas_sin_complejidad() {
+        assertPasswordInvalido("aaaaaaaa", "ERR_PASSWORD_POLITICA_INVALIDA");
+        assertPasswordInvalido("AAAAAAAA", "ERR_PASSWORD_POLITICA_INVALIDA");
+        assertPasswordInvalido("12345678", "ERR_PASSWORD_POLITICA_INVALIDA");
+        assertPasswordInvalido("Aaaaaaaa1", "ERR_PASSWORD_POLITICA_INVALIDA");
+    }
+
     @Test
     void resolver_rechaza_numero_identificacion_null_con_validationException() {
         final ValidationException exception = assertThrows(
