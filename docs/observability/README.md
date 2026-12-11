@@ -49,6 +49,46 @@ clientes SSE conectados: `TOMA_ABIERTA`, `TOMA_CERRADA`, `ASISTENCIAS_TOMA_ACTUA
 crean series. Vive en el proveedor `local-sse`, el único proveedor realtime; otro proveedor debe registrar la misma métrica.
 Prueba: `MetricasNegocioRealtimeTest`.
 
+## Diagnóstico del tiempo real en producción (TD-018, TD-050)
+
+El canal SSE ya publicaba `realtime_subscribers_active`, `realtime_events_published_total`, `realtime_events_dropped_total` y
+`realtime_events_no_subscribers_total`. Se agregan, en el gateway SSE (sirve a `local-sse` y a `redis-sse`; prueba
+`MetricasDiagnosticoRealtimeTest`):
+
+| Métrica (Prometheus) | Qué mide | Cómo leerla |
+| :--- | :--- | :--- |
+| `realtime_connections_opened_total{canal}` | Streams SSE abiertos (`canal` = `grupo` o `usuario`) | Su tasa tras una caída es la **reconexión** de los clientes |
+| `realtime_connections_closed_total{canal,motivo}` | Streams cerrados; `motivo` = `cancel` (el cliente se fue), `on_complete` o `on_error` | Muchos `on_error` indican fallos de escritura o de revalidación del ámbito |
+| `realtime_connections_rejected_total{canal}` | Aperturas rechazadas por el tope por usuario (429 `RTM_001`, TD-104) | Un valor alto sugiere pestañas que no cierran |
+| `realtime_event_delivery_latency_seconds{canal}` (histograma) | Tiempo entre la publicación del evento (`occurredAt`) y su entrega al flujo SSE de un cliente | `histogram_quantile(0.95, sum by (le, canal) (rate(realtime_event_delivery_latency_seconds_bucket[5m])))`; separa la latencia SSE de la recarga HTTP (`http_server_requests_seconds`) y de la reconexión |
+
+La **latencia de reconciliación** de TD-050 se separa así: latencia SSE = `realtime_event_delivery_latency_seconds`; reconexión =
+tasa de `realtime_connections_opened_total`; recarga HTTP = `http_server_requests_seconds` de las rutas de consulta. Con
+`redis-sse` se suma `realtime_relay_published_total` y `realtime_relay_fallback_total` (el relevo recurrió al envío local).
+
+`/actuator/health` (puerto de gestión) incluye el componente `realtime`: `UP`, o `DEGRADED` si el relevo Redis tuvo que
+recurrir al envío local; con `management.endpoint.health.show-details` lo permite informa proveedor, suscriptores
+activos, eventos publicados y descartados. **No** forma parte de `readiness`: el tiempo real es secundario y su caída no
+debe sacar réplicas del balanceo. Prueba: `RealtimeHealthIndicatorTest`.
+
+`POST /api/v1/realtime/emit` (diagnóstico para ADMINISTRADOR) se conserva y se condiciona por propiedad
+(`app.adapters.realtime.emit-enabled`, verdadera por defecto): el perfil `prod` la apaga y la ruta responde 501
+`FEATURE_UNAVAILABLE`. Decisión de TD-018 (2026-12-10).
+
+## Pendientes del outbox de notificaciones (TD-011)
+
+La entrega de correos es durable desde el diseño (reserva con `lease`, reintentos con backoff, marcado como entregada y
+recuperación de las reservas vencidas tras una caída; ITs `NotificacionOutboxIT` IT02, IT03 e IT06). Para operarla se
+publican, con una lectura agrupada de las vistas `uv_notificacion_saliente` y `uv_estado_notificacion` (recordada 30 s):
+
+| Métrica | Qué mide |
+| :--- | :--- |
+| `notification_outbox_backlog{estado}` | Notificaciones en `PENDIENTE`, `RESERVADA`, `FALLIDA_REINTENTABLE` y `FALLIDA_DEFINITIVA` |
+| `notification_outbox_oldest_age_seconds` | Antigüedad de la notificación sin entregar más vieja (0 si no hay). Si crece, el Servicio de Notificaciones o el despachador no avanzan |
+
+Alerta sugerida: `notification_outbox_oldest_age_seconds > 900` durante 10 minutos, o `notification_outbox_backlog{estado="FALLIDA_DEFINITIVA"} > 0`.
+Prueba: `NotificacionOutboxBacklogMetricsTest`.
+
 ## Salud de dependencias (OBS-10)
 
 `/actuator/health` (puerto de gestión) muestra, además de `db` y `circuitBreakers`:
