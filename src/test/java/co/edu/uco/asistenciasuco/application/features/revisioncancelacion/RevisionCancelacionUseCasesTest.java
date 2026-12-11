@@ -158,6 +158,52 @@ class RevisionCancelacionUseCasesTest {
     }
 
     @Test
+    void resolver_avisa_al_decano_de_la_facultad_con_una_plantilla_propia_y_sin_darle_el_evento() {
+        final UUID decano = UUID.randomUUID();
+        when(repositorio.consultarDestinatarios(any(), any())).thenReturn(List.of(
+                destinatario("ESTUDIANTE", "ESTUDIANTE", ESTUDIANTE), destinatario("DOCENTE", "DOCENTE", DOCENTE),
+                destinatario("RESOLUTOR", "COORDINADOR", RESOLUTOR), destinatario("DECANO", "DECANO", decano)));
+        when(repositorio.resolver(REVISION, "APROBAR", "motivo valido", RESOLUTOR)).thenReturn(resolucion(Notificacion.TIPO_CANCELACION_APROBADA, false, true));
+        new ResolverRevisionCancelacionUseCaseImpl(repositorio, avisos)
+                .execute(new ResolverRevisionCancelacionInputPort.Comando(REVISION, "APROBAR", "motivo valido", RESOLUTOR));
+
+        final ArgumentCaptor<Notificacion> avisosEnviados = ArgumentCaptor.forClass(Notificacion.class);
+        verify(notificaciones, times(3)).notificar(avisosEnviados.capture());
+        final Notificacion aDecano = avisosEnviados.getAllValues().stream()
+                .filter(n -> Notificacion.TIPO_CANCELACION_RESUELTA_DECANO.equals(n.tipo())).findFirst().orElseThrow();
+        assertEquals(decano, aDecano.destinatarios().getFirst().idUsuario());
+        assertEquals("aprobó", aDecano.datos().get("resolucion"));
+        assertEquals("DECANO Uno", aDecano.datos().get("decano"));
+        assertEquals("Est Uno", aDecano.datos().get("estudiante"));
+        assertEquals("Coord Uno", aDecano.datos().get("resolutor"));
+        final ArgumentCaptor<RealtimeEvent> evento = ArgumentCaptor.forClass(RealtimeEvent.class);
+        verify(realtime).publish(evento.capture());
+        assertEquals(Set.of(ESTUDIANTE, DOCENTE, RESOLUTOR), evento.getValue().destinatariosUsuario());
+    }
+
+    @Test
+    void resolver_rechazando_tambien_avisa_al_decano_pero_no_si_el_decano_es_quien_resuelve() {
+        final UUID decano = UUID.randomUUID();
+        when(repositorio.consultarDestinatarios(any(), any())).thenReturn(List.of(
+                destinatario("DOCENTE", "DOCENTE", DOCENTE), destinatario("DECANO", "DECANO", decano)));
+        when(repositorio.resolver(REVISION, "RECHAZAR", "motivo valido", RESOLUTOR)).thenReturn(resolucion(Notificacion.TIPO_CANCELACION_RECHAZADA, false, false));
+        new ResolverRevisionCancelacionUseCaseImpl(repositorio, avisos)
+                .execute(new ResolverRevisionCancelacionInputPort.Comando(REVISION, "RECHAZAR", "motivo valido", RESOLUTOR));
+        final ArgumentCaptor<Notificacion> primeros = ArgumentCaptor.forClass(Notificacion.class);
+        verify(notificaciones, times(2)).notificar(primeros.capture());
+        assertEquals("rechazó", primeros.getAllValues().stream().filter(n -> Notificacion.TIPO_CANCELACION_RESUELTA_DECANO.equals(n.tipo()))
+                .findFirst().orElseThrow().datos().get("resolucion"));
+
+        org.mockito.Mockito.clearInvocations(notificaciones);
+        when(repositorio.resolver(REVISION, "RECHAZAR", "motivo valido", decano)).thenReturn(resolucion(Notificacion.TIPO_CANCELACION_RECHAZADA, false, false));
+        new ResolverRevisionCancelacionUseCaseImpl(repositorio, avisos)
+                .execute(new ResolverRevisionCancelacionInputPort.Comando(REVISION, "RECHAZAR", "motivo valido", decano));
+        final ArgumentCaptor<Notificacion> segundos = ArgumentCaptor.forClass(Notificacion.class);
+        verify(notificaciones).notificar(segundos.capture());
+        assertEquals(Notificacion.TIPO_CANCELACION_RECHAZADA, segundos.getValue().tipo());
+    }
+
+    @Test
     void rechazar_avisa_solo_al_docente_y_el_estudiante_no_recibe_el_evento() {
         when(repositorio.resolver(REVISION, "RECHAZAR", "motivo valido", RESOLUTOR)).thenReturn(resolucion(Notificacion.TIPO_CANCELACION_RECHAZADA, false, false));
         new ResolverRevisionCancelacionUseCaseImpl(repositorio, avisos)

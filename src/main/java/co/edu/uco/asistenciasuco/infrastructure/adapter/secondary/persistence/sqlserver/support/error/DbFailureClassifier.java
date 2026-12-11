@@ -285,6 +285,8 @@ final class DbFailureClassifier {
             case "ERR_GRUPO_NO_HABILITADO" -> GrupoErrorCode.ERR_GRUPO_NO_HABILITADO;
             // No puede reducirse la capacidad del grupo por debajo de su ocupacion actual.
             case "ERR_CUPO_INFERIOR_OCUPACION" -> CommonErrorCode.CONFLICT;
+            // A1: el cupo de un grupo debe ser mayor que cero (usp_actualizar_grupo).
+            case "ERR_CUPO_GRUPO_INVALIDO" -> CommonErrorCode.VALIDATION_ERROR;
             // Combinacion Programa/Facultad invalida enviada a la operacion.
             case "ERR_PROGRAMA_FACULTAD_INCONSISTENTE" -> CommonErrorCode.VALIDATION_ERROR;
             case "SES_003" -> DatabaseErrorCode.FEATURE_UNAVAILABLE;
@@ -321,6 +323,7 @@ final class DbFailureClassifier {
             case "RCN_013" -> RevisionCancelacionErrorCode.RCN_013;
             case "RCN_014" -> RevisionCancelacionErrorCode.RCN_014;
             case "RCN_016" -> RevisionCancelacionErrorCode.RCN_016;
+            case "RCN_017" -> RevisionCancelacionErrorCode.RCN_017;
             case "ALR_004" -> AlertaInasistenciaErrorCode.ALR_004;
             case "ALR_006" -> AlertaInasistenciaErrorCode.ALR_006;
             case "TOM_001" -> TomaAsistenciaErrorCode.TOM_001;

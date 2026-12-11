@@ -37,6 +37,7 @@ public final class AvisoRevisionCancelacionService {
     static final String ROL_ESTUDIANTE = "ESTUDIANTE";
     static final String ROL_DOCENTE = "DOCENTE";
     static final String ROL_RESOLUTOR = "RESOLUTOR";
+    static final String ROL_DECANO = "DECANO";
     private static final Logger LOGGER = LoggerFactory.getLogger(AvisoRevisionCancelacionService.class);
 
     private final RevisionCancelacionRepositoryPort repositorio;
@@ -93,7 +94,7 @@ public final class AvisoRevisionCancelacionService {
             final List<DestinatarioRevision> destinatarios = repositorio.consultarDestinatarios(usuarioEjecutor, r.idRevision());
             final Set<UUID> audiencia = new HashSet<>();
             for (final DestinatarioRevision d : destinatarios) {
-                if (!ROL_ESTUDIANTE.equals(d.rol()) || r.cambioMatricula()) {
+                if (!ROL_DECANO.equals(d.rol()) && (!ROL_ESTUDIANTE.equals(d.rol()) || r.cambioMatricula())) {
                     audiencia.add(d.idUsuario());
                 }
             }
@@ -110,6 +111,9 @@ public final class AvisoRevisionCancelacionService {
                     final boolean aprobada = Notificacion.TIPO_CANCELACION_APROBADA.equals(r.tipoPlantillaNotificacion());
                     if (ROL_DOCENTE.equals(d.rol()) || (aprobada && ROL_ESTUDIANTE.equals(d.rol()))) {
                         enviar(avisoResolucion(d, r.tipoPlantillaNotificacion()));
+                    }
+                    if (ROL_DECANO.equals(d.rol()) && !d.idUsuario().equals(usuarioEjecutor)) {
+                        enviar(avisoDecano(d, aprobada));
                     }
                 }
             }
@@ -210,6 +214,25 @@ public final class AvisoRevisionCancelacionService {
                 : "Se rechazó la propuesta de cancelación de " + texto(d.nombreEstudiante()) + " en " + grupo + "; el estudiante sigue activo.")
                 + " Motivo: " + texto(d.motivoResolucion()) + ".";
         return new Notificacion(tipo, asunto, mensaje,
+                List.of(new Notificacion.Destinatario(d.codigoPerfil(), d.idUsuario(), d.nombreCompleto(), d.correo())), datos);
+    }
+
+    /** A1 (informativo, DEC-065): el decano de la facultad del grupo se entera de la resolucion; no resuelve ni recibe el evento. */
+    private static Notificacion avisoDecano(final DestinatarioRevision d, final boolean aprobada) {
+        final String grupo = texto(d.nombreGrupo()) + " de " + texto(d.nombreAsignatura());
+        final String resolucion = aprobada ? "aprobó" : "rechazó";
+        final Map<String, String> datos = new HashMap<>();
+        datos.put("decano", texto(d.nombreCompleto()));
+        datos.put(CLAVE_ESTUDIANTE, texto(d.nombreEstudiante()));
+        datos.put(CLAVE_GRUPO, grupo);
+        datos.put("docente", texto(d.nombreDocente()));
+        datos.put("resolucion", resolucion);
+        datos.put("porcentaje", d.porcentajeActual() == null ? "" : d.porcentajeActual().toPlainString());
+        datos.put("motivo", texto(d.motivoResolucion()));
+        datos.put(CLAVE_RESOLUTOR, texto(d.nombreResolutor()));
+        return new Notificacion(Notificacion.TIPO_CANCELACION_RESUELTA_DECANO, "Cancelación por inasistencia resuelta en " + grupo,
+                SALUDO_HOLA + texto(d.nombreCompleto()) + ". " + texto(d.nombreResolutor()) + " " + resolucion + " la cancelación por inasistencia de "
+                        + texto(d.nombreEstudiante()) + " en " + grupo + ". Motivo: " + texto(d.motivoResolucion()) + ".",
                 List.of(new Notificacion.Destinatario(d.codigoPerfil(), d.idUsuario(), d.nombreCompleto(), d.correo())), datos);
     }
 

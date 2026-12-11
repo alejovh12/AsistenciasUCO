@@ -34,7 +34,7 @@ class DbFailureClassifierMrmCancelacionTest {
         for (final String codigo : new String[]{"RCN_002", "RCN_003"}) {
             assertThrows(ValidationException.class, () -> lanzar(codigo));
         }
-        for (final String codigo : new String[]{"RCN_004", "RCN_005", "RCN_006", "RCN_012", "RCN_013", "RCN_014"}) {
+        for (final String codigo : new String[]{"RCN_004", "RCN_005", "RCN_006", "RCN_012", "RCN_013", "RCN_014", "RCN_017"}) {
             assertThrows(ConflictException.class, () -> lanzar(codigo));
         }
     }
