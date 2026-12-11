@@ -165,10 +165,14 @@ class ViewEntityProjectionMappingTest {
 
         final TipoIdentificacionRepositoryProjection tipo = CoreViewJpaProjectionMapper.toTipoIdentificacion(
                 HydratedViewRow.of(UvTipoIdentificacionEntity.class,
-                        cols("id", A, "tipoIdentificacion", "CC", "nombre", "Cedula")));
+                        cols("id", A, "tipoIdentificacion", "CC", "nombre", "Cedula",
+                                "admiteLetras", Boolean.FALSE, "longitudMinima", 6, "longitudMaxima", 10)));
         assertEquals(A, tipo.getId());
         assertEquals("CC", tipo.getTipoIdentificacion());
         assertEquals("Cedula", tipo.getNombre());
+        assertEquals(Boolean.FALSE, tipo.getAdmiteLetras());
+        assertEquals(6, tipo.getLongitudMinima());
+        assertEquals(10, tipo.getLongitudMaxima());
     }
 
     @Test

@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class ConsultarTiposIdentificacionMapperTest {
 
@@ -30,6 +31,21 @@ class ConsultarTiposIdentificacionMapperTest {
         assertEquals(id, resultado.get(0).getId());
         assertEquals("CC", resultado.get(0).getTipoIdentificacion());
         assertEquals("Cedula", resultado.get(0).getNombre());
+        assertNull(resultado.get(0).getAdmiteLetras());
+        assertNull(resultado.get(0).getLongitudMinima());
+        assertNull(resultado.get(0).getLongitudMaxima());
+    }
+
+    @Test
+    void toDTOs_expone_la_regla_de_formato_del_numero_td006b() {
+        final List<TipoIdentificacionDTO> resultado = ConsultarTiposIdentificacionMapper.toDTOs(List.of(
+                TipoIdentificacionDomain.reconstruir(UUID.fromString("796a6c0f-f9fd-4327-a322-efd4d90bb81d"),
+                        "PA", "Pasaporte", Boolean.TRUE, 5, 20)
+        ));
+
+        assertEquals(Boolean.TRUE, resultado.get(0).getAdmiteLetras());
+        assertEquals(5, resultado.get(0).getLongitudMinima());
+        assertEquals(20, resultado.get(0).getLongitudMaxima());
     }
 
     @Test

@@ -28,7 +28,10 @@ public final class ConsultarTiposIdentificacionRepositoryMapper {
             resultado.add(TipoIdentificacionDomain.reconstruir(
                     entity.getId(),
                     entity.getTipoIdentificacion(),
-                    entity.getNombre()
+                    entity.getNombre(),
+                    entity.getAdmiteLetras(),
+                    entity.getLongitudMinima(),
+                    entity.getLongitudMaxima()
             ));
         }
 

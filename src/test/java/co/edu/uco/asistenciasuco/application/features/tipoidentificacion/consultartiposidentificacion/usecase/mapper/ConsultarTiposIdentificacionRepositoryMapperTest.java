@@ -33,6 +33,18 @@ class ConsultarTiposIdentificacionRepositoryMapperTest {
     }
 
     @Test
+    void toDomains_preserva_la_regla_de_formato_del_numero_td006b() {
+        final List<TipoIdentificacionDomain> resultado = ConsultarTiposIdentificacionRepositoryMapper.toDomains(List.of(
+                new TipoIdentificacionRepositoryProjection(UUID.fromString("13641bab-e3cd-485c-b275-47e7b731e18c"),
+                        "CC", "Cedula", Boolean.FALSE, 6, 10)
+        ));
+
+        assertEquals(Boolean.FALSE, resultado.get(0).getAdmiteLetras());
+        assertEquals(6, resultado.get(0).getLongitudMinima());
+        assertEquals(10, resultado.get(0).getLongitudMaxima());
+    }
+
+    @Test
     void toDomains_preserva_varios_registros_en_el_mismo_orden() {
         final List<TipoIdentificacionDomain> resultado = ConsultarTiposIdentificacionRepositoryMapper.toDomains(List.of(
                 new TipoIdentificacionRepositoryProjection(UUID.fromString("13641bab-e3cd-485c-b275-47e7b731e18c"), "CC", "Cedula"),

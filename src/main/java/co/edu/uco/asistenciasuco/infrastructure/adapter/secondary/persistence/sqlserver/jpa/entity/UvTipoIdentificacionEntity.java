@@ -15,6 +15,9 @@ public class UvTipoIdentificacionEntity {
     @Id @Column(name = "id") private UUID id;
     @Column(name = "tipoIdentificacion") private String tipoIdentificacion;
     @Column(name = "nombre") private String nombre;
+    @Column(name = "admiteLetras") private Boolean admiteLetras;
+    @Column(name = "longitudMinima") private Integer longitudMinima;
+    @Column(name = "longitudMaxima") private Integer longitudMaxima;
     protected UvTipoIdentificacionEntity() { }
 
     public UUID id() {
@@ -27,6 +30,18 @@ public class UvTipoIdentificacionEntity {
 
     public String nombre() {
         return nombre;
+    }
+
+    public Boolean admiteLetras() {
+        return admiteLetras;
+    }
+
+    public Integer longitudMinima() {
+        return longitudMinima;
+    }
+
+    public Integer longitudMaxima() {
+        return longitudMaxima;
     }
 }
 

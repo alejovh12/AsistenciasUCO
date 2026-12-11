@@ -23,11 +23,15 @@ public final class ConsultarTiposIdentificacionMapper {
         final List<TipoIdentificacionDTO> resultado = new ArrayList<>();
 
         for (final TipoIdentificacionDomain domain : domains) {
-            resultado.add(new TipoIdentificacionDTO(
+            final TipoIdentificacionDTO dto = new TipoIdentificacionDTO(
                     domain.getId(),
                     domain.getTipoIdentificacion(),
                     domain.getNombre()
-            ));
+            );
+            dto.setAdmiteLetras(domain.getAdmiteLetras());
+            dto.setLongitudMinima(domain.getLongitudMinima());
+            dto.setLongitudMaxima(domain.getLongitudMaxima());
+            resultado.add(dto);
         }
 
         return resultado;

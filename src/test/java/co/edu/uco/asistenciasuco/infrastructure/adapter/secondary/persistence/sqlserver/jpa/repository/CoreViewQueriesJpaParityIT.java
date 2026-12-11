@@ -286,12 +286,14 @@ class CoreViewQueriesJpaParityIT {
     @Test
     void tipos_identificacion_conservan_columnas_y_orden() {
         final List<List<Object>> before = jdbc.query("""
-                SELECT id, tipoIdentificacion, nombre
+                SELECT id, tipoIdentificacion, nombre, admiteLetras, longitudMinima, longitudMaxima
                 FROM dbo.uv_tipo_identificacion
                 ORDER BY tipoIdentificacion
-                """, (rs, row) -> row(uuid(rs, "id"), string(rs, "tipoIdentificacion"), string(rs, "nombre")));
+                """, (rs, row) -> row(uuid(rs, "id"), string(rs, "tipoIdentificacion"), string(rs, "nombre"),
+                rs.getBoolean("admiteLetras"), integer(rs, "longitudMinima"), integer(rs, "longitudMaxima")));
         assertEquals(before, tiposIdentificacion.consultarTiposIdentificacion().stream()
-                .map(value -> row(value.getId(), value.getTipoIdentificacion(), value.getNombre())).toList());
+                .map(value -> row(value.getId(), value.getTipoIdentificacion(), value.getNombre(),
+                        value.getAdmiteLetras(), value.getLongitudMinima(), value.getLongitudMaxima())).toList());
     }
 
     // DATETIME2(7) is a timezone-free SQL value; fetch LocalDateTime directly, not Timestamp->Instant.
