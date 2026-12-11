@@ -100,6 +100,16 @@ class DbExceptionTranslatorTest {
     }
 
     @Test
+    void dbcode_cupo_grupo_invalido_lanza_validation_semantico() {
+        final ValidationException exception = assertThrows(
+                ValidationException.class,
+                () -> translateFailure("irrelevante", "DBCODE=ERR_CUPO_GRUPO_INVALIDO|detalle", OPERATION)
+        );
+
+        assertEquals("VALIDATION_ERROR", exception.getCode());
+    }
+
+    @Test
     void dbcode_cupo_inferior_ocupacion_lanza_conflict_semantico() {
         final ConflictException exception = assertThrows(
                 ConflictException.class,
