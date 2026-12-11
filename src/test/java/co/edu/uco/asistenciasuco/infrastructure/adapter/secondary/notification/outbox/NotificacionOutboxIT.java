@@ -546,6 +546,25 @@ class NotificacionOutboxIT {
     }
 
     @Test
+    @DisplayName("IT-10 (TD-011): el resumen por estado del outbox cuenta las pendientes y su antiguedad")
+    void IT10_resumen_por_estado_cuenta_pendientes() {
+        final UUID id = UUID.randomUUID();
+        trackedIds.add(id);
+        testSender.reset();
+        // El despachador de la prueba entrega al instante; se inserta la fila directo en PENDIENTE sin pasar por el adaptador.
+        jdbcTemplate.update("INSERT INTO dbo.NotificacionSaliente (id, tipo, asunto, mensaje, destinatarios, datos, idEstado, intentos, creadoEn, proximoIntentoEn, idCorrelacion) "
+                + "SELECT ?, 'TEST_IT10', 'a', 'm', '[]', '{}', e.id, 0, DATEADD(MINUTE, -10, SYSUTCDATETIME()), DATEADD(DAY, 1, SYSUTCDATETIME()), NEWID() "
+                + "FROM dbo.uv_estado_notificacion e WHERE e.codigo = 'PENDIENTE'", id);
+
+        final ResumenOutboxEstado pendientes = jpaRepository.resumenPorEstado().stream()
+                .filter(fila -> "PENDIENTE".equals(fila.estado())).findFirst().orElseThrow();
+
+        assertTrue(pendientes.cantidad() >= 1);
+        assertNotNull(pendientes.masAntigua());
+        assertTrue(pendientes.masAntigua().isBefore(java.time.Instant.now().minusSeconds(300)));
+    }
+
+    @Test
     @DisplayName("IT-09: sin filas residuales al terminar en NotificacionSaliente")
     void IT09_cero_filas_residuales_en_tabla() {
         limpiarFilasPropias();
