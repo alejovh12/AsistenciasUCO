@@ -1,19 +1,13 @@
 package co.edu.uco.asistenciasuco.application.features.admin.creardecano.usecase.domain;
 
+import co.edu.uco.asistenciasuco.application.features.common.dto.PersonaIdentificadaDomain;
 import java.util.UUID;
 
 /**
  * Dominio de la operacion crear decano.
  */
-public final class CrearDecanoDomain {
+public final class CrearDecanoDomain extends PersonaIdentificadaDomain {
 
-    private final UUID tipoIdentificacionId;
-    private final String numeroIdentificacion;
-    private final String primerNombre;
-    private final String segundoNombre;
-    private final String primerApellido;
-    private final String segundoApellido;
-    private final String correo;
     private final UUID idFacultad;
     private final UUID usuarioEjecutor;
     private final FacultadNuevaDomain facultadNueva;
@@ -45,44 +39,10 @@ public final class CrearDecanoDomain {
             final UUID usuarioEjecutor,
             final FacultadNuevaDomain facultadNueva
     ) {
-        this.tipoIdentificacionId = tipoIdentificacionId;
-        this.numeroIdentificacion = numeroIdentificacion;
-        this.primerNombre = primerNombre;
-        this.segundoNombre = segundoNombre;
-        this.primerApellido = primerApellido;
-        this.segundoApellido = segundoApellido;
-        this.correo = correo;
+        super(tipoIdentificacionId, numeroIdentificacion, primerNombre, segundoNombre, primerApellido, segundoApellido, correo);
         this.idFacultad = idFacultad;
         this.usuarioEjecutor = usuarioEjecutor;
         this.facultadNueva = facultadNueva;
-    }
-
-    public UUID getTipoIdentificacionId() {
-        return tipoIdentificacionId;
-    }
-
-    public String getNumeroIdentificacion() {
-        return numeroIdentificacion;
-    }
-
-    public String getPrimerNombre() {
-        return primerNombre;
-    }
-
-    public String getSegundoNombre() {
-        return segundoNombre;
-    }
-
-    public String getPrimerApellido() {
-        return primerApellido;
-    }
-
-    public String getSegundoApellido() {
-        return segundoApellido;
-    }
-
-    public String getCorreo() {
-        return correo;
     }
 
     public UUID getIdFacultad() {

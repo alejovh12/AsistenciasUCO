@@ -1,19 +1,14 @@
 package co.edu.uco.asistenciasuco.application.features.grupo.registrarestudianteengrupo.primaryports.dto;
 
+import co.edu.uco.asistenciasuco.application.features.common.dto.PersonaIdentificadaDatos;
 import java.util.UUID;
 
 /**
  * DTO de entrada para registrar un estudiante en un grupo.
  */
-public final class RegistrarEstudianteDTO {
+public final class RegistrarEstudianteDTO extends PersonaIdentificadaDatos {
 
     private UUID estudianteId;
-    private UUID tipoIdentificacionId;
-    private String numeroIdentificacion;
-    private String primerApellido;
-    private String segundoApellido;
-    private String primerNombre;
-    private String segundoNombre;
     private String correo;
     private UUID grupoId;
     private UUID usuarioEjecutor;
@@ -67,54 +62,6 @@ public final class RegistrarEstudianteDTO {
 
     public void setEstudianteId(final UUID estudianteId) {
         this.estudianteId = estudianteId;
-    }
-
-    public UUID getTipoIdentificacionId() {
-        return tipoIdentificacionId;
-    }
-
-    public void setTipoIdentificacionId(final UUID tipoIdentificacionId) {
-        this.tipoIdentificacionId = tipoIdentificacionId;
-    }
-
-    public String getNumeroIdentificacion() {
-        return numeroIdentificacion;
-    }
-
-    public void setNumeroIdentificacion(final String numeroIdentificacion) {
-        this.numeroIdentificacion = numeroIdentificacion;
-    }
-
-    public String getPrimerApellido() {
-        return primerApellido;
-    }
-
-    public void setPrimerApellido(final String primerApellido) {
-        this.primerApellido = primerApellido;
-    }
-
-    public String getSegundoApellido() {
-        return segundoApellido;
-    }
-
-    public void setSegundoApellido(final String segundoApellido) {
-        this.segundoApellido = segundoApellido;
-    }
-
-    public String getPrimerNombre() {
-        return primerNombre;
-    }
-
-    public void setPrimerNombre(final String primerNombre) {
-        this.primerNombre = primerNombre;
-    }
-
-    public String getSegundoNombre() {
-        return segundoNombre;
-    }
-
-    public void setSegundoNombre(final String segundoNombre) {
-        this.segundoNombre = segundoNombre;
     }
 
     public String getCorreo() {
