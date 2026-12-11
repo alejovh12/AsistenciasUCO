@@ -15,12 +15,12 @@ class CrearDecanoIdentityMapperTest {
     void usa_perfil_canonico_y_role_decano() {
         final UUID idUsuario = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
         final CrearDecanoDomain domain = new CrearDecanoDomain(
-                UUID.randomUUID(), 123456789, "Ana", "Maria", "Perez", "Gomez", "nuevo@uco.edu.co",
+                UUID.randomUUID(), "123456789", "Ana", "Maria", "Perez", "Gomez", "nuevo@uco.edu.co",
                 UUID.randomUUID(), UUID.randomUUID()
         );
         final var dto = CrearDecanoIdentityMapper.toSolicitudCuentaIdentidad(
                 domain, new UsuarioIdentidadRepositoryProjection(
-                        idUsuario, UUID.randomUUID(), 111111111, "JOSE", "ROJAS", "viejo@uco.edu.co"
+                        idUsuario, UUID.randomUUID(), "111111111", "JOSE", "ROJAS", "viejo@uco.edu.co"
                 )
         );
 

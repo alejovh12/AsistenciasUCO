@@ -13,7 +13,7 @@ public enum UsuarioErrorCode implements ErrorDefinition {
     ERR_USUARIO_REQUERIDO("ERR_USUARIO_REQUERIDO", "El usuario es obligatorio.", ErrorKind.VALIDATION),
     ERR_USUARIO_INVALIDO("ERR_USUARIO_INVALIDO", "El identificador del usuario no es válido.", ErrorKind.VALIDATION),
     ERR_NUMERO_IDENTIFICACION_REQUERIDO("ERR_NUMERO_IDENTIFICACION_REQUERIDO", "El número de identificación es obligatorio.", ErrorKind.VALIDATION),
-    ERR_NUMERO_IDENTIFICACION_INVALIDO("ERR_NUMERO_IDENTIFICACION_INVALIDO", "El número de identificación debe ser positivo y tener entre 6 y 10 dígitos.", ErrorKind.VALIDATION),
+    ERR_NUMERO_IDENTIFICACION_INVALIDO("ERR_NUMERO_IDENTIFICACION_INVALIDO", "El número de identificación debe tener entre 4 y 20 caracteres, solo letras y números, sin espacios.", ErrorKind.VALIDATION),
     ERR_PRIMER_NOMBRE_REQUERIDO("ERR_PRIMER_NOMBRE_REQUERIDO", "El primer nombre es obligatorio.", ErrorKind.VALIDATION),
     ERR_PRIMER_APELLIDO_REQUERIDO("ERR_PRIMER_APELLIDO_REQUERIDO", "El primer apellido es obligatorio.", ErrorKind.VALIDATION),
     ERR_NOMBRE_PERSONA_LONGITUD_INVALIDA("ERR_NOMBRE_PERSONA_LONGITUD_INVALIDA", "Cada nombre o apellido puede tener máximo 50 caracteres.", ErrorKind.VALIDATION),

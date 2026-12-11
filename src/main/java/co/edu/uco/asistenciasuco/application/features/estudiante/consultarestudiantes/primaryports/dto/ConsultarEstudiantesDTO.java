@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public record ConsultarEstudiantesDTO(
         UUID tipoIdentificacionId,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String nombre,
         String correo,
         UUID institucionId,

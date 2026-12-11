@@ -24,7 +24,7 @@ class RegistrarEstudianteDomainTest {
         final RegistrarEstudianteDomain domain = domainValido();
         final UsuarioRegistroDomain usuario = UsuarioRegistroDomain.crear(
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 "  perez ",
                 "",
                 "  ana ",
@@ -32,7 +32,7 @@ class RegistrarEstudianteDomainTest {
                 " ANA.PEREZ@UCO.EDU.CO ");
 
         assertEquals(TIPO_IDENTIFICACION, domain.getTipoIdentificacionId());
-        assertEquals(123456789, domain.getNumeroIdentificacion());
+        assertEquals("123456789", domain.getNumeroIdentificacion());
         assertEquals("PEREZ", domain.getPrimerApellido());
         assertEquals("ANA", domain.getPrimerNombre());
         assertEquals("ana.perez@uco.edu.co", domain.getCorreo());
@@ -52,14 +52,14 @@ class RegistrarEstudianteDomainTest {
     void pendiente_de_resolver_por_documento_expone_nulos_en_nombres_y_correo_hasta_resolverse() {
         final RegistrarEstudianteDomain pendiente = RegistrarEstudianteDomain.pendienteDeResolverPorDocumento(
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 GRUPO,
                 USUARIO_EJECUTOR
         );
 
         assertTrue(pendiente.esPendienteDeResolverPorDocumento());
         assertEquals(TIPO_IDENTIFICACION, pendiente.getTipoIdentificacionId());
-        assertEquals(123456789, pendiente.getNumeroIdentificacion());
+        assertEquals("123456789", pendiente.getNumeroIdentificacion());
         assertEquals(GRUPO, pendiente.getGrupoId());
         assertEquals(USUARIO_EJECUTOR, pendiente.getUsuarioEjecutor());
         assertNull(pendiente.getPrimerApellido());
@@ -87,7 +87,7 @@ class RegistrarEstudianteDomainTest {
     void rechaza_identidad_obligatoria() {
         assertThrows(ValidationException.class, () -> new RegistrarEstudianteDomain(
                 null,
-                123456789,
+                "123456789",
                 "Perez",
                 "",
                 "Ana",
@@ -113,7 +113,7 @@ class RegistrarEstudianteDomainTest {
     void rechaza_correo_y_grupo_invalidos() {
         assertThrows(ValidationException.class, () -> new RegistrarEstudianteDomain(
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 "Perez",
                 "",
                 "Ana",
@@ -124,7 +124,7 @@ class RegistrarEstudianteDomainTest {
         ));
         assertThrows(ValidationException.class, () -> new RegistrarEstudianteDomain(
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 "Perez",
                 "",
                 "Ana",
@@ -137,17 +137,17 @@ class RegistrarEstudianteDomainTest {
 
     @Test
     void rechaza_numero_identificacion_nombres_y_correo_igual_que_crear_usuario() {
-        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, 12345, "Perez", "", "Ana", "", "ana.perez@uco.edu.co");
-        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, 0, "Perez", "", "Ana", "", "ana.perez@uco.edu.co");
-        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, 123456789, "A".repeat(51), "", "Ana", "", "ana.perez@uco.edu.co");
-        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, 123456789, "Perez", "", "Ana", "", "correo-invalido");
-        assertMismaValidacionUsuario(EMPTY_UUID, 123456789, "Perez", "", "Ana", "", "ana.perez@uco.edu.co");
+        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, "123", "Perez", "", "Ana", "", "ana.perez@uco.edu.co");
+        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, "0", "Perez", "", "Ana", "", "ana.perez@uco.edu.co");
+        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, "123456789", "A".repeat(51), "", "Ana", "", "ana.perez@uco.edu.co");
+        assertMismaValidacionUsuario(TIPO_IDENTIFICACION, "123456789", "Perez", "", "Ana", "", "correo-invalido");
+        assertMismaValidacionUsuario(EMPTY_UUID, "123456789", "Perez", "", "Ana", "", "ana.perez@uco.edu.co");
     }
 
     private RegistrarEstudianteDomain domainValido() {
         return new RegistrarEstudianteDomain(
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 "  perez ",
                 "",
                 "  ana ",
@@ -160,7 +160,7 @@ class RegistrarEstudianteDomainTest {
 
     private void assertMismaValidacionUsuario(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerApellido,
             final String segundoApellido,
             final String primerNombre,

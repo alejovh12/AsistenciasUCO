@@ -172,9 +172,9 @@ class MatriculaQrControllersTest {
     }
 
     @Test
-    void T30_registro_con_contrasena_corta_o_documento_fuera_de_rango_responde_400() {
+    void T30_registro_con_contrasena_corta_o_documento_de_mas_de_20_caracteres_responde_400() {
         exigirRechazoDeValidacion("/api/v1/public/matricula-qr/registro", registroJson("corta"));
-        exigirRechazoDeValidacion("/api/v1/public/matricula-qr/registro", registroJson("Clave-segura-1").replace("1017555444", "99999999999"));
+        exigirRechazoDeValidacion("/api/v1/public/matricula-qr/registro", registroJson("Clave-segura-1").replace("1017555444", "123456789012345678901"));
 
         verify(registrar, never()).execute(any());
     }
@@ -189,7 +189,7 @@ class MatriculaQrControllersTest {
         final String correoLargo = "a".repeat(95) + "@uco.edu.co";
         final String passLarga = "a".repeat(256);
         final var invalido = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
-                TOKEN, null, null, 50L, largo51, largo51, "", null, correoLargo, passLarga);
+                TOKEN, null, null, "50", largo51, largo51, "", null, correoLargo, passLarga);
         org.junit.jupiter.api.Assertions.assertFalse(validator.validarRegistro(invalido).isValid());
 
         final var vacios = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
@@ -197,7 +197,7 @@ class MatriculaQrControllersTest {
         org.junit.jupiter.api.Assertions.assertFalse(validator.validarRegistro(vacios).isValid());
 
         final var sinCorreo = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
-                TOKEN, null, UUID.randomUUID(), 1017555444L, "Ana", null, "Gomez", null, " ", "Clave-segura-1");
+                TOKEN, null, UUID.randomUUID(), "1017555444", "Ana", null, "Gomez", null, " ", "Clave-segura-1");
         org.junit.jupiter.api.Assertions.assertFalse(validator.validarRegistro(sinCorreo).isValid());
     }
 
@@ -205,16 +205,16 @@ class MatriculaQrControllersTest {
     void V2B212_el_registro_publico_rechaza_nombres_y_apellidos_con_digitos_o_simbolos() {
         final var validator = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.validation.MatriculaQrRequestValidator();
         final var conDigito = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
-                TOKEN, null, UUID.randomUUID(), 1017555444L, "Pru3ba", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, null, UUID.randomUUID(), "1017555444", "Pru3ba", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
         final var resultado = validator.validarRegistro(conDigito);
         org.junit.jupiter.api.Assertions.assertFalse(resultado.isValid());
 
         final var apellidoConSimbolo = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
-                TOKEN, null, UUID.randomUUID(), 1017555444L, "Ana", "María", "Gómez#", null, "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, null, UUID.randomUUID(), "1017555444", "Ana", "María", "Gómez#", null, "ana@uco.edu.co", "Clave-segura-1");
         org.junit.jupiter.api.Assertions.assertFalse(validator.validarRegistro(apellidoConSimbolo).isValid());
 
         final var validos = new co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request.MatriculaQrRequests.Registro(
-                TOKEN, null, UUID.randomUUID(), 1017555444L, "María", "José", "O'Brien", "De-la Cruz", "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, null, UUID.randomUUID(), "1017555444", "María", "José", "O'Brien", "De-la Cruz", "ana@uco.edu.co", "Clave-segura-1");
         org.junit.jupiter.api.Assertions.assertTrue(validator.validarRegistro(validos).isValid());
     }
 

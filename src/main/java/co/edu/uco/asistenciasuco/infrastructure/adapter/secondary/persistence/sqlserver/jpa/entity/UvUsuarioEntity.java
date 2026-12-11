@@ -14,7 +14,7 @@ import java.util.UUID;
 public class UvUsuarioEntity {
     @Id @Column(name = "id") private UUID id;
     @Column(name = "idTipoIdentificacion") private UUID idTipoIdentificacion;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "primerApellido") private String primerApellido;
     @Column(name = "segundoApellido") private String segundoApellido;
     @Column(name = "primerNombre") private String primerNombre;
@@ -32,7 +32,7 @@ public class UvUsuarioEntity {
         return idTipoIdentificacion;
     }
 
-    public Integer numeroIdentificacion() {
+    public String numeroIdentificacion() {
         return numeroIdentificacion;
     }
 

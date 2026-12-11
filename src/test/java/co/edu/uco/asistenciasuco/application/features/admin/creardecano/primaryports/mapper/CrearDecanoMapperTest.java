@@ -20,7 +20,7 @@ class CrearDecanoMapperTest {
     private static final UUID EJECUTOR = UUID.fromString("33333333-3333-3333-3333-333333333333");
 
     private static CrearDecanoDTO dto(final UUID tipo, final UUID ejecutor) {
-        return new CrearDecanoDTO(tipo, 123456, "Ana", "Maria", "Perez", "Gomez",
+        return new CrearDecanoDTO(tipo, "123456", "Ana", "Maria", "Perez", "Gomez",
                 "ana.perez@uco.edu.co", FACULTAD, ejecutor);
     }
 
@@ -52,7 +52,7 @@ class CrearDecanoMapperTest {
         final CrearDecanoDomain domain = CrearDecanoMapper.toDomain(dto(TIPO, EJECUTOR));
 
         assertEquals(TIPO, domain.getTipoIdentificacionId());
-        assertEquals(123456, domain.getNumeroIdentificacion());
+        assertEquals("123456", domain.getNumeroIdentificacion());
         assertEquals("Ana", domain.getPrimerNombre());
         assertEquals("Maria", domain.getSegundoNombre());
         assertEquals("Perez", domain.getPrimerApellido());

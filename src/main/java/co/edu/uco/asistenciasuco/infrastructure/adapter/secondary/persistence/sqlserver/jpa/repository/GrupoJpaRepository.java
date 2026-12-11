@@ -334,7 +334,7 @@ public class GrupoJpaRepository implements GrupoRepositoryPort, GrupoFacultadQue
     public Optional<EstudianteBusquedaRepositoryProjection> buscarEstudiantePorDocumento(
             final UUID grupoId,
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final UUID usuarioEjecutor
     ) {
         require(grupoId, "El grupo de la busqueda es obligatorio.");
@@ -365,7 +365,7 @@ public class GrupoJpaRepository implements GrupoRepositoryPort, GrupoFacultadQue
                     + COLUMNAS_BUSQUEDA + ".");
         }
         return new EstudianteBusquedaRepositoryProjection(NativeRowValues.uuid(f[0]), texto(f[1]), texto(f[2]), texto(f[3]),
-                texto(f[4]), texto(f[5]), enteroONulo(f[6]), texto(f[7]), texto(f[8]));
+                texto(f[4]), texto(f[5]), texto(f[6]), texto(f[7]), texto(f[8]));
     }
 
     private static EstudianteGrupoRepositoryProjection toEstudianteGrupo(final Object[] f) {

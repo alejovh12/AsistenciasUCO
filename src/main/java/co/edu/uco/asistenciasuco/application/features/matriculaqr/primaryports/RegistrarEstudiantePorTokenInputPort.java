@@ -13,7 +13,7 @@ public interface RegistrarEstudiantePorTokenInputPort
             String pin,
             String direccionIp,
             UUID tipoIdentificacionId,
-            Integer numeroIdentificacion,
+            String numeroIdentificacion,
             String primerNombre,
             String segundoNombre,
             String primerApellido,
@@ -24,7 +24,7 @@ public interface RegistrarEstudiantePorTokenInputPort
     ) {
         /** Sin programa elegido (DEC-078): el de la ventana o el unico del grupo. */
         public Comando(final String token, final String pin, final String direccionIp, final UUID tipoIdentificacionId,
-                       final Integer numeroIdentificacion, final String primerNombre, final String segundoNombre,
+                       final String numeroIdentificacion, final String primerNombre, final String segundoNombre,
                        final String primerApellido, final String segundoApellido, final String correo, final String password) {
             this(token, pin, direccionIp, tipoIdentificacionId, numeroIdentificacion, primerNombre, segundoNombre,
                     primerApellido, segundoApellido, correo, password, null);

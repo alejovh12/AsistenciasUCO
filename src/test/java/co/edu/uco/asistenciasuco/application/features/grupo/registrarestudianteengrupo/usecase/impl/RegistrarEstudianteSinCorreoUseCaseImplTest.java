@@ -40,7 +40,7 @@ class RegistrarEstudianteSinCorreoUseCaseImplTest {
     private static final UUID DOCENTE = UUID.fromString("53641bab-e3cd-485c-b275-47e7b731e18c");
     private static final UUID ESTUDIANTE = UUID.fromString("63641bab-e3cd-485c-b275-47e7b731e18c");
     private static final UUID USUARIO = UUID.fromString("73641bab-e3cd-485c-b275-47e7b731e18c");
-    private static final int DOCUMENTO = 1017123456;
+    private static final String DOCUMENTO = "1017123456";
 
     private final GrupoRepositoryPort grupos = mock(GrupoRepositoryPort.class);
     private final UsuarioRepositoryPort usuarios = mock(UsuarioRepositoryPort.class);

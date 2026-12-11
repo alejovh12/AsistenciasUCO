@@ -55,12 +55,12 @@ class AdmisionHistorialCoordinadoresInteractorsTest {
         when(mensajes.findUserMessage("CTA_001")).thenReturn(java.util.Optional.of("Activa"));
 
         final AdmisionEstudianteDTO dto = new AdmitirEstudianteInteractor(useCase, mensajes).execute(new AdmitirEstudianteCommandDTO(
-                tipo, 1017123456, "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", programa, admin));
+                tipo, "1017123456", "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", programa, admin));
 
         final ArgumentCaptor<AdmitirEstudianteDomain> domain = ArgumentCaptor.forClass(AdmitirEstudianteDomain.class);
         verify(useCase).execute(domain.capture());
         assertEquals(tipo, domain.getValue().tipoIdentificacionId());
-        assertEquals(1017123456, domain.getValue().numeroIdentificacion());
+        assertEquals("1017123456", domain.getValue().numeroIdentificacion());
         assertEquals("Ana", domain.getValue().primerNombre());
         assertNull(domain.getValue().segundoNombre());
         assertEquals(programa, domain.getValue().idPrograma());
@@ -83,7 +83,7 @@ class AdmisionHistorialCoordinadoresInteractorsTest {
         when(mensajes.findUserMessage("CTA_003")).thenReturn(java.util.Optional.empty());
         final var interactor = new AdmitirEstudianteInteractor(useCase, mensajes);
         final AdmitirEstudianteCommandDTO comando = new AdmitirEstudianteCommandDTO(
-                UUID.randomUUID(), 1017123456, "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", UUID.randomUUID(), UUID.randomUUID());
+                UUID.randomUUID(), "1017123456", "Ana", null, "Perez", "Gomez", "ana@uco.edu.co", UUID.randomUUID(), UUID.randomUUID());
 
         when(useCase.execute(org.mockito.ArgumentMatchers.any())).thenReturn(new AdmisionEstudianteResultadoDomain(
                 UUID.randomUUID(), UUID.randomUUID(), true, EstadoCuentaAprovisionada.PENDIENTE_VERIFICACION, false));

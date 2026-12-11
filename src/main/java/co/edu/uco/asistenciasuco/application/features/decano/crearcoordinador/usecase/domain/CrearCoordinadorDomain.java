@@ -1,19 +1,13 @@
 package co.edu.uco.asistenciasuco.application.features.decano.crearcoordinador.usecase.domain;
 
+import co.edu.uco.asistenciasuco.application.features.common.dto.PersonaIdentificadaDomain;
 import java.util.UUID;
 
 /**
  * Dominio de la operacion crear coordinador.
  */
-public final class CrearCoordinadorDomain {
+public final class CrearCoordinadorDomain extends PersonaIdentificadaDomain {
 
-    private final UUID tipoIdentificacionId;
-    private final String numeroIdentificacion;
-    private final String primerNombre;
-    private final String segundoNombre;
-    private final String primerApellido;
-    private final String segundoApellido;
-    private final String correo;
     private final UUID idPrograma;
     private final UUID usuario;
     private final ProgramaNuevoDomain programaNuevo;
@@ -45,13 +39,7 @@ public final class CrearCoordinadorDomain {
             final UUID usuario,
             final ProgramaNuevoDomain programaNuevo
     ) {
-        this.tipoIdentificacionId = tipoIdentificacionId;
-        this.numeroIdentificacion = numeroIdentificacion;
-        this.primerNombre = primerNombre;
-        this.segundoNombre = segundoNombre;
-        this.primerApellido = primerApellido;
-        this.segundoApellido = segundoApellido;
-        this.correo = correo;
+        super(tipoIdentificacionId, numeroIdentificacion, primerNombre, segundoNombre, primerApellido, segundoApellido, correo);
         this.idPrograma = idPrograma;
         this.usuario = usuario;
         this.programaNuevo = programaNuevo;
@@ -70,38 +58,9 @@ public final class CrearCoordinadorDomain {
         this(null, numeroIdentificacion, primerNombre, segundoNombre, primerApellido, segundoApellido, correo, idPrograma, usuario);
     }
 
-    public UUID getTipoIdentificacionId() {
-        return tipoIdentificacionId;
-    }
-
-    public String getNumeroIdentificacion() {
-        return numeroIdentificacion;
-    }
-
-    public String getPrimerNombre() {
-        return primerNombre;
-    }
-
-    public String getSegundoNombre() {
-        return segundoNombre;
-    }
-
-    public String getPrimerApellido() {
-        return primerApellido;
-    }
-
-    public String getSegundoApellido() {
-        return segundoApellido;
-    }
-
-    public String getCorreo() {
-        return correo;
-    }
-
     public UUID getIdPrograma() {
         return idPrograma;
     }
-
 
     public UUID getUsuario() {
         return usuario;

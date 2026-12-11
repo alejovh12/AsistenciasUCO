@@ -22,7 +22,7 @@ class RegistrarEstudianteRepositoryMapperTest {
         final RegistrarEstudianteRepositoryDTO dto = RegistrarEstudianteRepositoryMapper.toRepositoryDTO(domainValido());
 
         assertEquals(TIPO_IDENTIFICACION, dto.getTipoIdentificacionId());
-        assertEquals(123456789, dto.getNumeroIdentificacion());
+        assertEquals("123456789", dto.getNumeroIdentificacion());
         assertEquals("PEREZ", dto.getPrimerApellido());
         assertEquals("GOMEZ", dto.getSegundoApellido());
         assertEquals("ANA", dto.getPrimerNombre());
@@ -45,7 +45,7 @@ class RegistrarEstudianteRepositoryMapperTest {
     private RegistrarEstudianteDomain domainValido() {
         return new RegistrarEstudianteDomain(
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 "Perez",
                 "Gomez",
                 "Ana",

@@ -12,7 +12,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Numero de identificacion que llega como texto (DEC-073): solo digitos, sin cero inicial y dentro del rango de un INT de SQL Server.
+ * Numero de identificacion que llega como texto (TD-006): entre 4 y 20 letras o digitos, sin espacios.
  * {@code null} y el texto vacio son validos: la obligatoriedad la declara {@code @NotBlank}. Se reporta como
  * {@code FIELD_INVALID_FORMAT}.
  */
@@ -22,7 +22,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NumeroIdentificacionTexto {
 
-    String message() default "El numero de identificacion solo admite digitos (hasta 10) y debe ser positivo.";
+    String message() default "El numero de identificacion debe tener entre 4 y 20 caracteres, solo letras y numeros, sin espacios.";
 
     Class<?>[] groups() default {};
 

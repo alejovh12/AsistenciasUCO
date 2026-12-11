@@ -575,7 +575,7 @@ class RegistrarEstudianteUseCaseImplTest {
     private RegistrarEstudianteDomain domainConCorreo(final String correo) {
         return new RegistrarEstudianteDomain(
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 "Perez",
                 "Gomez",
                 "Ana",
@@ -615,7 +615,7 @@ class RegistrarEstudianteUseCaseImplTest {
 
             @Override
             public Optional<co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.EstudianteBusquedaRepositoryProjection> buscarEstudiantePorDocumento(
-                    final UUID grupoId, final UUID tipoIdentificacionId, final Integer numeroIdentificacion, final UUID usuarioEjecutor) {
+                    final UUID grupoId, final UUID tipoIdentificacionId, final String numeroIdentificacion, final UUID usuarioEjecutor) {
                 throw new UnsupportedOperationException("Con correo informado no se busca por documento.");
             }
         };
@@ -651,7 +651,7 @@ class RegistrarEstudianteUseCaseImplTest {
             public Optional<UsuarioIdentidadRepositoryProjection> consultarUsuarioPorCorreo(final String correo) {
                 return Optional.ofNullable(usuarioPorCorreo)
                         .map(id -> new UsuarioIdentidadRepositoryProjection(
-                                id, TIPO_IDENTIFICACION, 123456789, "ANA", "PEREZ", correoCanonico));
+                                id, TIPO_IDENTIFICACION, "123456789", "ANA", "PEREZ", correoCanonico));
             }
 
             @Override
@@ -662,7 +662,7 @@ class RegistrarEstudianteUseCaseImplTest {
             @Override
             public Optional<UsuarioIdentidadRepositoryProjection> consultarUsuarioPorIdentificacion(
                     final UUID tipoIdentificacionId,
-                    final Integer numeroIdentificacion
+                    final String numeroIdentificacion
             ) {
                 if (!secuencia.hasNext()) {
                     throw new IllegalStateException(
@@ -671,7 +671,7 @@ class RegistrarEstudianteUseCaseImplTest {
                 }
                 return Optional.ofNullable(secuencia.next())
                         .map(id -> new UsuarioIdentidadRepositoryProjection(
-                                id, TIPO_IDENTIFICACION, 123456789, "ANA", "PEREZ", correoCanonico));
+                                id, TIPO_IDENTIFICACION, "123456789", "ANA", "PEREZ", correoCanonico));
             }
         };
     }

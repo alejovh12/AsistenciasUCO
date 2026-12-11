@@ -28,7 +28,7 @@ public class UvDecanoEntity {
     private UUID idUsuario;
 
     @Column(name = "numeroIdentificacion")
-    private Integer numeroIdentificacion;
+    private String numeroIdentificacion;
 
     @Column(name = "nombreCompleto")
     private String nombreCompleto;
@@ -73,7 +73,7 @@ public class UvDecanoEntity {
         return idUsuario;
     }
 
-    public Integer numeroIdentificacion() {
+    public String numeroIdentificacion() {
         return numeroIdentificacion;
     }
 

@@ -75,7 +75,7 @@ class AltaUsuarioSinAmbitoRetiradaTest {
     private static final Set<String> ROLES = Set.copyOf(
             Arrays.stream(InstitutionalRole.values()).map(Enum::name).toList());
     private static final String CUERPO = """
-            {"tipoIdIdentificacion":"11111111-1111-1111-1111-111111111111","numeroIdentificacion":123456789,
+            {"tipoIdIdentificacion":"11111111-1111-1111-1111-111111111111","numeroIdentificacion":"123456789",
              "primerNombre":"Ana","primerApellido":"Perez","correo":"ana.rol05@uco.edu.co","password":"NoSeUsa-ROL05"}
             """;
 

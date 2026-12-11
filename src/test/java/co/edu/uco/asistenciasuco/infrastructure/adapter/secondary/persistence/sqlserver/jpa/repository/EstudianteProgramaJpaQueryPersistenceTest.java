@@ -60,7 +60,7 @@ class EstudianteProgramaJpaRepositoryTest {
     @Test
     void mapea_la_fila_jpql_a_la_proyeccion_con_numero_identificacion_como_texto() {
         when(typedQuery.getResultList()).thenReturn(List.of(
-                new EstudianteProgramaQueryRow(EP_ID, USUARIO, 12345, "Ana Perez", "ana@uco.edu.co", PROGRAMA, "Ingenieria")));
+                new EstudianteProgramaQueryRow(EP_ID, USUARIO, "12345", "Ana Perez", "ana@uco.edu.co", PROGRAMA, "Ingenieria")));
 
         final List<EstudianteProgramaProjection> resultado = persistence.consultarEstudiantesPorPrograma(PROGRAMA);
 

@@ -2,13 +2,13 @@ package co.edu.uco.asistenciasuco.application.features.admin.creardecano.primary
 
 import java.util.UUID;
 
-public record CrearDecanoDTO(UUID tipoIdentificacionId, Integer numeroIdentificacion, String primerNombre, String segundoNombre,
+public record CrearDecanoDTO(UUID tipoIdentificacionId, String numeroIdentificacion, String primerNombre, String segundoNombre,
                              String primerApellido, String segundoApellido, String correo,
                              UUID idFacultad, UUID usuarioEjecutor,
                              FacultadNuevaDTO facultadNueva) {
 
     /** Alta sin facultad nueva: {@code idFacultad} opcional (comportamiento previo a DEC-065). */
-    public CrearDecanoDTO(UUID tipoIdentificacionId, Integer numeroIdentificacion, String primerNombre, String segundoNombre,
+    public CrearDecanoDTO(UUID tipoIdentificacionId, String numeroIdentificacion, String primerNombre, String segundoNombre,
                           String primerApellido, String segundoApellido, String correo,
                           UUID idFacultad, UUID usuarioEjecutor) {
         this(tipoIdentificacionId, numeroIdentificacion, primerNombre, segundoNombre, primerApellido, segundoApellido,

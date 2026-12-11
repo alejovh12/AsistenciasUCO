@@ -16,7 +16,7 @@ public class SpDocenteProgramaPaginadoEntity {
     @Column(name = "idDocente") private UUID idDocente;
     @Column(name = "idUsuario") private UUID idUsuario;
     @Column(name = "codigoTipoIdentificacion") private String codigoTipoIdentificacion;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "primerNombre") private String primerNombre;
     @Column(name = "segundoNombre") private String segundoNombre;
     @Column(name = "primerApellido") private String primerApellido;
@@ -35,7 +35,7 @@ public class SpDocenteProgramaPaginadoEntity {
     public UUID idDocente() { return idDocente; }
     public UUID idUsuario() { return idUsuario; }
     public String codigoTipoIdentificacion() { return codigoTipoIdentificacion; }
-    public Integer numeroIdentificacion() { return numeroIdentificacion; }
+    public String numeroIdentificacion() { return numeroIdentificacion; }
     public String primerNombre() { return primerNombre; }
     public String segundoNombre() { return segundoNombre; }
     public String primerApellido() { return primerApellido; }

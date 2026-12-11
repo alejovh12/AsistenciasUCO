@@ -48,7 +48,7 @@ class ConsultarCandidatosDocenteUseCaseImplTest {
         final UUID usuario = UUID.randomUUID();
         when(scopePort.findProgramaIdByCoordinadorUsuario(ACTOR)).thenReturn(Optional.of(PROGRAMA));
         when(queryPort.consultarCandidatos(ACTOR, PROGRAMA, "ros"))
-                .thenReturn(List.of(new DocenteCandidatoProjection(docente, usuario, "CC", 1017555444, "Maria Rostagno")));
+                .thenReturn(List.of(new DocenteCandidatoProjection(docente, usuario, "CC", "1017555444", "Maria Rostagno")));
 
         final List<DocenteCandidatoDomain> resultado = useCase.execute(ACTOR, "ros");
 
@@ -56,7 +56,7 @@ class ConsultarCandidatosDocenteUseCaseImplTest {
         assertEquals(docente, resultado.get(0).idDocente());
         assertEquals(usuario, resultado.get(0).idUsuario());
         assertEquals("CC", resultado.get(0).codigoTipoIdentificacion());
-        assertEquals(1017555444, resultado.get(0).numeroIdentificacion());
+        assertEquals("1017555444", resultado.get(0).numeroIdentificacion());
         assertEquals("Maria Rostagno", resultado.get(0).nombreCompleto());
     }
 }

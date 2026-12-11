@@ -10,7 +10,7 @@ public record ActualizarDocenteProgramaDTO(
         String primerApellido,
         String segundoApellido,
         UUID idTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String motivo
 ) {
 

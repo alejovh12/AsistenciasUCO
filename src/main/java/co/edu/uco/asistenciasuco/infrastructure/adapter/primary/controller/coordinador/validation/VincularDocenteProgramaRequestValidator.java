@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.coordinador.validation;
 
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.HttpValidationMessages;
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationErrorType;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResult;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResultBuilder;
@@ -16,7 +18,6 @@ public final class VincularDocenteProgramaRequestValidator implements Validator<
 
     private static final int MAX_NOMBRE = 50;
     private static final int MAX_CORREO = 100;
-    private static final Pattern DIGITOS = Pattern.compile("\\d+");
     private static final Pattern CORREO = Pattern.compile("^[^@\\s]+@[^@\\s]+$");
 
     @Override
@@ -53,14 +54,8 @@ public final class VincularDocenteProgramaRequestValidator implements Validator<
         final String documento = request.getNumeroIdentificacion() == null ? null : request.getNumeroIdentificacion().trim();
         if (!hayTexto(documento)) {
             builder.add(CLAVE_NUMERO_IDENTIFICACION, ValidationErrorType.REQUIRED, "El numero de identificacion es obligatorio.");
-        } else if (!DIGITOS.matcher(documento).matches()) {
-            builder.add(CLAVE_NUMERO_IDENTIFICACION, ValidationErrorType.INVALID_FORMAT, "El numero de identificacion debe ser numerico.");
-        } else {
-            try {
-                Integer.parseInt(documento);
-            } catch (final NumberFormatException _) {
-                builder.add(CLAVE_NUMERO_IDENTIFICACION, ValidationErrorType.OUT_OF_RANGE, "El numero de identificacion excede el rango permitido.");
-            }
+        } else if (!NumeroIdentificacion.esValido(documento)) {
+            builder.add(CLAVE_NUMERO_IDENTIFICACION, ValidationErrorType.INVALID_FORMAT, HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER);
         }
         requeridoConLongitud(builder, "primerNombre", request.getPrimerNombre(), MAX_NOMBRE, true);
         requeridoConLongitud(builder, "primerApellido", request.getPrimerApellido(), MAX_NOMBRE, true);

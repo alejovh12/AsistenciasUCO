@@ -206,7 +206,7 @@ class AsistenciaProgramaJpaRepositoryTest {
     void T_061_PAT_01_asistencias_enlaza_sesion_y_filtro_y_mapea_estudiante() {
         when(query.getResultList()).thenReturn(List.of(
                 entidad(SpAsistenciaSesionPaginadoEntity.class, Map.of(
-                        "idDetalleAsistencia", UUID.randomUUID(), "idSesion", SESION, "numeroIdentificacion", 1017000111,
+                        "idDetalleAsistencia", UUID.randomUUID(), "idSesion", SESION, "numeroIdentificacion", "1017000111",
                         "nombreCompleto", "Ana Ruiz", "asistio", true, "totalRegistros", 2)),
                 entidad(SpAsistenciaSesionPaginadoEntity.class, Map.of(
                         "idDetalleAsistencia", UUID.randomUUID(), "idSesion", SESION, "codigoRazonCausa", "INJ",

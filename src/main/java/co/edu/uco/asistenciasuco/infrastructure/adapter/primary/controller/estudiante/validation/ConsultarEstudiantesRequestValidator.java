@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.estudiante.validation;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationHelper;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationErrorType;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResult;
@@ -49,11 +50,11 @@ public final class ConsultarEstudiantesRequestValidator implements Validator<Con
         return builder.build();
     }
 
-    private static void validateNumeroIdentificacion(final ValidationResultBuilder builder, final Integer value) {
+    private static void validateNumeroIdentificacion(final ValidationResultBuilder builder, final String value) {
         builder.addIf(
-                value != null && !ValidationHelper.isPositive(value),
+                ValidationHelper.hasText(value) && !NumeroIdentificacion.esValido(value),
                 "numeroIdentificacion",
-                ValidationErrorType.OUT_OF_RANGE,
+                ValidationErrorType.INVALID_FORMAT,
                 HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER
         );
     }

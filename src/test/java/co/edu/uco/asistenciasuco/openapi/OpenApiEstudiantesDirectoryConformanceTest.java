@@ -79,8 +79,9 @@ class OpenApiEstudiantesDirectoryConformanceTest {
             assertEquals("uuid", query.get(uuidParam).getSchema().getFormat(), uuidParam + " debe ser uuid");
         }
         final Schema<?> numero = query.get("numeroIdentificacion").getSchema();
-        assertType(numero, "numeroIdentificacion", "integer");
-        assertEquals(1, numero.getMinimum().intValue(), "numeroIdentificacion debe ser positivo");
+        assertType(numero, "numeroIdentificacion", "string");
+        assertEquals(4, numero.getMinLength().intValue(), "numeroIdentificacion tiene minimo 4 caracteres");
+        assertEquals(20, numero.getMaxLength().intValue(), "numeroIdentificacion tiene maximo 20 caracteres");
 
         final Schema<?> nombre = query.get("nombre").getSchema();
         assertType(nombre, "nombre", "string");
@@ -146,7 +147,7 @@ class OpenApiEstudiantesDirectoryConformanceTest {
             assertType(property("EstudianteResumen", uuid), uuid, "string");
             assertEquals("uuid", property("EstudianteResumen", uuid).getFormat());
         }
-        assertType(property("EstudianteResumen", "numeroIdentificacion"), "numeroIdentificacion", "integer");
+        assertType(property("EstudianteResumen", "numeroIdentificacion"), "numeroIdentificacion", "string");
         assertType(property("EstudianteResumen", "estaActivoUsuario"), "estaActivoUsuario", "boolean");
         for (String text : List.of("primerApellido", "segundoApellido", "primerNombre", "segundoNombre",
                 "nombreCompleto", "correo")) {
@@ -169,7 +170,7 @@ class OpenApiEstudiantesDirectoryConformanceTest {
 
     private static Set<String> controllerRequestParams() throws NoSuchMethodException {
         final Method method = EstudianteController.class.getDeclaredMethod("consultarEstudiantes",
-                UUID.class, Integer.class, String.class, String.class, UUID.class, UUID.class, UUID.class,
+                UUID.class, String.class, String.class, String.class, UUID.class, UUID.class, UUID.class,
                 UUID.class, Boolean.class, Integer.class, Integer.class);
         return Arrays.stream(method.getParameters())
                 .filter(parameter -> parameter.isAnnotationPresent(RequestParam.class))

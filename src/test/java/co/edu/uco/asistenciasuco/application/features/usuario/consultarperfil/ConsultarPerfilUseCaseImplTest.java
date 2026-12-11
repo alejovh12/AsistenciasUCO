@@ -33,7 +33,7 @@ class ConsultarPerfilUseCaseImplTest {
     private final ConsultarPerfilUseCaseImpl useCase = new ConsultarPerfilUseCaseImpl(port);
 
     private static PerfilUsuarioProjection perfil(final List<VinculoUsuarioProjection> vinculos) {
-        return new PerfilUsuarioProjection(ACTOR, "CC", "Cedula", 123, "Ana", "Maria", "Perez", "Gomez", "Ana Maria Perez Gomez",
+        return new PerfilUsuarioProjection(ACTOR, "CC", "Cedula", "123", "Ana", "Maria", "Perez", "Gomez", "Ana Maria Perez Gomez",
                 "ana@uco.edu.co", true, true, vinculos);
     }
 
@@ -47,7 +47,7 @@ class ConsultarPerfilUseCaseImplTest {
 
         assertEquals(ACTOR, d.idUsuario());
         assertEquals("Ana Maria Perez Gomez", d.nombreCompleto());
-        assertEquals(123, d.numeroIdentificacion());
+        assertEquals("123", d.numeroIdentificacion());
         assertEquals(2, d.vinculos().size());
         assertEquals("DOCENTE", d.vinculos().get(1).rol());
         assertFalse(d.vinculos().get(1).estaActivo());

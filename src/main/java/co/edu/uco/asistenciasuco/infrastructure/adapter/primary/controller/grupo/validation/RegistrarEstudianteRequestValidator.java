@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.grupo.validation;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationHelper;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationErrorType;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResult;
@@ -16,8 +17,6 @@ public final class RegistrarEstudianteRequestValidator implements Validator<Regi
 
     private static final int MAX_NAME_LENGTH = 50;
     private static final int MAX_EMAIL_LENGTH = 100;
-    private static final int MIN_IDENTIFICATION_DIGITS = 6;
-    private static final int MAX_IDENTIFICATION_DIGITS = 10;
     private static final String REQUIRED_STUDENT_INFORMATION = "La informacion del estudiante es obligatoria.";
 
     @Override
@@ -75,20 +74,14 @@ public final class RegistrarEstudianteRequestValidator implements Validator<Regi
         return builder.build();
     }
 
-    private static void validateNumeroIdentificacion(final Integer value, final ValidationResultBuilder builder) {
-        if (value == null) {
+    private static void validateNumeroIdentificacion(final String value, final ValidationResultBuilder builder) {
+        if (!ValidationHelper.hasText(value)) {
             builder.add(CLAVE_NUMERO_IDENTIFICACION, ValidationErrorType.REQUIRED, "El numero de identificacion es obligatorio.");
-        } else if (!ValidationHelper.isPositive(value)) {
+        } else if (!NumeroIdentificacion.esValido(value)) {
             builder.add(
                     CLAVE_NUMERO_IDENTIFICACION,
-                    ValidationErrorType.OUT_OF_RANGE,
+                    ValidationErrorType.INVALID_FORMAT,
                     HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER
-            );
-        } else if (!ValidationHelper.hasDigitCount(value, MIN_IDENTIFICATION_DIGITS, MAX_IDENTIFICATION_DIGITS)) {
-            builder.add(
-                    CLAVE_NUMERO_IDENTIFICACION,
-                    ValidationErrorType.OUT_OF_RANGE,
-                    "El numero de identificacion debe contener entre 6 y 10 digitos."
             );
         }
     }

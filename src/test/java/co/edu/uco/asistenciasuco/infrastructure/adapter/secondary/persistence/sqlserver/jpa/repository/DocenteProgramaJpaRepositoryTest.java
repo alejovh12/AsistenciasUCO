@@ -69,14 +69,14 @@ class DocenteProgramaJpaRepositoryTest {
     void DP_PAT_001_vincular_usa_native_exec_con_binding_nombrado_y_correlation() {
         when(query.getResultList()).thenReturn(Collections.singletonList(new Object[]{CORRELATION, "ok", "", true}));
 
-        repository.vincular(new VincularDocenteProgramaCommand(null, null, TIPO, 1017555444, "Jorge", null, "Henao", null,
+        repository.vincular(new VincularDocenteProgramaCommand(null, null, TIPO, "1017555444", "Jorge", null, "Henao", null,
                 "jorge@uco.edu.co", PROGRAMA, EJECUTOR));
 
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_vincular_docente_programa"));
         verify(query).setParameter("idDocente", null);
         verify(query).setParameter("idUsuario", null);
         verify(query).setParameter("idTipoIdentificacion", TIPO);
-        verify(query).setParameter("numeroIdentificacion", 1017555444);
+        verify(query).setParameter("numeroIdentificacion", "1017555444");
         verify(query).setParameter("primerNombre", "Jorge");
         verify(query).setParameter("primerApellido", "Henao");
         verify(query).setParameter("correo", "jorge@uco.edu.co");

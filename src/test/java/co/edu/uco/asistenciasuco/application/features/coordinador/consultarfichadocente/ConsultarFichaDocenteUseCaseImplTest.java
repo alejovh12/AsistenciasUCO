@@ -52,7 +52,7 @@ class ConsultarFichaDocenteUseCaseImplTest {
     private final ConsultarFichaDocenteUseCaseImpl useCase = new ConsultarFichaDocenteUseCaseImpl(scope, directorio, historial);
 
     private static DocenteProgramaProjection docente() {
-        return new DocenteProgramaProjection(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", 1234, "Ana", null, "Perez", null,
+        return new DocenteProgramaProjection(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", "1234", "Ana", null, "Perez", null,
                 "Ana Perez", "ana@uco.edu.co", Instant.parse("2026-01-10T00:00:00Z"), 3, false);
     }
 

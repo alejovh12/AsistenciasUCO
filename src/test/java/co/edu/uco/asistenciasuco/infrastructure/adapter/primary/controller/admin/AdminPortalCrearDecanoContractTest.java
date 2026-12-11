@@ -58,7 +58,7 @@ class AdminPortalCrearDecanoContractTest {
         final ArgumentCaptor<CrearDecanoDomain> domain = ArgumentCaptor.forClass(CrearDecanoDomain.class);
         verify(useCase).execute(domain.capture());
         assertEquals(TIPO_ID, domain.getValue().getTipoIdentificacionId());
-        assertEquals(123456789, domain.getValue().getNumeroIdentificacion());
+        assertEquals("123456789", domain.getValue().getNumeroIdentificacion());
     }
 
     @Test

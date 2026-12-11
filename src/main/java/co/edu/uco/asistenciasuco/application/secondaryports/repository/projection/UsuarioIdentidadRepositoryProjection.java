@@ -5,7 +5,7 @@ import java.util.UUID;
 public record UsuarioIdentidadRepositoryProjection(
         UUID id,
         UUID tipoIdentificacionId,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String primerApellido,
         String correo

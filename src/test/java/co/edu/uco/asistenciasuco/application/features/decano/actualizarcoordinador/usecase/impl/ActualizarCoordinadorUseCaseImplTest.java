@@ -125,13 +125,13 @@ class ActualizarCoordinadorUseCaseImplTest {
         final UUID tipo = UUID.randomUUID();
         when(scopePort.findFacultadIdByDecanoUsuario(DECANO)).thenReturn(Optional.of(FACULTAD));
         final co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CorreccionDocumentoDTO documento =
-                new co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CorreccionDocumentoDTO(tipo, 915900021, "Digitacion");
+                new co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CorreccionDocumentoDTO(tipo, "915900021", "Digitacion");
         when(commandPort.actualizarCoordinador(COORDINADOR, "ANA", "MARIA", "PEREZ", "GOMEZ", "ana@uco.edu.co", FACULTAD, DECANO, documento))
                 .thenReturn(new ResultadoGestionCoordinadorProjection(USUARIO_COORDINADOR, false));
         when(sincronizacion.actualizarDatos(eq(USUARIO_COORDINADOR), any())).thenReturn(ResultadoSincronizacion.OK);
 
         useCase.execute(new ActualizarCoordinadorDomain(COORDINADOR, "ANA", "MARIA", "PEREZ", "GOMEZ", "ana@uco.edu.co", DECANO,
-                tipo, 915900021, "Digitacion"));
+                tipo, "915900021", "Digitacion"));
 
         verify(sincronizacion).actualizarDatos(USUARIO_COORDINADOR,
                 new ActualizarCuentaIdentidadDTO("ana@uco.edu.co", "ANA", "PEREZ", "915900021"));

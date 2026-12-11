@@ -35,5 +35,5 @@ public interface GrupoRepositoryPort {
      * institucion del grupo, solo para el docente titular (SEC_002 -> 403). 0 o 1 resultado.
      */
     Optional<EstudianteBusquedaRepositoryProjection> buscarEstudiantePorDocumento(
-            UUID grupoId, UUID tipoIdentificacionId, Integer numeroIdentificacion, UUID usuarioEjecutor);
+            UUID grupoId, UUID tipoIdentificacionId, String numeroIdentificacion, UUID usuarioEjecutor);
 }

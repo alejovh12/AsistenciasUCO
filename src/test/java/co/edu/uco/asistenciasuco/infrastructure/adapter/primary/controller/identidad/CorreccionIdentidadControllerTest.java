@@ -61,7 +61,7 @@ class CorreccionIdentidadControllerTest {
         assertEquals("ESTUDIANTE", captor.getValue().tipoUsuario());
         assertEquals("Ana", captor.getValue().primerNombre());
         assertEquals(TIPO, captor.getValue().idTipoIdentificacion());
-        assertEquals(915900011, captor.getValue().numeroIdentificacion());
+        assertEquals("915900011", captor.getValue().numeroIdentificacion());
         assertEquals("Digitacion", captor.getValue().motivo());
         assertNull(captor.getValue().segundoApellido());
         assertEquals(ACTOR, captor.getValue().actorUsuario());

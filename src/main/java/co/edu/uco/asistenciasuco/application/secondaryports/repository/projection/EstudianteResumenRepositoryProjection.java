@@ -6,7 +6,7 @@ public record EstudianteResumenRepositoryProjection(
         UUID id,
         UUID idUsuario,
         UUID tipoIdentificacionId,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerApellido,
         String segundoApellido,
         String primerNombre,

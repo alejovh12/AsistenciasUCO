@@ -447,6 +447,19 @@ class KeycloakIdentityProviderAdapterTest {
         }
 
         @Test
+        void conflicto_409_username_con_letras_se_compara_sin_distinguir_mayusculas() {
+            // TD-006: el documento puede ser un pasaporte con letras; Keycloak lo guarda en minusculas.
+            stubConflicto409ConExistente("ab123456", EMAIL, ID_USUARIO.toString());
+            stubRoleNoAsignado();
+
+            final CuentaIdentidadDTO resultado = adapter.crearCuenta(
+                    new CrearCuentaIdentidadDTO("AB123456", ID_USUARIO, EMAIL, "Juan", "Perez", "ClaveInicial123!", ROLE));
+
+            assertFalse(resultado.newlyCreated());
+            assertEquals(EXTERNAL_ID, resultado.idExterno());
+        }
+
+        @Test
         void conflicto_409_username_diferente_lanza_excepcion() {
             stubConflicto409ConExistente("otro-usuario", EMAIL, ID_USUARIO.toString());
 

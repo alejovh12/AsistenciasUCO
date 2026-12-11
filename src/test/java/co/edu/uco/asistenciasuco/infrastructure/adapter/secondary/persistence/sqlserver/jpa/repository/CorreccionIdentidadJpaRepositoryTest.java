@@ -61,11 +61,11 @@ class CorreccionIdentidadJpaRepositoryTest {
                 .thenReturn(new ProcedureRow(mock(ProcedureResult.class), Arrays.asList(USUARIO.toString(), "ana@uco.edu.co", 915900011)));
 
         final ResultadoCorreccionIdentidad resultado = repository.corregir(TipoUsuarioCorregible.ESTUDIANTE, REGISTRO,
-                new NombresCorregidos("Ana", null, "Gomez", null), new CorreccionDocumentoDTO(TIPO, 915900011, "Digitacion"), USUARIO);
+                new NombresCorregidos("Ana", null, "Gomez", null), new CorreccionDocumentoDTO(TIPO, "915900011", "Digitacion"), USUARIO);
 
         assertEquals(USUARIO, resultado.idUsuario());
         assertEquals("ana@uco.edu.co", resultado.correo());
-        assertEquals(915900011, resultado.numeroIdentificacion());
+        assertEquals("915900011", resultado.numeroIdentificacion());
         final ArgumentCaptor<Map<String, ?>> captor = ArgumentCaptor.forClass(Map.class);
         verify(executor).executeWithExtras(eq(CorreccionIdentidadJpaRepository.OP_CORREGIR_IDENTIDAD),
                 eq(CorreccionIdentidadJpaRepository.SQL_CORREGIR_IDENTIDAD), captor.capture(), any(), eq(3));

@@ -155,7 +155,7 @@ class CoordinadorIndicadoresControllerTest {
 
     @Test
     void T_ALT_01_get_alertas_devuelve_la_pagina_con_total() throws Exception {
-        when(alertas.execute(any())).thenReturn(new AlertasPaginaDTO(List.of(new AlertaTempranaDTO(ESTUDIANTE, "Ana Perez", 1017000001, "ana@uco.edu.co",
+        when(alertas.execute(any())).thenReturn(new AlertasPaginaDTO(List.of(new AlertaTempranaDTO(ESTUDIANTE, "Ana Perez", "1017000001", "ana@uco.edu.co",
                 2, new BigDecimal("66.67"), 2, "PERDIDA", "ROJO")), 12));
 
         mvc.perform(get("/api/v1/coordinador/alertas-tempranas").param("pagina", "2").param("tamano", "5")
@@ -216,7 +216,7 @@ class CoordinadorIndicadoresControllerTest {
 
     @Test
     void T_FIC_01_get_ficha_serializa_cabecera_y_resumen_sin_telefono() throws Exception {
-        when(ficha.execute(any())).thenReturn(new FichaEstudianteDTO(ESTUDIANTE, "CC", 1017000001, "Ana", "Maria", "Perez", "Gomez", "Ana Maria Perez Gomez",
+        when(ficha.execute(any())).thenReturn(new FichaEstudianteDTO(ESTUDIANTE, "CC", "1017000001", "Ana", "Maria", "Perez", "Gomez", "Ana Maria Perez Gomez",
                 "ana@uco.edu.co", true, PROGRAMA, "Sistemas",
                 List.of(new ResumenAsignaturaDTO(GRUPO, 931001, UUID.randomUUID(), "Estructuras", "A", "activo", 6, 4, 2, 0, new BigDecimal("33.33"), "PERDIDA"))));
 

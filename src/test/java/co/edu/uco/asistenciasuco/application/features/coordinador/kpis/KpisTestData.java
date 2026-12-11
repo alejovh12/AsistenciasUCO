@@ -30,7 +30,7 @@ public final class KpisTestData {
     }
 
     public static AlertaTempranaProjection alerta() {
-        return new AlertaTempranaProjection(ESTUDIANTE, "Ana Perez", 1017000001, "ana@uco.edu.co", 2, new BigDecimal("66.67"), 2, "PERDIDA", "ROJO");
+        return new AlertaTempranaProjection(ESTUDIANTE, "Ana Perez", "1017000001", "ana@uco.edu.co", 2, new BigDecimal("66.67"), 2, "PERDIDA", "ROJO");
     }
 
     public static BitacoraSesionProjection bitacora() {
@@ -39,7 +39,7 @@ public final class KpisTestData {
     }
 
     public static FichaEstudianteProjection ficha() {
-        return new FichaEstudianteProjection(ESTUDIANTE, "CC", 1017000001, "Ana", "Maria", "Perez", "Gomez", "Ana Maria Perez Gomez",
+        return new FichaEstudianteProjection(ESTUDIANTE, "CC", "1017000001", "Ana", "Maria", "Perez", "Gomez", "Ana Maria Perez Gomez",
                 "ana@uco.edu.co", true, PROGRAMA, "Ingenieria de Sistemas");
     }
 

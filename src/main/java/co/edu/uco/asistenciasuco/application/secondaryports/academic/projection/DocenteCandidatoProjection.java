@@ -7,7 +7,7 @@ public record DocenteCandidatoProjection(
         UUID idDocente,
         UUID idUsuario,
         String codigoTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String nombreCompleto
 ) {
 }

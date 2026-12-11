@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.grupo.buscarestudiantepordocumento.usecase.impl;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.exception.validation.ValidationException;
 import co.edu.uco.asistenciasuco.application.features.grupo.buscarestudiantepordocumento.usecase.BuscarEstudiantePorDocumentoUseCase;
@@ -31,13 +32,14 @@ public final class BuscarEstudiantePorDocumentoUseCaseImpl implements BuscarEstu
         if (domain.tipoIdentificacionId() == null) {
             throw new ValidationException(MensajeUsuarioErrorCode.VAL_APP_059);
         }
-        if (domain.numeroIdentificacion() == null || domain.numeroIdentificacion() <= 0) {
+        if (!NumeroIdentificacion.esValido(domain.numeroIdentificacion())) {
             throw new ValidationException(MensajeUsuarioErrorCode.VAL_APP_060);
         }
         if (domain.actorUsuarioId() == null) {
             throw new ValidationException(MensajeUsuarioErrorCode.VAL_APP_008);
         }
         return grupoRepositoryPort.buscarEstudiantePorDocumento(
-                domain.grupoId(), domain.tipoIdentificacionId(), domain.numeroIdentificacion(), domain.actorUsuarioId());
+                domain.grupoId(), domain.tipoIdentificacionId(), NumeroIdentificacion.normalizar(domain.numeroIdentificacion()),
+                domain.actorUsuarioId());
     }
 }

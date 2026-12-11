@@ -130,7 +130,7 @@ class CoordinadorDocentesControllerTest {
     @Test
     void T_091_18_candidatos_serializa_datos_minimos_sin_correo() throws Exception {
         when(candidatos.execute(ACTOR, "ros")).thenReturn(List.of(
-                new DocenteCandidatoDTO(DOCENTE, UUID.randomUUID(), "CC", 1017555444, "Maria Rostagno")));
+                new DocenteCandidatoDTO(DOCENTE, UUID.randomUUID(), "CC", "1017555444", "Maria Rostagno")));
 
         mvc.perform(get("/api/v1/coordinador/docentes/candidatos").param("busqueda", "ros"))
                 .andExpect(status().isOk())
@@ -159,7 +159,7 @@ class CoordinadorDocentesControllerTest {
         final ArgumentCaptor<VincularDocenteProgramaDTO> captor = ArgumentCaptor.forClass(VincularDocenteProgramaDTO.class);
         verify(vincular).execute(captor.capture());
         assertEquals(ACTOR, captor.getValue().actorUsuarioId());
-        assertEquals(1017555444, captor.getValue().numeroIdentificacion());
+        assertEquals("1017555444", captor.getValue().numeroIdentificacion());
         assertNull(captor.getValue().idDocente());
     }
 
@@ -305,7 +305,7 @@ class CoordinadorDocentesControllerTest {
     }
 
     private static DocenteProgramaDTO dto() {
-        return new DocenteProgramaDTO(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", 1017555444, "Jorge", null,
+        return new DocenteProgramaDTO(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", "1017555444", "Jorge", null,
                 "Henao", null, "Jorge Henao", "jorge.henao@uco.edu.co",
                 Instant.parse("2026-10-22T10:00:00Z"), 0, true);
     }

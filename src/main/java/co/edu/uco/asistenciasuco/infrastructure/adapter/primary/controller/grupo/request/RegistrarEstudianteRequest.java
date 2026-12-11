@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.grupo.request;
 
+import co.edu.uco.asistenciasuco.application.features.common.dto.PersonaIdentificadaDatos;
 import java.util.UUID;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.BeanValidationPatterns;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.HttpValidationMessages;
@@ -9,27 +10,14 @@ import jakarta.validation.constraints.Size;
 /**
  * Request HTTP para registrar estudiante en un grupo.
  */
-public final class RegistrarEstudianteRequest {
+public final class RegistrarEstudianteRequest extends PersonaIdentificadaDatos {
 
     private UUID idPrograma;   // CULM-001 B2NM (S3): opcional; EST_005 si el grupo tiene varios programas y no se envia
     private UUID estudianteId;
 
-    private UUID tipoIdentificacionId;
-
-    private Integer numeroIdentificacion;
-
-    private String primerApellido;
-
-    private String segundoApellido;
-
-    private String primerNombre;
-
-    private String segundoNombre;
-
     @Size(max = 100, message = "El correo puede tener máximo 100 caracteres.")
     @Pattern(regexp = BeanValidationPatterns.EMAIL_OR_BLANK, message = HttpValidationMessages.INVALID_EMAIL)
     private String correo;
-
 
     public UUID getIdPrograma() {
         return idPrograma;
@@ -45,54 +33,6 @@ public final class RegistrarEstudianteRequest {
 
     public void setEstudianteId(final UUID estudianteId) {
         this.estudianteId = estudianteId;
-    }
-
-    public UUID getTipoIdentificacionId() {
-        return tipoIdentificacionId;
-    }
-
-    public void setTipoIdentificacionId(final UUID tipoIdentificacionId) {
-        this.tipoIdentificacionId = tipoIdentificacionId;
-    }
-
-    public Integer getNumeroIdentificacion() {
-        return numeroIdentificacion;
-    }
-
-    public void setNumeroIdentificacion(final Integer numeroIdentificacion) {
-        this.numeroIdentificacion = numeroIdentificacion;
-    }
-
-    public String getPrimerApellido() {
-        return primerApellido;
-    }
-
-    public void setPrimerApellido(final String primerApellido) {
-        this.primerApellido = primerApellido;
-    }
-
-    public String getSegundoApellido() {
-        return segundoApellido;
-    }
-
-    public void setSegundoApellido(final String segundoApellido) {
-        this.segundoApellido = segundoApellido;
-    }
-
-    public String getPrimerNombre() {
-        return primerNombre;
-    }
-
-    public void setPrimerNombre(final String primerNombre) {
-        this.primerNombre = primerNombre;
-    }
-
-    public String getSegundoNombre() {
-        return segundoNombre;
-    }
-
-    public void setSegundoNombre(final String segundoNombre) {
-        this.segundoNombre = segundoNombre;
     }
 
     public String getCorreo() {

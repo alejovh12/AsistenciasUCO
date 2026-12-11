@@ -2,5 +2,5 @@ package co.edu.uco.asistenciasuco.application.features.grupo.buscarestudiantepor
 
 import java.util.UUID;
 
-public record BuscarEstudiantePorDocumentoDTO(UUID grupoId, UUID tipoIdentificacionId, Integer numeroIdentificacion, UUID actorUsuarioId) {
+public record BuscarEstudiantePorDocumentoDTO(UUID grupoId, UUID tipoIdentificacionId, String numeroIdentificacion, UUID actorUsuarioId) {
 }

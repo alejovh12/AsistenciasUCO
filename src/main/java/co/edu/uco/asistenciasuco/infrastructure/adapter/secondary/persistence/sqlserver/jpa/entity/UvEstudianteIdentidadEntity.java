@@ -14,7 +14,7 @@ import java.util.UUID;
 public class UvEstudianteIdentidadEntity {
     @Id @Column(name = "id") private UUID id;
     @Column(name = "idUsuario") private UUID idUsuario;
-    @Column(name = "numeroIdentificacion") private Integer numeroIdentificacion;
+    @Column(name = "numeroIdentificacion") private String numeroIdentificacion;
     @Column(name = "nombreCompleto") private String nombreCompleto;
     @Column(name = "estaActivoUsuario") private Boolean estaActivoUsuario;
     protected UvEstudianteIdentidadEntity() { }

@@ -45,7 +45,7 @@ public final class EstudianteController {
     @GetMapping
     public ResponseEntity<EstudiantePaginaDTO> consultarEstudiantes(
             @RequestParam(required = false) final UUID tipoIdentificacionId,
-            @RequestParam(required = false) final Integer numeroIdentificacion,
+            @RequestParam(required = false) final String numeroIdentificacion,
             @RequestParam(required = false) final String nombre,
             @RequestParam(required = false) final String correo,
             @RequestParam(required = false) final UUID institucionId,

@@ -67,7 +67,7 @@ class PerfilUsuarioJpaRepositoryTest {
         verify(query).setParameter("idUsuarioEjecutor", ACTOR);
         assertEquals(ACTOR, perfil.idUsuario());
         assertEquals("CC", perfil.codigoTipoIdentificacion());
-        assertEquals(123, perfil.numeroIdentificacion());
+        assertEquals("123", perfil.numeroIdentificacion());
         assertNull(perfil.segundoNombre());
         assertEquals("ana@uco.edu.co", perfil.correo());
         assertTrue(perfil.correoConfirmado());

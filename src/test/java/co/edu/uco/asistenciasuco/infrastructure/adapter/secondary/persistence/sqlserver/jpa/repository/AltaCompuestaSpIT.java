@@ -204,7 +204,7 @@ class AltaCompuestaSpIT {
 
     private CrearDecanoConFacultadCommand decano(final String correo, final String nombreFacultad, final UUID idInstitucion,
                                                  final UUID ejecutor) {
-        return new CrearDecanoConFacultadCommand(UUID.randomUUID(), null, numero(), "Ana", null, "Perez", null, correo,
+        return new CrearDecanoConFacultadCommand(UUID.randomUUID(), null, String.valueOf(numero()), "Ana", null, "Perez", null, correo,
                 nombreFacultad, null, idInstitucion, ejecutor);
     }
 

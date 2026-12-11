@@ -217,13 +217,13 @@ class GrupoRepositorySqlServerIT {
 
     private TestIdentity uniqueIdentity(final String scenario) {
         final String suffix = UUID.randomUUID().toString().replace("-", "");
-        final int numeroIdentificacion = 700000000 + ThreadLocalRandom.current().nextInt(100000000);
+        final String numeroIdentificacion = String.valueOf(700000000 + ThreadLocalRandom.current().nextInt(100000000));
         return new TestIdentity(
                 numeroIdentificacion,
                 "it." + scenario + "." + suffix.substring(0, 20) + "@uco.edu.co"
         );
     }
 
-    private record TestIdentity(Integer numeroIdentificacion, String correo) {
+    private record TestIdentity(String numeroIdentificacion, String correo) {
     }
 }

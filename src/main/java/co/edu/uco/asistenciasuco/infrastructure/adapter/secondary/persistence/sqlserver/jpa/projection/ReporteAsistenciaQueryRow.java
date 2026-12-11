@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
  * son NULL cuando el LEFT JOIN a {@code uv_detalle_asistencia} no encuentra fila.
  */
 public record ReporteAsistenciaQueryRow(Integer codigoGrupo, String nombreGrupo, Integer numero, String nombre,
-                                        LocalDateTime fechaHoraInicio, LocalDateTime fechaHoraFin, Integer numeroIdentificacion,
+                                        LocalDateTime fechaHoraInicio, LocalDateTime fechaHoraFin, String numeroIdentificacion,
                                         String nombreCompleto, String correo, Boolean asistio,
                                         String nombreRazonCausa, Boolean sesionCancelada) {
 }

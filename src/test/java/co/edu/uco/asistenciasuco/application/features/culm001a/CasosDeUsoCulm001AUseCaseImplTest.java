@@ -186,42 +186,42 @@ class CasosDeUsoCulm001AUseCaseImplTest {
     @Test
     void busqueda_devuelve_los_datos_minimos_sin_el_correo_real() {
         final UUID estudiante = UUID.randomUUID();
-        when(grupos.buscarEstudiantePorDocumento(ID, TIPO, 1017123456, ACTOR)).thenReturn(Optional.of(
+        when(grupos.buscarEstudiantePorDocumento(ID, TIPO, "1017123456", ACTOR)).thenReturn(Optional.of(
                 new EstudianteBusquedaRepositoryProjection(estudiante, "Ana", null, "Perez", "Gomez", "ANA PEREZ GOMEZ",
-                        1017123456, "a***@uco.edu.co", "I")));
+                        "1017123456", "a***@uco.edu.co", "I")));
 
         final var dto = new BuscarEstudiantePorDocumentoInteractor(buscar)
-                .execute(new BuscarEstudiantePorDocumentoDTO(ID, TIPO, 1017123456, ACTOR)).orElseThrow();
+                .execute(new BuscarEstudiantePorDocumentoDTO(ID, TIPO, "1017123456", ACTOR)).orElseThrow();
 
         assertEquals(estudiante, dto.idEstudiante());
         assertEquals("a***@uco.edu.co", dto.correoEnmascarado());
         assertEquals("I", dto.codigoEstadoMatriculaGrupo());
         assertEquals("ANA PEREZ GOMEZ", dto.nombreCompleto());
-        assertEquals(1017123456, dto.numeroIdentificacion());
+        assertEquals("1017123456", dto.numeroIdentificacion());
     }
 
     @Test
     void busqueda_sin_resultado_es_vacia_y_el_403_del_sp_se_propaga() {
-        when(grupos.buscarEstudiantePorDocumento(ID, TIPO, 123456, ACTOR)).thenReturn(Optional.empty());
-        assertTrue(buscar.execute(new BuscarEstudiantePorDocumentoDomain(ID, TIPO, 123456, ACTOR)).isEmpty());
+        when(grupos.buscarEstudiantePorDocumento(ID, TIPO, "123456", ACTOR)).thenReturn(Optional.empty());
+        assertTrue(buscar.execute(new BuscarEstudiantePorDocumentoDomain(ID, TIPO, "123456", ACTOR)).isEmpty());
 
-        when(grupos.buscarEstudiantePorDocumento(ID, TIPO, 654321, ACTOR)).thenThrow(new ForbiddenException("SEC_002", "No titular."));
-        final var buscarEstudiantePorDocumentoDomain6 = new BuscarEstudiantePorDocumentoDomain(ID, TIPO, 654321, ACTOR);
+        when(grupos.buscarEstudiantePorDocumento(ID, TIPO, "654321", ACTOR)).thenThrow(new ForbiddenException("SEC_002", "No titular."));
+        final var buscarEstudiantePorDocumentoDomain6 = new BuscarEstudiantePorDocumentoDomain(ID, TIPO, "654321", ACTOR);
         assertThrows(ForbiddenException.class, () -> buscar.execute(buscarEstudiantePorDocumentoDomain6));
     }
 
     @Test
     void busqueda_valida_la_entrada_sin_consultar() {
         assertThrows(ValidationException.class, () -> buscar.execute(null));
-        final var buscarEstudiantePorDocumentoDomain5 = new BuscarEstudiantePorDocumentoDomain(null, TIPO, 1, ACTOR);
+        final var buscarEstudiantePorDocumentoDomain5 = new BuscarEstudiantePorDocumentoDomain(null, TIPO, "1", ACTOR);
         assertThrows(ValidationException.class, () -> buscar.execute(buscarEstudiantePorDocumentoDomain5));
-        final var buscarEstudiantePorDocumentoDomain4 = new BuscarEstudiantePorDocumentoDomain(ID, null, 1, ACTOR);
+        final var buscarEstudiantePorDocumentoDomain4 = new BuscarEstudiantePorDocumentoDomain(ID, null, "1", ACTOR);
         assertThrows(ValidationException.class, () -> buscar.execute(buscarEstudiantePorDocumentoDomain4));
         final var buscarEstudiantePorDocumentoDomain3 = new BuscarEstudiantePorDocumentoDomain(ID, TIPO, null, ACTOR);
         assertThrows(ValidationException.class, () -> buscar.execute(buscarEstudiantePorDocumentoDomain3));
-        final var buscarEstudiantePorDocumentoDomain2 = new BuscarEstudiantePorDocumentoDomain(ID, TIPO, 0, ACTOR);
+        final var buscarEstudiantePorDocumentoDomain2 = new BuscarEstudiantePorDocumentoDomain(ID, TIPO, "0", ACTOR);
         assertThrows(ValidationException.class, () -> buscar.execute(buscarEstudiantePorDocumentoDomain2));
-        final var buscarEstudiantePorDocumentoDomain = new BuscarEstudiantePorDocumentoDomain(ID, TIPO, 1, null);
+        final var buscarEstudiantePorDocumentoDomain = new BuscarEstudiantePorDocumentoDomain(ID, TIPO, "1", null);
         assertThrows(ValidationException.class, () -> buscar.execute(buscarEstudiantePorDocumentoDomain));
         final var buscarEstudiantePorDocumentoInteractor = new BuscarEstudiantePorDocumentoInteractor(buscar);
         assertThrows(ValidationException.class, () -> buscarEstudiantePorDocumentoInteractor.execute(null));

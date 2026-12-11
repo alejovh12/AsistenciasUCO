@@ -5,7 +5,7 @@ import java.util.UUID;
 /** Entrada de la admision de un estudiante (CULM-001 D.4). Su representacion de texto no imprime la clave (OBS-12). */
 public record AdmitirEstudianteCommandDTO(
         UUID tipoIdentificacionId,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

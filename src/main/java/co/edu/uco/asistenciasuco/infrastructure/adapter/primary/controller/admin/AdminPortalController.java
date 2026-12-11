@@ -300,7 +300,7 @@ public final class AdminPortalController {
 
     public record CrearDecanoRequest(
             @NotNull(message = "El tipo de identificación es obligatorio.") @NonEmptyUuid(message = "El tipo de identificación es obligatorio.", payload = BeanValidationCodes.Required.class) UUID tipoIdentificacionId,
-            @NotNull(message = "El número de identificación es obligatorio y debe ser positivo.") @Positive(message = "El número de identificación es obligatorio y debe ser positivo.", payload = BeanValidationCodes.InvalidFormat.class) Integer numeroIdentificacion,
+            @NotNull(message = "El número de identificación es obligatorio y debe ser positivo.") @Positive(message = "El número de identificación es obligatorio y debe ser positivo.", payload = BeanValidationCodes.InvalidFormat.class) String numeroIdentificacion,
             @NotBlank(message = "El campo primerNombre es obligatorio.") @LongitudTrasTrim(max = 50, message = "El campo primerNombre no puede superar 50 caracteres.", payload = BeanValidationCodes.InvalidLength.class) String primerNombre,
             @LongitudTrasTrim(max = 50, message = "El campo segundoNombre no puede superar 50 caracteres.", payload = BeanValidationCodes.InvalidLength.class) String segundoNombre,
             @NotBlank(message = "El campo primerApellido es obligatorio.") @LongitudTrasTrim(max = 50, message = "El campo primerApellido no puede superar 50 caracteres.", payload = BeanValidationCodes.InvalidLength.class) String primerApellido,

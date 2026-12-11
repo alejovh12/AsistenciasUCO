@@ -269,7 +269,7 @@ class GrupoControllerWriteEndpointsTest {
                                 {
                                   "estudianteId": "%s",
                                   "tipoIdentificacionId": "%s",
-                                  "numeroIdentificacion": 123456789,
+                                  "numeroIdentificacion": "123456789",
                                   "primerApellido": "Perez",
                                   "segundoApellido": "Gomez",
                                   "primerNombre": "Ana",
@@ -296,7 +296,7 @@ class GrupoControllerWriteEndpointsTest {
                         .content("""
                                 {
                                   "tipoIdentificacionId": "%s",
-                                  "numeroIdentificacion": 123456789
+                                  "numeroIdentificacion": "123456789"
                                 }
                                 """.formatted(TIPO_IDENTIFICACION)))
                 .andExpect(status().isCreated())

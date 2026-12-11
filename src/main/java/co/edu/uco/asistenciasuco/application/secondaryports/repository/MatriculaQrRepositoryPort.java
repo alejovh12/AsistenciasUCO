@@ -76,7 +76,7 @@ public interface MatriculaQrRepositoryPort {
     record RegistroPublico(
             CredencialMatricula credencial,
             UUID tipoIdentificacionId,
-            int numeroIdentificacion,
+            String numeroIdentificacion,
             String primerNombre,
             String segundoNombre,
             String primerApellido,
@@ -86,7 +86,7 @@ public interface MatriculaQrRepositoryPort {
     ) {
         /** Sin programa elegido: el de la ventana o, en un grupo de un solo programa, ese programa (lo resuelve la BD). */
         public RegistroPublico(final CredencialMatricula credencial, final UUID tipoIdentificacionId,
-                               final int numeroIdentificacion, final String primerNombre, final String segundoNombre,
+                               final String numeroIdentificacion, final String primerNombre, final String segundoNombre,
                                final String primerApellido, final String segundoApellido, final String correo) {
             this(credencial, tipoIdentificacionId, numeroIdentificacion, primerNombre, segundoNombre, primerApellido,
                     segundoApellido, correo, null);

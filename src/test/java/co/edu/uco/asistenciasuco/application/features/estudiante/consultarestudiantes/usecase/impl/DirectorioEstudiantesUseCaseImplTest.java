@@ -40,7 +40,7 @@ class DirectorioEstudiantesUseCaseImplTest {
     private final EstudianteRepositoryPort port = mock(EstudianteRepositoryPort.class);
 
     private static EstudianteResumenRepositoryProjection resumen() {
-        return new EstudianteResumenRepositoryProjection(ESTUDIANTE, UUID.randomUUID(), UUID.randomUUID(), 123456, "Perez", null,
+        return new EstudianteResumenRepositoryProjection(ESTUDIANTE, UUID.randomUUID(), UUID.randomUUID(), "123456", "Perez", null,
                 "Ana", null, "Ana Perez", "ana@uco.edu.co", true);
     }
 

@@ -10,7 +10,7 @@ public record ActualizarDocenteProgramaDomain(
         String primerApellido,
         String segundoApellido,
         UUID idTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String motivo
 ) {
 

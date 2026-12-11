@@ -37,14 +37,14 @@ class ValidationHelperDec073Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1", "1017334455", "2147483647", " 123456 "})
-    void numero_de_identificacion_como_texto_acepta_digitos_dentro_del_int(final String valor) {
+    @ValueSource(strings = {"1234", "1017334455", "2147483648", " 123456 ", "00123456", "ab123456"})
+    void numero_de_identificacion_como_texto_acepta_letras_digitos_y_ceros_iniciales(final String valor) {
         assertTrue(ValidationHelper.isIdentificationNumberText(valor));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"abc", "12a45", "-5", "0", "0123", "2147483648", "99999999999", "12.5"})
-    void numero_de_identificacion_como_texto_rechaza_letras_signos_ceros_iniciales_y_desbordes(final String valor) {
+    @ValueSource(strings = {"abc", "12 45", "-5", "0", "12.5", "123", "123456789012345678901"})
+    void numero_de_identificacion_como_texto_rechaza_espacios_signos_y_longitudes_fuera_de_rango(final String valor) {
         assertFalse(ValidationHelper.isIdentificationNumberText(valor));
     }
 }

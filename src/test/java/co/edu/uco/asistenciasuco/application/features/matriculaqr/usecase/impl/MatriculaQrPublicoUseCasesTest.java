@@ -353,7 +353,7 @@ class MatriculaQrPublicoUseCasesTest {
 
     private static RegistrarEstudiantePorTokenInputPort.Comando comandoRegistro(final String ip) {
         return new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, ip, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, null, ip, TIPO_DOC, "1017555444", "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
     }
 
     @Test
@@ -397,7 +397,7 @@ class MatriculaQrPublicoUseCasesTest {
         final UUID programa = UUID.randomUUID();
 
         useCase.execute(new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1", programa));
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, "1017555444", "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1", programa));
 
         final ArgumentCaptor<MatriculaQrRepositoryPort.RegistroPublico> datos = ArgumentCaptor.forClass(MatriculaQrRepositoryPort.RegistroPublico.class);
         verify(repositorio).registrarPublico(datos.capture());
@@ -573,17 +573,17 @@ class MatriculaQrPublicoUseCasesTest {
         final var sinDocumento = new RegistrarEstudiantePorTokenInputPort.Comando(
                 TOKEN, null, IP_CAMPUS, TIPO_DOC, null, "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
         final var ambasCredenciales = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, "123456", IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, "123456", IP_CAMPUS, TIPO_DOC, "1017555444", "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
         final var sinTipo = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, null, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, null, IP_CAMPUS, null, "1017555444", "Ana", null, "Gomez", null, "ana@uco.edu.co", "Clave-segura-1");
         final var sinNombre = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, " ", "Segundo", "Gomez", "SegundoAp", "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, "1017555444", " ", "Segundo", "Gomez", "SegundoAp", "ana@uco.edu.co", "Clave-segura-1");
         final var sinApellido = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", "Segundo", null, "SegundoAp", "ana@uco.edu.co", "Clave-segura-1");
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, "1017555444", "Ana", "Segundo", null, "SegundoAp", "ana@uco.edu.co", "Clave-segura-1");
         final var sinCorreo = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "", "Clave-segura-1");
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, "1017555444", "Ana", null, "Gomez", null, "", "Clave-segura-1");
         final var sinPassword = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", null);
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, "1017555444", "Ana", null, "Gomez", null, "ana@uco.edu.co", null);
 
         assertThrows(ValidationException.class, () -> useCase.execute(sinDocumento));
         assertThrows(ValidationException.class, () -> useCase.execute(ambasCredenciales));
@@ -599,7 +599,7 @@ class MatriculaQrPublicoUseCasesTest {
     void V2B211_una_clave_debil_se_rechaza_con_politica_invalida_antes_de_la_db() {
         final var useCase = registro();
         final var debil = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "aaaaaaaa");
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, "1017555444", "Ana", null, "Gomez", null, "ana@uco.edu.co", "aaaaaaaa");
 
         final var error = assertThrows(ValidationException.class, () -> useCase.execute(debil));
 
@@ -612,7 +612,7 @@ class MatriculaQrPublicoUseCasesTest {
     void V2B211_una_clave_igual_al_documento_se_rechaza_antes_de_la_db() {
         final var useCase = registro();
         final var igual = new RegistrarEstudiantePorTokenInputPort.Comando(
-                TOKEN, null, IP_CAMPUS, TIPO_DOC, 1017555444, "Ana", null, "Gomez", null, "ana@uco.edu.co", "1017555444");
+                TOKEN, null, IP_CAMPUS, TIPO_DOC, "1017555444", "Ana", null, "Gomez", null, "ana@uco.edu.co", "1017555444");
 
         final var error = assertThrows(ValidationException.class, () -> useCase.execute(igual));
 

@@ -8,7 +8,7 @@ import java.util.UUID;
  */
 public record AdmitirEstudianteDomain(
         UUID tipoIdentificacionId,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

@@ -10,7 +10,7 @@ public record CorregirIdentidadDTO(
         String tipoUsuario,
         UUID idRegistro,
         UUID idTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

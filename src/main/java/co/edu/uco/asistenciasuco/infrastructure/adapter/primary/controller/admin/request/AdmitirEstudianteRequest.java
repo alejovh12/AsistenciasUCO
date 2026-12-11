@@ -22,7 +22,7 @@ public final class AdmitirEstudianteRequest {
     private UUID tipoIdentificacionId;
     @NotNull(message = "El número de identificación es obligatorio y debe ser positivo.")
     @Positive(message = "El número de identificación es obligatorio y debe ser positivo.", payload = BeanValidationCodes.InvalidFormat.class)
-    private Integer numeroIdentificacion;
+    private String numeroIdentificacion;
     @NotBlank(message = "El campo primerNombre es obligatorio.")
     @LongitudTrasTrim(max = 50, message = "El campo primerNombre no puede superar 50 caracteres.",
             payload = BeanValidationCodes.InvalidLength.class)
@@ -48,8 +48,8 @@ public final class AdmitirEstudianteRequest {
 
     public UUID getTipoIdentificacionId() { return tipoIdentificacionId; }
     public void setTipoIdentificacionId(final UUID tipoIdentificacionId) { this.tipoIdentificacionId = tipoIdentificacionId; }
-    public Integer getNumeroIdentificacion() { return numeroIdentificacion; }
-    public void setNumeroIdentificacion(final Integer numeroIdentificacion) { this.numeroIdentificacion = numeroIdentificacion; }
+    public String getNumeroIdentificacion() { return numeroIdentificacion; }
+    public void setNumeroIdentificacion(final String numeroIdentificacion) { this.numeroIdentificacion = numeroIdentificacion; }
     public String getPrimerNombre() { return primerNombre; }
     public void setPrimerNombre(final String primerNombre) { this.primerNombre = primerNombre; }
     public String getSegundoNombre() { return segundoNombre; }

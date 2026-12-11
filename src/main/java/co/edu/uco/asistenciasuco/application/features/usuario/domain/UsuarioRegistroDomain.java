@@ -7,6 +7,7 @@ import co.edu.uco.asistenciasuco.application.features.usuario.exception.UsuarioE
 import co.edu.uco.asistenciasuco.crosscutting.util.TextHelper;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationHelper;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -16,12 +17,10 @@ import java.util.UUID;
 public final class UsuarioRegistroDomain {
 
     private static final UUID EMPTY_UUID = new UUID(0L, 0L);
-    private static final int MIN_DIGITS_NUMERO_IDENTIFICACION = 6;
-    private static final int MAX_DIGITS_NUMERO_IDENTIFICACION = 10;
     private static final int MAX_LENGTH_CORREO = 100;
 
     private final UUID tipoIdentificacionId;
-    private final Integer numeroIdentificacion;
+    private final String numeroIdentificacion;
     private final String primerApellido;
     private final String segundoApellido;
     private final String primerNombre;
@@ -30,7 +29,7 @@ public final class UsuarioRegistroDomain {
 
     private UsuarioRegistroDomain(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerApellido,
             final String segundoApellido,
             final String primerNombre,
@@ -48,14 +47,14 @@ public final class UsuarioRegistroDomain {
 
     public static UsuarioRegistroDomain crear(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerApellido,
             final String segundoApellido,
             final String primerNombre,
             final String segundoNombre,
             final String correo
     ) {
-        final Integer numeroIdentificacionValidado = validarNumeroIdentificacion(numeroIdentificacion);
+        final String numeroIdentificacionValidado = validarNumeroIdentificacion(numeroIdentificacion);
         return new UsuarioRegistroDomain(
                 validarTipoIdentificacion(tipoIdentificacionId),
                 numeroIdentificacionValidado,
@@ -83,18 +82,15 @@ public final class UsuarioRegistroDomain {
         return tipoIdentificacionId;
     }
 
-    private static Integer validarNumeroIdentificacion(final Integer numeroIdentificacion) {
-        if (numeroIdentificacion == null) {
+    /** TD-006: valida y normaliza (recorta y sube a mayusculas) el numero de identificacion; reutilizable por otros dominios. */
+    public static String validarNumeroIdentificacion(final String numeroIdentificacion) {
+        if (numeroIdentificacion == null || numeroIdentificacion.trim().isEmpty()) {
             throw new ValidationException(UsuarioErrorCode.ERR_NUMERO_IDENTIFICACION_REQUERIDO);
         }
-        if (numeroIdentificacion <= 0) {
+        if (!NumeroIdentificacion.esValido(numeroIdentificacion)) {
             throw new ValidationException(UsuarioErrorCode.ERR_NUMERO_IDENTIFICACION_INVALIDO);
         }
-        final int digits = String.valueOf(numeroIdentificacion).length();
-        if (digits < MIN_DIGITS_NUMERO_IDENTIFICACION || digits > MAX_DIGITS_NUMERO_IDENTIFICACION) {
-            throw new ValidationException(UsuarioErrorCode.ERR_NUMERO_IDENTIFICACION_INVALIDO);
-        }
-        return numeroIdentificacion;
+        return NumeroIdentificacion.normalizar(numeroIdentificacion);
     }
 
     private static String validarNombreObligatorio(
@@ -131,7 +127,7 @@ public final class UsuarioRegistroDomain {
         return tipoIdentificacionId;
     }
 
-    public Integer getNumeroIdentificacion() {
+    public String getNumeroIdentificacion() {
         return numeroIdentificacion;
     }
 

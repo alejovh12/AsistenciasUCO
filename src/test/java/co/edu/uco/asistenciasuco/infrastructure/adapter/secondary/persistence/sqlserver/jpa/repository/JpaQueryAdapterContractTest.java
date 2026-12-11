@@ -242,9 +242,9 @@ class JpaQueryAdapterContractTest {
         verify(porCorreo).setParameter("correo", "Luz@UCO.edu.co");
         assertEquals(Optional.empty(), repository.consultarUsuarioPorId(OTHER));
         verify(porId).setParameter("idUsuario", OTHER);
-        assertEquals("luz@uco.edu.co", repository.consultarUsuarioPorIdentificacion(OTHER, 1037).orElseThrow().correo());
+        assertEquals("luz@uco.edu.co", repository.consultarUsuarioPorIdentificacion(OTHER, "1037").orElseThrow().correo());
         verify(porIdentificacion).setParameter("tipoIdentificacionId", OTHER);
-        verify(porIdentificacion).setParameter("numeroIdentificacion", 1037);
+        verify(porIdentificacion).setParameter("numeroIdentificacion", "1037");
     }
 
     @Test
@@ -255,8 +255,8 @@ class JpaQueryAdapterContractTest {
                 UsuarioJpaRepository.HQL_POR_NUMERO_IDENTIFICACION, UvUsuarioEntity.class, List.of(usuario));
         final UsuarioJpaRepository repository = new UsuarioJpaRepository(manager);
 
-        assertEquals(ID, repository.consultarUsuarioPorNumeroIdentificacion(1037).orElseThrow().id());
-        verify(porNumero).setParameter("numeroIdentificacion", 1037);
+        assertEquals(ID, repository.consultarUsuarioPorNumeroIdentificacion("1037").orElseThrow().id());
+        verify(porNumero).setParameter("numeroIdentificacion", "1037");
     }
 
     @Test

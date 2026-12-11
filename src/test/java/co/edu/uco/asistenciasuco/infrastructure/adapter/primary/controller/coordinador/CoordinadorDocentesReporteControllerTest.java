@@ -51,7 +51,7 @@ class CoordinadorDocentesReporteControllerTest {
             .setControllerAdvice(new GlobalExceptionHandler(codigo -> Optional.empty())).build();
 
     private static FichaDocenteDTO respuesta() {
-        final DocenteProgramaDTO docente = new DocenteProgramaDTO(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", 1234, "Ana", null,
+        final DocenteProgramaDTO docente = new DocenteProgramaDTO(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", "1234", "Ana", null,
                 "Perez", null, "Ana Perez", "ana@uco.edu.co", Instant.parse("2026-01-10T00:00:00Z"), 3, true);
         final GrupoHistorialDocenteDTO grupo = new GrupoHistorialDocenteDTO(UUID.randomUUID(), 7, "Grupo 7", UUID.randomUUID(), "Algebra",
                 PERIODO, 20261, "2026-1", LocalDate.of(2026, 1, 20), LocalDate.of(2026, 6, 10), "VIGENTE", 30, 25, 0, 2, 1);

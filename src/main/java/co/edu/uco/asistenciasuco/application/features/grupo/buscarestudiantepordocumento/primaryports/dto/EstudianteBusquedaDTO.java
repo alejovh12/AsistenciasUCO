@@ -10,7 +10,7 @@ public record EstudianteBusquedaDTO(
         String primerApellido,
         String segundoApellido,
         String nombreCompleto,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String correoEnmascarado,
         String codigoEstadoMatriculaGrupo
 ) {

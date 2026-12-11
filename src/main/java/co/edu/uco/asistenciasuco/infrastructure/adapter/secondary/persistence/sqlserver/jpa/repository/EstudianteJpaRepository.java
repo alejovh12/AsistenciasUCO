@@ -188,7 +188,7 @@ public class EstudianteJpaRepository implements EstudianteRepositoryPort {
 
     private static EstudianteResumenRepositoryProjection toResumen(final Object[] f) {
         return new EstudianteResumenRepositoryProjection(
-                NativeRowValues.uuid(f[0]), NativeRowValues.uuid(f[1]), NativeRowValues.uuid(f[2]), enteroONulo(f[3]),
+                NativeRowValues.uuid(f[0]), NativeRowValues.uuid(f[1]), NativeRowValues.uuid(f[2]), textoDe(f[3]),
                 textoDe(f[4]), textoDe(f[5]), textoDe(f[6]), textoDe(f[7]), textoDe(f[8]), textoDe(f[9]), bandera(f[10]));
     }
 
@@ -217,13 +217,6 @@ public class EstudianteJpaRepository implements EstudianteRepositoryPort {
 
     private static String textoDe(final Object valor) {
         return valor == null ? null : valor.toString().strip();
-    }
-
-    private static Integer enteroONulo(final Object valor) {
-        if (valor == null) {
-            return null;
-        }
-        return valor instanceof Number numero ? numero.intValue() : Integer.valueOf(valor.toString().strip());
     }
 
     private static long entero(final Object valor) {

@@ -6,7 +6,7 @@ import java.util.UUID;
 public record FichaEstudianteProjection(
         UUID idEstudiante,
         String tipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

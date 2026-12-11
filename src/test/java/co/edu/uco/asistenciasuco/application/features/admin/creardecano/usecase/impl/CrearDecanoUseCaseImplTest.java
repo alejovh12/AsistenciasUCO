@@ -75,18 +75,18 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void usuario_nuevo_es_db_first_sin_contrasena_cuenta_pendiente_y_aviso_de_activacion() {
-        final UsuarioIdentidadRepositoryProjection canonico = usuario(USUARIO_ID, 123456789, CORREO);
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789))
+        final UsuarioIdentidadRepositoryProjection canonico = usuario(USUARIO_ID, "123456789", CORREO);
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789"))
                 .thenReturn(Optional.empty(), Optional.of(canonico));
 
-        useCase.execute(domain(123456789, CORREO));
+        useCase.execute(domain("123456789", CORREO));
 
         final ArgumentCaptor<DecanoCommandPort.CrearDecanoCommand> db =
                 ArgumentCaptor.forClass(DecanoCommandPort.CrearDecanoCommand.class);
         final ArgumentCaptor<CrearCuentaIdentidadDTO> idp = ArgumentCaptor.forClass(CrearCuentaIdentidadDTO.class);
         final InOrder orden = inOrder(command, usuarios, identity);
         orden.verify(command).crearDecano(db.capture());
-        orden.verify(usuarios).consultarUsuarioPorIdentificacion(TIPO_ID, 123456789);
+        orden.verify(usuarios).consultarUsuarioPorIdentificacion(TIPO_ID, "123456789");
         orden.verify(identity).crearCuenta(idp.capture());
         assertEquals(TIPO_ID, db.getValue().tipoIdentificacionId());
         assertEquals(USUARIO_EJECUTOR, db.getValue().usuarioEjecutor());
@@ -102,12 +102,12 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void IDENT002_cuenta_que_ya_existe_en_el_proveedor_no_recibe_aviso_de_activacion() {
-        final UsuarioIdentidadRepositoryProjection canonico = usuario(USUARIO_ID, 123456789, CORREO);
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789))
+        final UsuarioIdentidadRepositoryProjection canonico = usuario(USUARIO_ID, "123456789", CORREO);
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789"))
                 .thenReturn(Optional.empty(), Optional.of(canonico));
         when(identity.crearCuenta(any())).thenReturn(new CuentaIdentidadDTO("kc-1", false));
 
-        useCase.execute(domain(123456789, CORREO));
+        useCase.execute(domain("123456789", CORREO));
 
         verify(identity).crearCuenta(any());
         verify(activacion, never()).avisar(any(), any(), any());
@@ -117,7 +117,7 @@ class CrearDecanoUseCaseImplTest {
     void fallo_db_impide_identity() {
         doThrow(new IllegalStateException("Fallo DB")).when(command).crearDecano(any());
 
-        final var domain9 = domain(123456789, CORREO);
+        final var domain9 = domain("123456789", CORREO);
         assertThrows(IllegalStateException.class, () -> useCase.execute(domain9));
 
         verifyNoInteractions(identity);
@@ -126,12 +126,12 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void correo_y_numero_de_usuarios_distintos_fallan_antes_del_command() {
-        when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(usuario(USUARIO_ID, 111111111, CORREO)));
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(Optional.of(
-                usuario(UUID.fromString("bbbbbbbb-cccc-dddd-eeee-ffffffffffff"), 123456789, "otro@uco.edu.co")
+        when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(usuario(USUARIO_ID, "111111111", CORREO)));
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(Optional.of(
+                usuario(UUID.fromString("bbbbbbbb-cccc-dddd-eeee-ffffffffffff"), "123456789", "otro@uco.edu.co")
         ));
 
-        final var domain8 = domain(123456789, CORREO);
+        final var domain8 = domain("123456789", CORREO);
         final ConflictException exception = assertThrows(ConflictException.class,
                 () -> useCase.execute(domain8));
 
@@ -141,9 +141,9 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void solo_correo_existente_es_conflicto_antes_de_db() {
-        when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(usuario(USUARIO_ID, 111111111, CORREO)));
+        when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(usuario(USUARIO_ID, "111111111", CORREO)));
 
-        final var domain7 = domain(123456789, CORREO);
+        final var domain7 = domain("123456789", CORREO);
         final ConflictException exception = assertThrows(ConflictException.class,
                 () -> useCase.execute(domain7));
 
@@ -153,11 +153,11 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void solo_documento_existente_es_conflicto_antes_de_db() {
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(Optional.of(
-                usuario(USUARIO_ID, 123456789, "viejo@uco.edu.co")
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(Optional.of(
+                usuario(USUARIO_ID, "123456789", "viejo@uco.edu.co")
         ));
 
-        final var domain6 = domain(123456789, CORREO);
+        final var domain6 = domain("123456789", CORREO);
         final ConflictException exception = assertThrows(ConflictException.class,
                 () -> useCase.execute(domain6));
 
@@ -167,15 +167,15 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void existente_exacto_usa_perfil_canonico_y_password_db_null() {
-        final UsuarioIdentidadRepositoryProjection previo = usuario(USUARIO_ID, 123456789, CORREO);
+        final UsuarioIdentidadRepositoryProjection previo = usuario(USUARIO_ID, "123456789", CORREO);
         final UsuarioIdentidadRepositoryProjection canonico = new UsuarioIdentidadRepositoryProjection(
-                USUARIO_ID, TIPO_ID, 111111111, "JOSE", "PEREZ", "  Usuario@Test.com  "
+                USUARIO_ID, TIPO_ID, "111111111", "JOSE", "PEREZ", "  Usuario@Test.com  "
         );
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(previo));
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(Optional.of(previo));
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(Optional.of(previo));
         when(usuarios.consultarUsuarioPorId(USUARIO_ID)).thenReturn(Optional.of(canonico));
 
-        useCase.execute(domain(123456789, CORREO));
+        useCase.execute(domain("123456789", CORREO));
 
         final ArgumentCaptor<DecanoCommandPort.CrearDecanoCommand> db =
                 ArgumentCaptor.forClass(DecanoCommandPort.CrearDecanoCommand.class);
@@ -193,11 +193,11 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void usuario_post_command_ausente_falla_sin_identity() {
-        final UsuarioIdentidadRepositoryProjection previo = usuario(USUARIO_ID, 123456789, CORREO);
+        final UsuarioIdentidadRepositoryProjection previo = usuario(USUARIO_ID, "123456789", CORREO);
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(previo));
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(Optional.of(previo));
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(Optional.of(previo));
 
-        final var domain5 = domain(123456789, CORREO);
+        final var domain5 = domain("123456789", CORREO);
         assertThrows(InternalApplicationException.class, () -> useCase.execute(domain5));
 
         verify(command).crearDecano(any());
@@ -213,12 +213,12 @@ class CrearDecanoUseCaseImplTest {
     void fallo_identity_despues_de_db_registra_el_desfase_sin_error_ni_rollback_ni_eliminarCuenta() {
         final IdentityProviderPort.IdentityProviderException fallo =
                 new IdentityProviderPort.IdentityProviderException("Fallo IdP");
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(
-                Optional.empty(), Optional.of(usuario(USUARIO_ID, 123456789, CORREO))
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(
+                Optional.empty(), Optional.of(usuario(USUARIO_ID, "123456789", CORREO))
         );
         when(identity.crearCuenta(any())).thenThrow(fallo);
 
-        useCase.execute(domain(123456789, CORREO));
+        useCase.execute(domain("123456789", CORREO));
 
         verify(command).crearDecano(any());
         verify(desfases).registrar(eq(USUARIO_ID), eq("APROVISIONAR"), any());
@@ -228,12 +228,12 @@ class CrearDecanoUseCaseImplTest {
     /** CULM-001 D.9-a (F-ADM-024): la persona ya es decano activo; la BD responde DEC_020 (409) y no se toca la identidad. */
     @Test
     void decano_activo_repetido_propaga_el_conflicto_dec_020_sin_tocar_la_identidad() {
-        final UsuarioIdentidadRepositoryProjection previo = usuario(USUARIO_ID, 123456789, CORREO);
+        final UsuarioIdentidadRepositoryProjection previo = usuario(USUARIO_ID, "123456789", CORREO);
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(previo));
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(Optional.of(previo));
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(Optional.of(previo));
         doThrow(new ConflictException(DecanoErrorCode.DEC_020)).when(command).crearDecano(any());
 
-        final var domain4 = domain(123456789, CORREO);
+        final var domain4 = domain("123456789", CORREO);
         final ConflictException exception = assertThrows(ConflictException.class,
                 () -> useCase.execute(domain4));
 
@@ -244,7 +244,7 @@ class CrearDecanoUseCaseImplTest {
     @Test
     void usuario_nuevo_sin_proyeccion_post_command_falla_sin_identity() {
 
-        final var domain3 = domain(123456789, CORREO);
+        final var domain3 = domain("123456789", CORREO);
         assertThrows(InternalApplicationException.class, () -> useCase.execute(domain3));
 
         verify(command).crearDecano(any());
@@ -253,11 +253,11 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void usuario_nuevo_con_correo_canonico_distinto_falla_sin_identity() {
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(
-                Optional.empty(), Optional.of(usuario(USUARIO_ID, 123456789, "otro@uco.edu.co"))
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(
+                Optional.empty(), Optional.of(usuario(USUARIO_ID, "123456789", "otro@uco.edu.co"))
         );
 
-        final var domain2 = domain(123456789, CORREO);
+        final var domain2 = domain("123456789", CORREO);
         assertThrows(InternalApplicationException.class, () -> useCase.execute(domain2));
 
         verify(command).crearDecano(any());
@@ -266,13 +266,13 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void usuario_post_command_incompleto_falla_sin_identity() {
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(
                 Optional.empty(), Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        USUARIO_ID, TIPO_ID, 123456789, null, "PEREZ", CORREO
+                        USUARIO_ID, TIPO_ID, "123456789", null, "PEREZ", CORREO
                 ))
         );
 
-        final var domain = domain(123456789, CORREO);
+        final var domain = domain("123456789", CORREO);
         assertThrows(InternalApplicationException.class, () -> useCase.execute(domain));
 
         verify(command).crearDecano(any());
@@ -282,7 +282,7 @@ class CrearDecanoUseCaseImplTest {
     @Test
     void tipo_identificacion_requerido_antes_de_cualquier_dependencia() {
         final CrearDecanoDomain sinTipo = new CrearDecanoDomain(
-                null, 123456789, "Ana", "Maria", "Perez", "Gomez", CORREO, FACULTAD_ID, USUARIO_EJECUTOR
+                null, "123456789", "Ana", "Maria", "Perez", "Gomez", CORREO, FACULTAD_ID, USUARIO_EJECUTOR
         );
 
         assertThrows(ValidationException.class, () -> useCase.execute(sinTipo));
@@ -292,12 +292,12 @@ class CrearDecanoUseCaseImplTest {
 
     @Test
     void crear_decano_sin_facultad_no_consulta_facultad_y_persiste_con_idFacultad_null() {
-        final UsuarioIdentidadRepositoryProjection canonico = usuario(USUARIO_ID, 123456789, CORREO);
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789))
+        final UsuarioIdentidadRepositoryProjection canonico = usuario(USUARIO_ID, "123456789", CORREO);
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789"))
                 .thenReturn(Optional.empty(), Optional.of(canonico));
 
         final CrearDecanoDomain sinFacultad = new CrearDecanoDomain(
-                TIPO_ID, 123456789, "Ana", "Maria", "Perez", "Gomez", CORREO, null, USUARIO_EJECUTOR
+                TIPO_ID, "123456789", "Ana", "Maria", "Perez", "Gomez", CORREO, null, USUARIO_EJECUTOR
         );
 
         useCase.execute(sinFacultad);
@@ -317,20 +317,20 @@ class CrearDecanoUseCaseImplTest {
         when(facultad.consultarFacultadPorId(facultadInexistente)).thenReturn(Optional.empty());
 
         final CrearDecanoDomain conFacultadInexistente = new CrearDecanoDomain(
-                TIPO_ID, 123456789, "Ana", "Maria", "Perez", "Gomez", CORREO, facultadInexistente, USUARIO_EJECUTOR
+                TIPO_ID, "123456789", "Ana", "Maria", "Perez", "Gomez", CORREO, facultadInexistente, USUARIO_EJECUTOR
         );
 
         assertThrows(ResourceNotFoundException.class, () -> useCase.execute(conFacultadInexistente));
         verifyNoInteractions(command, usuarios, activacion, identity);
     }
 
-    private CrearDecanoDomain domain(final int numero, final String correo) {
+    private CrearDecanoDomain domain(final String numero, final String correo) {
         return new CrearDecanoDomain(
                 TIPO_ID, numero, "Ana", "Maria", "Perez", "Gomez", correo, FACULTAD_ID, USUARIO_EJECUTOR
         );
     }
 
-    private UsuarioIdentidadRepositoryProjection usuario(final UUID id, final int numero, final String correo) {
+    private UsuarioIdentidadRepositoryProjection usuario(final UUID id, final String numero, final String correo) {
         return new UsuarioIdentidadRepositoryProjection(id, TIPO_ID, numero, "ANA", "PEREZ", correo);
     }
 }

@@ -7,7 +7,7 @@ public record VincularDocenteProgramaCommand(
         UUID idDocente,
         UUID idUsuario,
         UUID idTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

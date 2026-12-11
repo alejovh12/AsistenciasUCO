@@ -34,10 +34,13 @@ class AnotacionesDec073Test {
     }
 
     @Test
-    void numero_identificacion_texto_rechaza_letras_y_desborde() {
+    void numero_identificacion_texto_acepta_letras_y_rechaza_simbolos_y_longitudes() {
         final NumeroIdentificacionTexto.Validator v = new NumeroIdentificacionTexto.Validator();
         assertTrue(v.isValid("1017334455", null));
-        assertFalse(v.isValid("12a45", null));
-        assertFalse(v.isValid("9999999999", null));
+        assertTrue(v.isValid("00123456", null));
+        assertTrue(v.isValid("ab123456", null));
+        assertFalse(v.isValid("12-45", null));
+        assertFalse(v.isValid("123", null));
+        assertFalse(v.isValid("123456789012345678901", null));
     }
 }

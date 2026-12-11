@@ -9,7 +9,7 @@ import java.util.UUID;
 public record EstudianteProgramaQueryRow(
         UUID id,
         UUID idUsuario,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String nombreCompleto,
         String correo,
         UUID idPrograma,

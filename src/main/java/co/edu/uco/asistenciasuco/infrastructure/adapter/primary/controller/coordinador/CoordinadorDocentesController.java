@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.coordinador;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.features.coordinador.actualizardocenteprograma.primaryports.ActualizarDocenteProgramaInputPort;
 import co.edu.uco.asistenciasuco.application.features.coordinador.actualizardocenteprograma.primaryports.dto.ActualizarDocenteProgramaDTO;
 import co.edu.uco.asistenciasuco.application.features.coordinador.cambiarestadodocenteprograma.primaryports.CambiarEstadoDocenteProgramaInputPort;
@@ -130,7 +131,7 @@ public final class CoordinadorDocentesController {
                 request.getIdDocente(),
                 request.getIdUsuario(),
                 request.getIdTipoIdentificacion(),
-                request.getNumeroIdentificacion() == null ? null : Integer.valueOf(request.getNumeroIdentificacion().trim()),
+                NumeroIdentificacion.normalizar(request.getNumeroIdentificacion()),
                 trim(request.getPrimerNombre()),
                 trim(request.getSegundoNombre()),
                 trim(request.getPrimerApellido()),
