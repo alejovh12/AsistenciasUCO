@@ -164,6 +164,20 @@ class CoordinadorDocentesControllerTest {
     }
 
     @Test
+    void T_091_01b_post_modo_nuevo_acepta_un_documento_alfanumerico_como_texto() throws Exception {
+        when(vincular.execute(any())).thenReturn(dto());
+
+        mvc.perform(post("/api/v1/coordinador/docentes").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"idTipoIdentificacion":"%s","numeroIdentificacion":"AB123456","primerNombre":"Jorge",
+                         "primerApellido":"Henao","correo":"jorge.henao@uco.edu.co"}""".formatted(UUID.randomUUID())))
+                .andExpect(status().isCreated());
+
+        final ArgumentCaptor<VincularDocenteProgramaDTO> captor = ArgumentCaptor.forClass(VincularDocenteProgramaDTO.class);
+        verify(vincular).execute(captor.capture());
+        assertEquals("AB123456", captor.getValue().numeroIdentificacion());
+    }
+
+    @Test
     void T_091_02_post_modo_existente_responde_201() throws Exception {
         when(vincular.execute(any())).thenReturn(dto());
 

@@ -4,8 +4,11 @@ import co.edu.uco.asistenciasuco.crosscutting.sanitization.SensitiveDataSanitize
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.repository.AuditEventJpaRepository;
 import co.edu.uco.asistenciasuco.infrastructure.audit.model.AuditEvent;
 import co.edu.uco.asistenciasuco.infrastructure.audit.contract.AuditEventPublisher;
+import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.slf4j.spi.LoggingEventBuilder;
 import org.springframework.beans.factory.ObjectProvider;
 
 public final class LoggingAuditEventPublisher implements AuditEventPublisher {
@@ -41,16 +44,19 @@ public final class LoggingAuditEventPublisher implements AuditEventPublisher {
             try {
                 repository.insert(event);
             } catch (Exception exception) {
-                LOGGER.atError()
+                final LoggingEventBuilder fallo = LOGGER.atError()
                         .setCause(exception)
                         .addKeyValue("eventType", "AUDIT_PERSISTENCE_FAILED")
                         .addKeyValue("auditId", event.id())
                         .addKeyValue("action", event.action())
                         .addKeyValue("resourceType", event.resourceType())
                         .addKeyValue("resourceId", event.resourceId())
-                        .addKeyValue("correlationId", event.correlationId())
-                        .addKeyValue("traceId", event.traceId())
-                        .log("Audit persistence failed.");
+                        .addKeyValue("traceId", event.traceId());
+                // El codificador JSON ya escribe correlationId desde el MDC; repetirlo hace que descarte la linea.
+                if (MDC.get(CorrelationIdContext.MDC_KEY) == null) {
+                    fallo.addKeyValue(CorrelationIdContext.MDC_KEY, event.correlationId());
+                }
+                fallo.log("Audit persistence failed.");
             }
         } else {
             LOGGER.warn("Audit repository is not available. Skipping durable persistence for current context.");

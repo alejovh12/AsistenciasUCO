@@ -1,7 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.identity.drift;
 
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.UsuarioSincronizacionIdentidadPort;
-import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,7 +32,6 @@ public final class MetricsUsuarioSincronizacionIdentidadAdapter implements Usuar
                 .addKeyValue("eventType", "IDENTITY_DRIFT")
                 .addKeyValue("operation", operation)
                 .addKeyValue("userId", idUsuario)
-                .addKeyValue("correlationId", CorrelationIdContext.getAsString())
                 .addKeyValue("technicalError", errorTecnico)
                 .log("La cuenta de identidad quedo desincronizada con la base de datos.");
     }
