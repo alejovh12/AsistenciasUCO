@@ -5,7 +5,7 @@ import java.util.UUID;
 public final class ConsultarEstudiantesRequest {
 
     private final UUID tipoIdentificacionId;
-    private final Integer numeroIdentificacion;
+    private final String numeroIdentificacion;
     private final String nombre;
     private final String correo;
     private final UUID institucionId;
@@ -18,7 +18,7 @@ public final class ConsultarEstudiantesRequest {
 
     public ConsultarEstudiantesRequest(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String nombre,
             final String correo,
             final UUID institucionId,
@@ -46,7 +46,7 @@ public final class ConsultarEstudiantesRequest {
         return tipoIdentificacionId;
     }
 
-    public Integer getNumeroIdentificacion() {
+    public String getNumeroIdentificacion() {
         return numeroIdentificacion;
     }
 

@@ -13,14 +13,14 @@ import jakarta.validation.constraints.Positive;
 public abstract class CorreccionDocumentoRequest {
     private UUID idTipoIdentificacion;
     @Positive(message = "El número de documento debe ser un número positivo.", payload = BeanValidationCodes.InvalidFormat.class)
-    private Integer numeroIdentificacion;
+    private String numeroIdentificacion;
     @Size(max = 500, message = "El motivo no puede superar 500 caracteres.")
     private String motivo;
 
     public UUID getIdTipoIdentificacion() { return idTipoIdentificacion; }
     public void setIdTipoIdentificacion(final UUID idTipoIdentificacion) { this.idTipoIdentificacion = idTipoIdentificacion; }
-    public Integer getNumeroIdentificacion() { return numeroIdentificacion; }
-    public void setNumeroIdentificacion(final Integer numeroIdentificacion) { this.numeroIdentificacion = numeroIdentificacion; }
+    public String getNumeroIdentificacion() { return numeroIdentificacion; }
+    public void setNumeroIdentificacion(final String numeroIdentificacion) { this.numeroIdentificacion = numeroIdentificacion; }
     public String getMotivo() { return motivo; }
     public void setMotivo(final String motivo) { this.motivo = motivo; }
 

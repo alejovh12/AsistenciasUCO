@@ -185,7 +185,7 @@ class GrupoControllerTest {
                         .content("""
                                 {
                                   "tipoIdentificacionId": "%s",
-                                  "numeroIdentificacion": "abc",
+                                  "numeroIdentificacion": {"valor": 1},
                                   "primerApellido": "Perez",
                                   "segundoApellido": "Gomez",
                                   "primerNombre": "Ana",
@@ -216,7 +216,7 @@ class GrupoControllerTest {
                         .content("""
                                 {
                                   "tipoIdentificacionId": "%s",
-                                  "numeroIdentificacion": 123456789,
+                                  "numeroIdentificacion": "123456789",
                                   "primerApellido": "Perez",
                                   "segundoApellido": "Gomez",
                                   "segundoNombre": "Maria",
@@ -248,7 +248,7 @@ class GrupoControllerTest {
         return """
                 {
                   "tipoIdentificacionId": "%s",
-                  "numeroIdentificacion": 123456789,
+                  "numeroIdentificacion": "123456789",
                   "primerApellido": "Perez",
                   "segundoApellido": "Gomez",
                   "primerNombre": "Ana",
@@ -263,7 +263,7 @@ class GrupoControllerTest {
         return """
                 {
                   "tipoIdentificacionId": "%s",
-                  "numeroIdentificacion": 123456789,
+                  "numeroIdentificacion": "123456789",
                   "primerApellido": "Perez",
                   "segundoApellido": "Gomez",
                   "primerNombre": "Ana",

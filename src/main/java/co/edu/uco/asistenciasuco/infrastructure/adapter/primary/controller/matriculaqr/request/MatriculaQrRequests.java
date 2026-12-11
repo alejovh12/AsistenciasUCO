@@ -1,8 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.request;
 
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.NumeroIdentificacionTexto;
 import java.util.UUID;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -36,7 +35,7 @@ public final class MatriculaQrRequests {
             String token,
             String pin,
             @NotNull(message = "El tipo de identificación es obligatorio.") UUID idTipoIdentificacion,
-            @NotNull(message = "El número de identificación es obligatorio.") @Min(value = 100000, message = "El número de identificación no es válido.") @Max(value = 2147483647, message = "El número de identificación no es válido.") Long numeroIdentificacion,
+            @NotBlank(message = "El número de identificación es obligatorio.") @NumeroIdentificacionTexto String numeroIdentificacion,
             @NotBlank(message = "El campo primerNombre es obligatorio.") String primerNombre,
             String segundoNombre,
             @NotBlank(message = "El campo primerApellido es obligatorio.") String primerApellido,
@@ -46,7 +45,7 @@ public final class MatriculaQrRequests {
             // DEC-078: programa que elige el estudiante en un grupo compartido (opcional; la BD lo valida contra el grupo).
             UUID idPrograma
     ) {
-        public Registro(final String token, final String pin, final UUID idTipoIdentificacion, final Long numeroIdentificacion,
+        public Registro(final String token, final String pin, final UUID idTipoIdentificacion, final String numeroIdentificacion,
                         final String primerNombre, final String segundoNombre, final String primerApellido,
                         final String segundoApellido, final String correo, final String password) {
             this(token, pin, idTipoIdentificacion, numeroIdentificacion, primerNombre, segundoNombre, primerApellido,

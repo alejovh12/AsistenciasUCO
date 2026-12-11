@@ -18,7 +18,7 @@ class RegistrarEstudianteHttpMapperTest {
     void toApplicationDTO_combina_path_body_y_usuario_autenticado_sin_grupoId_en_request_http() {
         final RegistrarEstudianteRequest request = new RegistrarEstudianteRequest();
         request.setTipoIdentificacionId(TIPO_IDENTIFICACION);
-        request.setNumeroIdentificacion(123456789);
+        request.setNumeroIdentificacion("123456789");
         request.setPrimerApellido("Perez");
         request.setSegundoApellido("Gomez");
         request.setPrimerNombre("Ana");
@@ -28,7 +28,7 @@ class RegistrarEstudianteHttpMapperTest {
         final RegistrarEstudianteDTO dto = RegistrarEstudianteHttpMapper.toApplicationDTO(GRUPO, request, USUARIO_EJECUTOR);
 
         assertEquals(TIPO_IDENTIFICACION, dto.getTipoIdentificacionId());
-        assertEquals(123456789, dto.getNumeroIdentificacion());
+        assertEquals("123456789", dto.getNumeroIdentificacion());
         assertEquals("Perez", dto.getPrimerApellido());
         assertEquals("Gomez", dto.getSegundoApellido());
         assertEquals("Ana", dto.getPrimerNombre());

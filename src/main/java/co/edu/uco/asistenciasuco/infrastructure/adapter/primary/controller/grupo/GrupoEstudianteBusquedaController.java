@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.grupo;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.features.grupo.buscarestudiantepordocumento.primaryports.BuscarEstudiantePorDocumentoInputPort;
 import co.edu.uco.asistenciasuco.application.features.grupo.buscarestudiantepordocumento.primaryports.dto.BuscarEstudiantePorDocumentoDTO;
 import co.edu.uco.asistenciasuco.application.features.grupo.buscarestudiantepordocumento.primaryports.dto.EstudianteBusquedaDTO;
@@ -33,7 +34,6 @@ import java.util.UUID;
 public final class GrupoEstudianteBusquedaController {
 
     /** Digitos de Integer.MAX_VALUE (2147483647): un documento con mas digitos no cabe en la columna INT. */
-    private static final int MAX_DIGITOS_INT = 10;
 
     private final BuscarEstudiantePorDocumentoInputPort buscarEstudiantePorDocumentoInputPort;
     private final AuthenticatedUserResolver authenticatedUserResolver;
@@ -56,23 +56,16 @@ public final class GrupoEstudianteBusquedaController {
         final ValidationResultBuilder builder = new ValidationResultBuilder();
         UuidFieldValidationHelper.validateRequiredUuid(builder, "tipoIdentificacionId", tipoIdentificacionId,
                 "El tipo de identificacion es obligatorio.", HttpValidationMessages.INVALID_UUID);
-        // H-26: el documento llega como texto para no depender del tamano de un tipo numerico (documentos largos de PEP/CE).
-        final String digitos = documento == null ? null : documento.strip();
-        if (digitos == null || digitos.isEmpty()) {
+        // TD-006: el documento llega como texto (cedulas con ceros a la izquierda y pasaportes con letras).
+        final String documentoRecortado = documento == null ? null : documento.strip();
+        if (documentoRecortado == null || documentoRecortado.isEmpty()) {
             builder.add("documento", ValidationErrorType.REQUIRED, "El numero de documento es obligatorio.");
-        } else if (!digitos.chars().allMatch(c -> c >= '0' && c <= '9') || digitos.chars().allMatch(c -> c == '0')) {
-            builder.add("documento", ValidationErrorType.OUT_OF_RANGE, HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER);
+        } else if (!NumeroIdentificacion.esValido(documentoRecortado)) {
+            builder.add("documento", ValidationErrorType.INVALID_FORMAT, HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER);
         }
         RequestValidationGuard.validate(builder.build());
-        // validate() ya rechazo un documento ausente o vacio; requireNonNull lo deja explicito para el analisis estatico.
-        final String sinCeros = Objects.requireNonNull(digitos, "documento validado").replaceFirst("^0+", "");
-        if (sinCeros.length() > MAX_DIGITOS_INT || Long.parseLong(sinCeros) > Integer.MAX_VALUE) {
-            // La columna del documento es INT; un numero mayor no puede existir, asi que se responde como "no encontrado" (datos null,
-            // el modal ofrece el alta) sin consultar la BD. Cualquier otra regla del documento la aplica el alta.
-            return ResponseEntity.ok(new ApiDataResponse<>(true, null));
-        }
         final EstudianteBusquedaDTO estudiante = buscarEstudiantePorDocumentoInputPort.execute(new BuscarEstudiantePorDocumentoDTO(
-                        grupoId, tipoIdentificacionId, Integer.parseInt(sinCeros), authenticatedUserResolver.requireAuthenticatedUserId()))
+                        grupoId, tipoIdentificacionId, NumeroIdentificacion.normalizar(documentoRecortado), authenticatedUserResolver.requireAuthenticatedUserId()))
                 .orElse(null);
         return ResponseEntity.ok(new ApiDataResponse<>(true, estudiante));
     }

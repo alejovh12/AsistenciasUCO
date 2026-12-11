@@ -122,7 +122,7 @@ class OpenApiGoldenPathConformanceTest {
         addMapping(controllerMappings, SesionV2ConsultaController.class, "consultarSesionesPorGrupo", UUID.class);
         // MAINT-001 contract-first: directorio paginado publicado fuera del set Golden Path.
         addMapping(controllerMappings, EstudianteController.class, "consultarEstudiantes",
-                UUID.class, Integer.class, String.class, String.class, UUID.class, UUID.class, UUID.class,
+                UUID.class, String.class, String.class, String.class, UUID.class, UUID.class, UUID.class,
                 UUID.class, Boolean.class, Integer.class, Integer.class);
 
         final Set<OperationKey> specificationMappings = new java.util.LinkedHashSet<>();

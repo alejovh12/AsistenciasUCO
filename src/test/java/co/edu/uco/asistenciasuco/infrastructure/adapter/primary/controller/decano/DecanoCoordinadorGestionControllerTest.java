@@ -231,7 +231,7 @@ class DecanoCoordinadorGestionControllerTest {
         final ArgumentCaptor<ActualizarCoordinadorDTO> captor = ArgumentCaptor.forClass(ActualizarCoordinadorDTO.class);
         verify(actualizar).execute(captor.capture());
         assertEquals(tipo, captor.getValue().idTipoIdentificacion());
-        assertEquals(915900021, captor.getValue().numeroIdentificacion());
+        assertEquals("915900021", captor.getValue().numeroIdentificacion());
         assertEquals("Digitacion", captor.getValue().motivo());
     }
 }

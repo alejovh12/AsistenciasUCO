@@ -82,7 +82,7 @@ class EstudianteControllerTest {
                 ESTUDIANTE,
                 USUARIO,
                 TIPO_IDENTIFICACION,
-                123456789,
+                "123456789",
                 "PEREZ",
                 "GOMEZ",
                 "ANA",

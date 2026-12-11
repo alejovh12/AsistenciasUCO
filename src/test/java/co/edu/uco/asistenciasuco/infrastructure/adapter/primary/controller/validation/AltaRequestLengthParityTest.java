@@ -107,7 +107,7 @@ class AltaRequestLengthParityTest {
     private static AdmitirEstudianteRequest estudiante() {
         final AdmitirEstudianteRequest request = new AdmitirEstudianteRequest();
         request.setTipoIdentificacionId(UUID.randomUUID());
-        request.setNumeroIdentificacion(123456789);
+        request.setNumeroIdentificacion("123456789");
         request.setPrimerNombre("Ana");
         request.setPrimerApellido("Perez");
         request.setCorreo("ana@uco.edu.co");
@@ -128,7 +128,7 @@ class AltaRequestLengthParityTest {
     private static AdminPortalController.CrearDecanoRequest decano(final String primerNombre, final String segundoNombre,
                                                                    final String primerApellido, final String segundoApellido,
                                                                    final String correo) {
-        return new AdminPortalController.CrearDecanoRequest(UUID.randomUUID(), 123456789, primerNombre, segundoNombre,
+        return new AdminPortalController.CrearDecanoRequest(UUID.randomUUID(), "123456789", primerNombre, segundoNombre,
                 primerApellido, segundoApellido, correo, UUID.randomUUID(), null);
     }
 

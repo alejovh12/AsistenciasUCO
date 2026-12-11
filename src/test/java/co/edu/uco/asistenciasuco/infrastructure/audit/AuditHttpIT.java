@@ -151,7 +151,7 @@ class AuditHttpIT {
         final String body = """
                 {
                   "tipoIdentificacionId":"13641bab-e3cd-485c-b275-47e7b731e18c",
-                  "numeroIdentificacion":789456123,
+                  "numeroIdentificacion":"789456123",
                   "primerApellido":"PEREZ",
                   "segundoApellido":"GOMEZ",
                   "primerNombre":"ANA",

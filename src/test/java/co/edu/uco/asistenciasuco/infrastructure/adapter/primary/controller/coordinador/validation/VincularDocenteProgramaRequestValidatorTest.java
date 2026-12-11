@@ -47,14 +47,18 @@ class VincularDocenteProgramaRequestValidatorTest {
     }
 
     @Test
-    void T_091_15_documento_numerico_dentro_del_rango_int() {
+    void T_091_15_documento_alfanumerico_de_4_a_20_caracteres() {
         final VincularDocenteProgramaRequest noNumerico = nuevo();
-        noNumerico.setNumeroIdentificacion("12ab");
+        noNumerico.setNumeroIdentificacion("12-b");
         assertIssue(validator.validate(noNumerico), "numeroIdentificacion", ValidationErrorType.INVALID_FORMAT);
 
         final VincularDocenteProgramaRequest fueraDeRango = nuevo();
-        fueraDeRango.setNumeroIdentificacion("2147483648");
-        assertIssue(validator.validate(fueraDeRango), "numeroIdentificacion", ValidationErrorType.OUT_OF_RANGE);
+        fueraDeRango.setNumeroIdentificacion("123456789012345678901");
+        assertIssue(validator.validate(fueraDeRango), "numeroIdentificacion", ValidationErrorType.INVALID_FORMAT);
+
+        final VincularDocenteProgramaRequest pasaporte = nuevo();
+        pasaporte.setNumeroIdentificacion("ab123456");
+        assertTrue(validator.validate(pasaporte).issues().stream().noneMatch(issue -> "numeroIdentificacion".equals(issue.field())));
     }
 
     @Test

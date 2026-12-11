@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr.validation;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationErrorType;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationHelper;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResult;
@@ -21,7 +22,6 @@ public final class MatriculaQrRequestValidator {
     private static final int MAX_CORREO = 100;
     private static final int MIN_PASSWORD = 8;
     private static final int MAX_PASSWORD = 255;
-    private static final long MIN_DOCUMENTO = 100_000L;
 
     public ValidationResult validarCredencial(final MatriculaQrRequests.Credencial request) {
         final ValidationResultBuilder builder = new ValidationResultBuilder();
@@ -41,10 +41,10 @@ public final class MatriculaQrRequestValidator {
         if (request.idTipoIdentificacion() == null) {
             builder.add("idTipoIdentificacion", ValidationErrorType.REQUIRED, "El tipo de identificacion es obligatorio.");
         }
-        if (request.numeroIdentificacion() == null) {
+        if (!ValidationHelper.hasText(request.numeroIdentificacion())) {
             builder.add("numeroIdentificacion", ValidationErrorType.REQUIRED, "El numero de identificacion es obligatorio.");
-        } else if (request.numeroIdentificacion() < MIN_DOCUMENTO || request.numeroIdentificacion() > Integer.MAX_VALUE) {
-            builder.add("numeroIdentificacion", ValidationErrorType.OUT_OF_RANGE, "El numero de identificacion no es valido.");
+        } else if (!NumeroIdentificacion.esValido(request.numeroIdentificacion())) {
+            builder.add("numeroIdentificacion", ValidationErrorType.INVALID_FORMAT, HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER);
         }
         nombre("primerNombre", request.primerNombre(), true, builder);
         nombre("segundoNombre", request.segundoNombre(), false, builder);

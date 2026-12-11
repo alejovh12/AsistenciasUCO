@@ -16,7 +16,7 @@ public final class RegistrarEstudianteRequest {
 
     private UUID tipoIdentificacionId;
 
-    private Integer numeroIdentificacion;
+    private String numeroIdentificacion;
 
     private String primerApellido;
 
@@ -55,11 +55,11 @@ public final class RegistrarEstudianteRequest {
         this.tipoIdentificacionId = tipoIdentificacionId;
     }
 
-    public Integer getNumeroIdentificacion() {
+    public String getNumeroIdentificacion() {
         return numeroIdentificacion;
     }
 
-    public void setNumeroIdentificacion(final Integer numeroIdentificacion) {
+    public void setNumeroIdentificacion(final String numeroIdentificacion) {
         this.numeroIdentificacion = numeroIdentificacion;
     }
 

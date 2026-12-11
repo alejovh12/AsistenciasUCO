@@ -34,7 +34,7 @@ class UsuarioPerfilControllerTest {
 
     @Test
     void PC01_devuelve_el_perfil_del_usuario_autenticado() throws Exception {
-        when(consultar.execute(ACTOR)).thenReturn(new PerfilUsuarioDTO(ACTOR, "CC", "Cedula", 123, "Ana", null, "Perez", null,
+        when(consultar.execute(ACTOR)).thenReturn(new PerfilUsuarioDTO(ACTOR, "CC", "Cedula", "123", "Ana", null, "Perez", null,
                 "Ana Perez", "ana@uco.edu.co", true, true,
                 List.of(new VinculoUsuarioDTO("ESTUDIANTE", UUID.randomUUID(), "Ingenieria", "Facultad", true))));
 

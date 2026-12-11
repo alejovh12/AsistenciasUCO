@@ -1,5 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.identidad.validation;
 
+import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.HttpValidationMessages;
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationErrorType;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationHelper;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResultBuilder;
@@ -23,8 +25,8 @@ public final class CorreccionDocumentoValidation {
         final boolean conNumero = request.getNumeroIdentificacion() != null;
         builder.addIf(conTipo != conNumero, conTipo ? "numeroIdentificacion" : "idTipoIdentificacion",
                 ValidationErrorType.REQUIRED, "El tipo y el numero de documento se corrigen juntos.");
-        builder.addIf(conNumero && request.getNumeroIdentificacion() <= 0, "numeroIdentificacion",
-                ValidationErrorType.INVALID_FORMAT, "El numero de documento debe ser un numero positivo.");
+        builder.addIf(conNumero && !NumeroIdentificacion.esValido(request.getNumeroIdentificacion()), "numeroIdentificacion",
+                ValidationErrorType.INVALID_FORMAT, HttpValidationMessages.INVALID_IDENTIFICATION_NUMBER);
         final boolean conMotivo = ValidationHelper.hasText(request.getMotivo());
         builder.addIf((motivoSiempre || request.solicitaCambioDocumento()) && !conMotivo, "motivo",
                 ValidationErrorType.REQUIRED, "El motivo de la correccion es obligatorio.");

@@ -169,7 +169,7 @@ class OpenApiEstudiantesDirectoryConformanceTest {
 
     private static Set<String> controllerRequestParams() throws NoSuchMethodException {
         final Method method = EstudianteController.class.getDeclaredMethod("consultarEstudiantes",
-                UUID.class, Integer.class, String.class, String.class, UUID.class, UUID.class, UUID.class,
+                UUID.class, String.class, String.class, String.class, UUID.class, UUID.class, UUID.class,
                 UUID.class, Boolean.class, Integer.class, Integer.class);
         return Arrays.stream(method.getParameters())
                 .filter(parameter -> parameter.isAnnotationPresent(RequestParam.class))

@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.admin.validation;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationErrorType;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationHelper;
 import co.edu.uco.asistenciasuco.crosscutting.validation.ValidationResult;
@@ -27,9 +28,9 @@ public final class AdmitirEstudianteRequestValidator implements Validator<Admiti
         }
         builder.addIf(request.getTipoIdentificacionId() == null || !ValidationHelper.isNonEmptyUuid(request.getTipoIdentificacionId()),
                 "tipoIdentificacionId", ValidationErrorType.REQUIRED, "El tipo de identificacion es obligatorio.");
-        builder.addIf(request.getNumeroIdentificacion() == null || !ValidationHelper.isPositive(request.getNumeroIdentificacion()),
-                "numeroIdentificacion", request.getNumeroIdentificacion() == null ? ValidationErrorType.REQUIRED : ValidationErrorType.INVALID_FORMAT,
-                "El numero de identificacion es obligatorio y debe ser positivo.");
+        builder.addIf(!NumeroIdentificacion.esValido(request.getNumeroIdentificacion()),
+                "numeroIdentificacion", ValidationHelper.hasText(request.getNumeroIdentificacion()) ? ValidationErrorType.INVALID_FORMAT : ValidationErrorType.REQUIRED,
+                "El numero de identificacion es obligatorio: entre 4 y 20 caracteres, solo letras y numeros, sin espacios.");
         nombre(builder, "primerNombre", request.getPrimerNombre(), true);
         nombre(builder, "primerApellido", request.getPrimerApellido(), true);
         nombre(builder, "segundoNombre", request.getSegundoNombre(), false);

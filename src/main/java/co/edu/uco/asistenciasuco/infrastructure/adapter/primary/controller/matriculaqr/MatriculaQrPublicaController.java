@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.matriculaqr;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.infrastructure.audit.web.AuditableOperation;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.RegistrarEstudiantePorTokenInputPort;
 import co.edu.uco.asistenciasuco.application.features.matriculaqr.primaryports.ValidarTokenMatriculaInputPort;
@@ -107,7 +108,7 @@ public final class MatriculaQrPublicaController {
         RequestValidationGuard.validate(VALIDATOR.validarRegistro(request));
         final var resultado = registrarPorToken.execute(new RegistrarEstudiantePorTokenInputPort.Comando(
                 request.token(), request.pin(), ipResolver.resolve(http),
-                request.idTipoIdentificacion(), request.numeroIdentificacion().intValue(),
+                request.idTipoIdentificacion(), NumeroIdentificacion.normalizar(request.numeroIdentificacion()),
                 request.primerNombre(), request.segundoNombre(), request.primerApellido(), request.segundoApellido(),
                 request.correo(), request.password(), request.idPrograma()));
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiDataResponse<>(

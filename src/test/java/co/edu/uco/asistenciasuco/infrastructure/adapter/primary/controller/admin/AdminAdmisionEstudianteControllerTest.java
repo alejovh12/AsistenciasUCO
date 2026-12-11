@@ -123,7 +123,7 @@ class AdminAdmisionEstudianteControllerTest {
         final ArgumentCaptor<AdmitirEstudianteCommandDTO> captor = ArgumentCaptor.forClass(AdmitirEstudianteCommandDTO.class);
         verify(admitir).execute(captor.capture());
         assertEquals(TIPO, captor.getValue().tipoIdentificacionId());
-        assertEquals(1017123456, captor.getValue().numeroIdentificacion());
+        assertEquals("1017123456", captor.getValue().numeroIdentificacion());
         assertEquals("Ana", captor.getValue().primerNombre());
         assertEquals(null, captor.getValue().segundoNombre());
         assertEquals("ana.perez@uco.edu.co", captor.getValue().correo());

@@ -41,8 +41,8 @@ class GrupoEstudianteBusquedaControllerTest {
     @Test
     void encontrado_devuelve_los_campos_minimos_sin_correo_real() throws Exception {
         final UUID estudiante = UUID.randomUUID();
-        when(buscar.execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, 1017123456, ACTOR))).thenReturn(Optional.of(
-                new EstudianteBusquedaDTO(estudiante, "Ana", "Maria", "Perez", "Gomez", "ANA MARIA PEREZ GOMEZ", 1017123456,
+        when(buscar.execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, "1017123456", ACTOR))).thenReturn(Optional.of(
+                new EstudianteBusquedaDTO(estudiante, "Ana", "Maria", "Perez", "Gomez", "ANA MARIA PEREZ GOMEZ", "1017123456",
                         "a***@uco.edu.co", null)));
 
         mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", "1017123456"))
@@ -63,20 +63,29 @@ class GrupoEstudianteBusquedaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.exitoso").value(true))
                 .andExpect(jsonPath("$.datos").doesNotExist());
-        verify(buscar).execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, 123456, ACTOR));
+        verify(buscar).execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, "123456", ACTOR));
     }
 
     @Test
-    void h26_documento_mayor_que_el_maximo_del_int_responde_200_no_encontrado_sin_consultar() throws Exception {
-        // Revalidacion 2026-12-01: tambien los que no caben en un Long (20 digitos o mas) y los que traen ceros a la izquierda.
-        for (final String documento : new String[] {"2147483648", "3000000000", "9999999999", "99999999999999999999",
-                "123456789012345678901234567890", "0002147483648"}) {
+    void td006_documento_de_mas_de_20_caracteres_responde_400_sin_consultar() throws Exception {
+        for (final String documento : new String[] {"123456789012345678901", "123456789012345678901234567890"}) {
             mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", documento))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.exitoso").value(true))
-                    .andExpect(jsonPath("$.datos").doesNotExist());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.details[0].field").value("documento"));
         }
         verifyNoInteractions(buscar);
+    }
+
+    @Test
+    void td006_conserva_los_ceros_a_la_izquierda_y_sube_a_mayusculas_el_pasaporte() throws Exception {
+        when(buscar.execute(any())).thenReturn(Optional.empty());
+
+        mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", "0002147483648"))
+                .andExpect(status().isOk());
+        mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", " ab123456 "))
+                .andExpect(status().isOk());
+        verify(buscar).execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, "0002147483648", ACTOR));
+        verify(buscar).execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, "AB123456", ACTOR));
     }
 
     @Test
@@ -85,7 +94,7 @@ class GrupoEstudianteBusquedaControllerTest {
 
         mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", "2147483647"))
                 .andExpect(status().isOk());
-        verify(buscar).execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, Integer.MAX_VALUE, ACTOR));
+        verify(buscar).execute(new BuscarEstudiantePorDocumentoDTO(GRUPO, TIPO, "2147483647", ACTOR));
     }
 
     @Test
@@ -107,7 +116,7 @@ class GrupoEstudianteBusquedaControllerTest {
         mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", "0"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0].field").value("documento"));
-        for (final String invalido : new String[] {"-5", "12a4", "1.5", " "}) {
+        for (final String invalido : new String[] {"-5", "12 4", "1.5", " ", "ab-123"}) {
             mvc.perform(get(RUTA, GRUPO).param("tipoIdentificacionId", TIPO.toString()).param("documento", invalido))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.details[0].field").value("documento"));
