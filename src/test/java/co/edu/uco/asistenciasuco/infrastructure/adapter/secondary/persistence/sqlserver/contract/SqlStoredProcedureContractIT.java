@@ -158,7 +158,7 @@ class SqlStoredProcedureContractIT {
                 // VAL ROL-05 (2026-11-12): usp_sincronizar_usuario se retiro con POST /api/v1/usuarios (migracion BD 39).
                 Arguments.of("usp_crear_decano", List.of(
                         input("@idDecano", "uniqueidentifier"),
-                        input("@numeroIdentificacion", "int"),
+                        input("@numeroIdentificacion", "nvarchar"),
                         input("@primerNombre", "nvarchar"),
                         input("@segundoNombre", "nvarchar"),
                         input("@primerApellido", "nvarchar"),
@@ -173,7 +173,7 @@ class SqlStoredProcedureContractIT {
                 )),
                 Arguments.of("usp_crear_coordinador", List.of(
                         input("@idCoordinador", "uniqueidentifier"),
-                        input("@numeroIdentificacion", "int"),
+                        input("@numeroIdentificacion", "nvarchar"),
                         input("@primerNombre", "nvarchar"),
                         input("@segundoNombre", "nvarchar"),
                         input("@primerApellido", "nvarchar"),
@@ -189,7 +189,7 @@ class SqlStoredProcedureContractIT {
                 // DEC-065 (5): altas compuestas (persona + rol + facultad / programa en una sola transaccion de BD).
                 Arguments.of("usp_crear_decano_con_facultad", List.of(
                         input("@idDecano", "uniqueidentifier"),
-                        input("@numeroIdentificacion", "int"),
+                        input("@numeroIdentificacion", "nvarchar"),
                         input("@primerNombre", "nvarchar"),
                         input("@segundoNombre", "nvarchar"),
                         input("@primerApellido", "nvarchar"),
@@ -205,7 +205,7 @@ class SqlStoredProcedureContractIT {
                 )),
                 Arguments.of("usp_crear_coordinador_con_programa", List.of(
                         input("@idCoordinador", "uniqueidentifier"),
-                        input("@numeroIdentificacion", "int"),
+                        input("@numeroIdentificacion", "nvarchar"),
                         input("@primerNombre", "nvarchar"),
                         input("@segundoNombre", "nvarchar"),
                         input("@primerApellido", "nvarchar"),
@@ -302,7 +302,7 @@ class SqlStoredProcedureContractIT {
                 )),
                 Arguments.of("usp_registrar_estudiante_en_grupo", List.of(
                         input("@idGrupo", "uniqueidentifier"),
-                        input("@numeroIdentificacion", "int"),
+                        input("@numeroIdentificacion", "nvarchar"),
                         input("@primerNombre", "nvarchar"),
                         input("@segundoNombre", "nvarchar"),
                         input("@primerApellido", "nvarchar"),
@@ -905,7 +905,7 @@ class SqlStoredProcedureContractIT {
                 // CULM-001 D.4 (HU156, CONTRACT §5.2)
                 Arguments.of("usp_admitir_estudiante", List.of(
                         input("@idTipoIdIdentificacion", "uniqueidentifier"),
-                        input("@numeroIdentificacion", "int"),
+                        input("@numeroIdentificacion", "nvarchar"),
                         input("@primerNombre", "nvarchar"),
                         input("@segundoNombre", "nvarchar"),
                         input("@primerApellido", "nvarchar"),
@@ -1039,7 +1039,7 @@ class SqlStoredProcedureContractIT {
                         input("@idCorrelacion", "uniqueidentifier"),
                         input("@idEstudiante", "uniqueidentifier"),
                         input("@idTipoIdentificacion", "uniqueidentifier"),
-                        input("@numeroIdentificacion", "int"),
+                        input("@numeroIdentificacion", "nvarchar"),
                         input("@nombre", "nvarchar"),
                         input("@correo", "nvarchar"),
                         input("@idInstitucion", "uniqueidentifier"),

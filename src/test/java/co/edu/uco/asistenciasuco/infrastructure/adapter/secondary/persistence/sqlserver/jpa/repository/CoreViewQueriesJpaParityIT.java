@@ -336,7 +336,7 @@ class CoreViewQueriesJpaParityIT {
     }
 
     private static List<Object> userJdbc(final ResultSet rs) throws SQLException {
-        return row(uuid(rs, "id"), uuid(rs, "idTipoIdentificacion"), integer(rs, "numeroIdentificacion"),
+        return row(uuid(rs, "id"), uuid(rs, "idTipoIdentificacion"), string(rs, "numeroIdentificacion"),
                 string(rs, "primerNombre"), string(rs, "primerApellido"), string(rs, "correo"));
     }
 
@@ -347,7 +347,7 @@ class CoreViewQueriesJpaParityIT {
 
     private static List<Object> studentJdbc(final ResultSet rs) throws SQLException {
         return row(uuid(rs, "id"), uuid(rs, "idUsuario"), uuid(rs, "idTipoIdentificacion"),
-                integer(rs, "numeroIdentificacion"), string(rs, "primerApellido"), string(rs, "segundoApellido"),
+                string(rs, "numeroIdentificacion"), string(rs, "primerApellido"), string(rs, "segundoApellido"),
                 string(rs, "primerNombre"), string(rs, "segundoNombre"), string(rs, "nombreCompleto"),
                 string(rs, "correo"), bool(rs, "estaActivoUsuario"));
     }
