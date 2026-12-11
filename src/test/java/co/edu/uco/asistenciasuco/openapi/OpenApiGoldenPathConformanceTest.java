@@ -320,7 +320,7 @@ class OpenApiGoldenPathConformanceTest {
         assertPropertyType("HorarioDocente", "totalEstudiantes", "integer");
         assertPropertyType("Sesion", "numero", "integer");
         assertPropertyType("Sesion", "numeroSemana", "integer");
-        assertPropertyType("EstudianteIdentidad", "numeroIdentificacion", "string");
+        assertPropertyType("EstudianteResumen", "numeroIdentificacion", "string");
         assertPropertyType("Asistencia", "presente", "boolean");
         assertPropertyType("RegistrarAsistenciasSesionRequest", "registros", "array");
         assertPropertyType("AsistenciasSesionActualizadasPayload", "totalRegistros", "integer");
