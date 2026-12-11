@@ -5,7 +5,6 @@ import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.Actuali
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CrearCuentaIdentidadDTO;
 import co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.CuentaIdentidadDTO;
 import co.edu.uco.asistenciasuco.application.security.InstitutionalRole;
-import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.CorrelationIdContext;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -166,7 +165,6 @@ public final class KeycloakIdentityProviderAdapter implements IdentityProviderPo
         } catch (final Exception exception) {
             LOGGER.atError()
                     .addKeyValue("eventType", "IDENTITY_COMPENSATION_FAILED")
-                    .addKeyValue("correlationId", CorrelationIdContext.getAsString())
                     .addKeyValue(CLAVE_EXTERNAL_USER_ID, idExterno)
                     .addKeyValue("provider", PROVIDER_NAME)
                     .setCause(exception)
@@ -772,7 +770,6 @@ public final class KeycloakIdentityProviderAdapter implements IdentityProviderPo
         } catch (final Exception exception) {
             LOGGER.atError()
                     .addKeyValue("eventType", "IDENTITY_COMPENSATION_FAILED")
-                    .addKeyValue("correlationId", CorrelationIdContext.getAsString())
                     .addKeyValue(CLAVE_EXTERNAL_USER_ID, externalId)
                     .addKeyValue("provider", PROVIDER_NAME)
                     .setCause(exception)

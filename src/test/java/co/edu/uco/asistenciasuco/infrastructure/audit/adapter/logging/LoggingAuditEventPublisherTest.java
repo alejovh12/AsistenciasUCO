@@ -89,6 +89,28 @@ class LoggingAuditEventPublisherTest {
         }
     }
 
+    @Test
+    void publish_con_correlationId_en_el_mdc_no_lo_repite_en_el_fallo_de_persistencia() {
+        final AuditEventJpaRepository repository = mock();
+        final AuditEvent event = event();
+        doThrow(new RuntimeException("db unavailable")).when(repository).insert(event);
+        final LoggingAuditEventPublisher publisher = new LoggingAuditEventPublisher(provider(repository));
+        final ch.qos.logback.classic.Logger logger =
+                (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(LoggingAuditEventPublisher.class);
+        final ListAppender<ILoggingEvent> appender = appender(logger);
+        org.slf4j.MDC.put("correlationId", "corr-123");
+        try {
+            publisher.publish(event);
+
+            final ILoggingEvent loggingEvent = lastEvent(appender);
+            assertEquals("AUDIT_PERSISTENCE_FAILED", keyValues(loggingEvent).get("eventType"));
+            assertNull(keyValues(loggingEvent).get("correlationId"));
+        } finally {
+            org.slf4j.MDC.remove("correlationId");
+            detach(logger, appender);
+        }
+    }
+
     private ObjectProvider<AuditEventJpaRepository> provider(final AuditEventJpaRepository repository) {
         final ObjectProvider<AuditEventJpaRepository> provider = mock();
         when(provider.getIfAvailable()).thenReturn(repository);
