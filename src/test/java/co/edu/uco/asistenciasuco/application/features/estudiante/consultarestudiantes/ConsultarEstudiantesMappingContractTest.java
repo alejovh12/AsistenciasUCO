@@ -30,14 +30,14 @@ class ConsultarEstudiantesMappingContractTest {
 
     @Test
     void searchFiltersAreNormalizedAndPreservedAcrossRepositoryBoundary() {
-        final ConsultarEstudiantesDTO request = new ConsultarEstudiantesDTO(TYPE, 12345678,
+        final ConsultarEstudiantesDTO request = new ConsultarEstudiantesDTO(TYPE, "12345678",
                 "  Ana  ", " ANA@EXAMPLE.COM ", INSTITUTION, FACULTY, PROGRAM, GROUP,
                 true, 2, 25, ACTOR);
         final ConsultarEstudiantesDomain domain = ConsultarEstudiantesMapper.toDomain(request);
         final var repository = ConsultarEstudiantesRepositoryMapper.toRepositoryDTO(domain);
 
         assertEquals(TYPE, repository.tipoIdentificacionId());
-        assertEquals(12345678, repository.numeroIdentificacion());
+        assertEquals("12345678", repository.numeroIdentificacion());
         assertEquals("Ana", repository.nombre());
         assertEquals("ana@example.com", repository.correo());
         assertEquals(INSTITUTION, repository.institucionId());
@@ -60,9 +60,9 @@ class ConsultarEstudiantesMappingContractTest {
         final UUID first = UUID.randomUUID();
         final UUID second = UUID.randomUUID();
         final var projection = new EstudiantePaginaRepositoryProjection(List.of(
-                new EstudianteResumenRepositoryProjection(first, UUID.randomUUID(), TYPE, 12345678,
+                new EstudianteResumenRepositoryProjection(first, UUID.randomUUID(), TYPE, "12345678",
                         "Pérez", null, "Ana", null, "Ana Pérez", "ana@example.com", true),
-                new EstudianteResumenRepositoryProjection(second, UUID.randomUUID(), TYPE, 87654321,
+                new EstudianteResumenRepositoryProjection(second, UUID.randomUUID(), TYPE, "87654321",
                         "Gómez", "López", "Juan", "José", "Juan José Gómez López", null, false)
         ), 42, 3, 1, 20);
 

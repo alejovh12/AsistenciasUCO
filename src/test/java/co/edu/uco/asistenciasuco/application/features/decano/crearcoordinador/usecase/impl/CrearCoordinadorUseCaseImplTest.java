@@ -93,7 +93,7 @@ class CrearCoordinadorUseCaseImplTest {
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("jorge.henao@uco.edu.co"))
                 .thenReturn(Optional.empty())
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        usuarioCreadoId, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
+                        usuarioCreadoId, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
         when(identityProviderPort.crearCuenta(any())).thenReturn(new CuentaIdentidadDTO("kc-coord-1", true));
 
         useCaseConIam.execute(domain);
@@ -135,13 +135,13 @@ class CrearCoordinadorUseCaseImplTest {
         when(scopePort.findFacultadIdByDecanoUsuario(actorDecano)).thenReturn(Optional.of(facultad));
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("jorge.henao@uco.edu.co"))
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        preexistenteId, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
-        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion(1017555444))
+                        preexistenteId, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
+        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion("1017555444"))
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        preexistenteId, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
+                        preexistenteId, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
         when(usuarioRepositoryPort.consultarUsuarioPorId(preexistenteId)).thenReturn(Optional.of(
                 new UsuarioIdentidadRepositoryProjection(
-                        preexistenteId, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
+                        preexistenteId, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
         when(identityProviderPort.crearCuenta(any())).thenReturn(new CuentaIdentidadDTO("kc-coord-1", false));
 
         useCaseConIam.execute(domain);
@@ -169,7 +169,7 @@ class CrearCoordinadorUseCaseImplTest {
         final UUID actorDecano = UUID.randomUUID();
         final UUID usuarioId = UUID.randomUUID();
         final UsuarioIdentidadRepositoryProjection usuario = new UsuarioIdentidadRepositoryProjection(
-                usuarioId, UUID.randomUUID(), 1023465765, "JORGE", "VALENCIA", "coordinador231@uco.edu.co");
+                usuarioId, UUID.randomUUID(), "1023465765", "JORGE", "VALENCIA", "coordinador231@uco.edu.co");
         final UUID programa = UUID.randomUUID();
         final CrearCoordinadorDomain domain = new CrearCoordinadorDomain(
                 "1023465765", "JORGE", null, "VALENCIA", null,
@@ -178,7 +178,7 @@ class CrearCoordinadorUseCaseImplTest {
         when(scopePort.findFacultadIdByDecanoUsuario(actorDecano)).thenReturn(Optional.of(UUID.randomUUID()));
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("coordinador231@uco.edu.co"))
                 .thenReturn(Optional.of(usuario));
-        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion(1023465765))
+        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion("1023465765"))
                 .thenReturn(Optional.of(usuario));
         when(usuarioRepositoryPort.consultarUsuarioPorId(usuarioId)).thenReturn(Optional.of(usuario));
         when(identityProviderPort.crearCuenta(any())).thenReturn(new CuentaIdentidadDTO("kc-jorge", false));
@@ -208,10 +208,10 @@ class CrearCoordinadorUseCaseImplTest {
         when(scopePort.findFacultadIdByDecanoUsuario(actorDecano)).thenReturn(Optional.of(UUID.randomUUID()));
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("correo@uco.edu.co"))
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        UUID.randomUUID(), UUID.randomUUID(), 111111111, "ANA", "PEREZ", "correo@uco.edu.co")));
-        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion(1023465765))
+                        UUID.randomUUID(), UUID.randomUUID(), "111111111", "ANA", "PEREZ", "correo@uco.edu.co")));
+        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion("1023465765"))
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        UUID.randomUUID(), UUID.randomUUID(), 1023465765, "JORGE", "VALENCIA", "otro@uco.edu.co")));
+                        UUID.randomUUID(), UUID.randomUUID(), "1023465765", "JORGE", "VALENCIA", "otro@uco.edu.co")));
 
         final CrearCoordinadorDomain domain = new CrearCoordinadorDomain(
                 "1023465765", "JORGE", null, "VALENCIA", null, "correo@uco.edu.co",
@@ -232,7 +232,7 @@ class CrearCoordinadorUseCaseImplTest {
         when(scopePort.findFacultadIdByDecanoUsuario(actorDecano)).thenReturn(Optional.of(UUID.randomUUID()));
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("nuevo@uco.edu.co"))
                 .thenReturn(Optional.empty());
-        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion(1023465765))
+        when(usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion("1023465765"))
                 .thenReturn(Optional.empty());
 
         final CrearCoordinadorDomain domain = new CrearCoordinadorDomain(
@@ -262,7 +262,7 @@ class CrearCoordinadorUseCaseImplTest {
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("jorge.henao@uco.edu.co"))
                 .thenReturn(Optional.empty())
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        usuarioCreadoId, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
+                        usuarioCreadoId, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
         when(identityProviderPort.crearCuenta(any()))
                 .thenThrow(new IdentityProviderPort.IdentityProviderException("Error Keycloak"));
 
@@ -292,7 +292,7 @@ class CrearCoordinadorUseCaseImplTest {
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("jorge.henao@uco.edu.co"))
                 .thenReturn(Optional.empty())
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        usuarioCreadoId, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
+                        usuarioCreadoId, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
         when(identityProviderPort.crearCuenta(any()))
                 .thenThrow(IdentityProviderPort.IdentityProviderException.conflicto("usuario huerfano"));
 
@@ -314,7 +314,7 @@ class CrearCoordinadorUseCaseImplTest {
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo("jorge.henao@uco.edu.co"))
                 .thenReturn(Optional.empty())
                 .thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                        usuarioCreadoId, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
+                        usuarioCreadoId, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", "jorge.henao@uco.edu.co")));
         when(identityProviderPort.crearCuenta(any())).thenReturn(new CuentaIdentidadDTO("kc-coord-9", true));
 
         useCaseConIam.execute(new CrearCoordinadorDomain(
@@ -328,7 +328,7 @@ class CrearCoordinadorUseCaseImplTest {
     private static final String CORREO = "jorge.henao@uco.edu.co";
 
     private static UsuarioIdentidadRepositoryProjection usuario(final UUID id, final String correo) {
-        return new UsuarioIdentidadRepositoryProjection(id, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", correo);
+        return new UsuarioIdentidadRepositoryProjection(id, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", correo);
     }
 
     private static CrearCoordinadorDomain dominio(final String documento, final String correo, final UUID actorDecano) {
@@ -348,7 +348,7 @@ class CrearCoordinadorUseCaseImplTest {
                 commandPort, scopePort, usuarios, mock(ActivacionCuentaService.class), mock(IdentityProviderPort.class));
         final UUID actorDecano = decanoConFacultad();
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(usuario(UUID.randomUUID(), CORREO)));
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty());
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty());
         final CrearCoordinadorDomain domain = dominio("1017555444", CORREO, actorDecano);
 
         assertThrows(ConflictException.class, () -> useCaseConUsuarios.execute(domain));
@@ -363,7 +363,7 @@ class CrearCoordinadorUseCaseImplTest {
                 commandPort, scopePort, usuarios, mock(ActivacionCuentaService.class), mock(IdentityProviderPort.class));
         final UUID actorDecano = decanoConFacultad();
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.empty());
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444))
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444"))
                 .thenReturn(Optional.of(usuario(UUID.randomUUID(), "otro@uco.edu.co")));
         final CrearCoordinadorDomain domain = dominio("1017555444", CORREO, actorDecano);
 
@@ -378,7 +378,7 @@ class CrearCoordinadorUseCaseImplTest {
         final CrearCoordinadorUseCaseImpl useCaseConUsuarios = new CrearCoordinadorUseCaseImpl(
                 commandPort, scopePort, usuarios, mock(ActivacionCuentaService.class), mock(IdentityProviderPort.class));
         final UUID actorDecano = decanoConFacultad();
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444))
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444"))
                 .thenReturn(Optional.of(usuario(UUID.randomUUID(), CORREO)));
         final CrearCoordinadorDomain domain = dominio("1017555444", null, actorDecano);
 
@@ -389,8 +389,8 @@ class CrearCoordinadorUseCaseImplTest {
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.NullAndEmptySource
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"   ", "ABC123"})
-    void execute_con_documento_vacio_o_no_numerico_no_consulta_por_documento_y_resuelve_por_correo(
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"   ", "AB 12"})
+    void execute_con_documento_vacio_o_con_formato_invalido_no_consulta_por_documento_y_resuelve_por_correo(
             final String documento) {
         final UsuarioRepositoryPort usuarios = mock(UsuarioRepositoryPort.class);
         final ActivacionCuentaService activacion = mock(ActivacionCuentaService.class);
@@ -416,11 +416,11 @@ class CrearCoordinadorUseCaseImplTest {
         final UUID id = UUID.randomUUID();
         final UUID tipo = UUID.randomUUID();
         return java.util.stream.Stream.of(
-                new UsuarioIdentidadRepositoryProjection(null, tipo, 1017555444, "JORGE", "HENAO", CORREO),
+                new UsuarioIdentidadRepositoryProjection(null, tipo, "1017555444", "JORGE", "HENAO", CORREO),
                 new UsuarioIdentidadRepositoryProjection(id, tipo, null, "JORGE", "HENAO", CORREO),
-                new UsuarioIdentidadRepositoryProjection(id, tipo, 1017555444, " ", "HENAO", CORREO),
-                new UsuarioIdentidadRepositoryProjection(id, tipo, 1017555444, "JORGE", null, CORREO),
-                new UsuarioIdentidadRepositoryProjection(id, tipo, 1017555444, "JORGE", "HENAO", ""));
+                new UsuarioIdentidadRepositoryProjection(id, tipo, "1017555444", " ", "HENAO", CORREO),
+                new UsuarioIdentidadRepositoryProjection(id, tipo, "1017555444", "JORGE", null, CORREO),
+                new UsuarioIdentidadRepositoryProjection(id, tipo, "1017555444", "JORGE", "HENAO", ""));
     }
 
     @org.junit.jupiter.params.ParameterizedTest
@@ -432,7 +432,7 @@ class CrearCoordinadorUseCaseImplTest {
                 commandPort, scopePort, usuarios, mock(ActivacionCuentaService.class), mock(IdentityProviderPort.class));
         final UUID actorDecano = decanoConFacultad();
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(incompleta));
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.of(incompleta));
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.of(incompleta));
         final CrearCoordinadorDomain domain = dominio("1017555444", CORREO, actorDecano);
 
         assertThrows(InternalApplicationException.class, () -> useCaseConUsuarios.execute(domain));
@@ -448,7 +448,7 @@ class CrearCoordinadorUseCaseImplTest {
                 commandPort, scopePort, usuarios, activacion, null);
         final UUID actorDecano = decanoConFacultad();
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.empty());
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty());
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty());
 
         useCaseSinIam.execute(dominio("1017555444", CORREO, actorDecano));
 
@@ -463,7 +463,7 @@ class CrearCoordinadorUseCaseImplTest {
                 commandPort, scopePort, usuarios, null, null);
         final UUID actorDecano = decanoConFacultad();
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.empty());
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty());
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty());
 
         useCaseSinCodificador.execute(dominio("1017555444", CORREO, actorDecano));
 
@@ -475,6 +475,6 @@ class CrearCoordinadorUseCaseImplTest {
     void puerto_de_usuarios_no_consulta_por_documento_solo_por_defecto() {
         final UsuarioRepositoryPort puerto = mock(UsuarioRepositoryPort.class, org.mockito.Mockito.CALLS_REAL_METHODS);
 
-        assertEquals(Optional.empty(), puerto.consultarUsuarioPorNumeroIdentificacion(1017555444));
+        assertEquals(Optional.empty(), puerto.consultarUsuarioPorNumeroIdentificacion("1017555444"));
     }
 }

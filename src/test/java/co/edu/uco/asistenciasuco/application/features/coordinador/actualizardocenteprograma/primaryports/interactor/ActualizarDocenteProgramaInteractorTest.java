@@ -31,7 +31,7 @@ class ActualizarDocenteProgramaInteractorTest {
         final UUID actor = UUID.randomUUID();
         final UUID docente = UUID.randomUUID();
         when(useCase.execute(any())).thenReturn(new DocenteProgramaDomain(UUID.randomUUID(), docente, UUID.randomUUID(), "CC",
-                1, "Nuevo", null, "Apellido", null, "Nuevo Apellido", "x@uco.edu.co",
+                "1", "Nuevo", null, "Apellido", null, "Nuevo Apellido", "x@uco.edu.co",
                 Instant.parse("2026-10-22T10:00:00Z"), 1, true));
 
         final DocenteProgramaDTO dto = new ActualizarDocenteProgramaInteractor(useCase)

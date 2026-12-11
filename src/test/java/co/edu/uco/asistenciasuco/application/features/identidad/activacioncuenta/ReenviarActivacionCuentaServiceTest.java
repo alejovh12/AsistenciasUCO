@@ -66,7 +66,7 @@ class ReenviarActivacionCuentaServiceTest {
     void reenvia_con_el_correo_normalizado_y_el_rol_de_mayor_responsabilidad() {
         destinoEnAlcance();
         when(usuarios.consultarUsuarioPorId(DESTINO)).thenReturn(Optional.of(
-                new UsuarioIdentidadRepositoryProjection(DESTINO, UUID.randomUUID(), 1017555444, "JORGE", "HENAO", CORREO)));
+                new UsuarioIdentidadRepositoryProjection(DESTINO, UUID.randomUUID(), "1017555444", "JORGE", "HENAO", CORREO)));
         when(scope.findRolesActivosByUsuario(DESTINO)).thenReturn(Set.of(InstitutionalRole.DOCENTE, InstitutionalRole.COORDINADOR));
 
         assertEquals("Se envio de nuevo el enlace de activacion.", servicio.reenviar(ACTOR, "  Jorge.Henao@UCO.edu.co "));

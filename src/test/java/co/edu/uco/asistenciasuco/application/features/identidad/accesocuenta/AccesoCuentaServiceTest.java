@@ -353,7 +353,7 @@ class AccesoCuentaServiceTest {
 
     private void usuarioConDatos() {
         when(usuarios.consultarUsuarioPorId(DESTINO)).thenReturn(Optional.of(new UsuarioIdentidadRepositoryProjection(
-                DESTINO, UUID.randomUUID(), 1017555444, "Ana", "Gomez", CORREO)));
+                DESTINO, UUID.randomUUID(), "1017555444", "Ana", "Gomez", CORREO)));
     }
 
     @Test

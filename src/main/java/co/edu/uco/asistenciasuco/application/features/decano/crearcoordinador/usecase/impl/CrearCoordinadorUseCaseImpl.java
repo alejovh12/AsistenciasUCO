@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.decano.crearcoordinador.usecase.impl;
 
+import co.edu.uco.asistenciasuco.crosscutting.validation.NumeroIdentificacion;
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
 import co.edu.uco.asistenciasuco.application.exception.business.ConflictException;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
@@ -183,15 +184,11 @@ public final class CrearCoordinadorUseCaseImpl implements CrearCoordinadorUseCas
     }
 
     private Optional<UsuarioIdentidadRepositoryProjection> consultarPorDocumento(final CrearCoordinadorDomain domain) {
-        if (domain.getNumeroIdentificacion() == null || domain.getNumeroIdentificacion().isBlank()) {
+        if (!NumeroIdentificacion.esValido(domain.getNumeroIdentificacion())) {
             return Optional.empty();
         }
-        try {
-            return usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion(
-                    Integer.valueOf(domain.getNumeroIdentificacion().trim()));
-        } catch (final NumberFormatException _) {
-            return Optional.empty();
-        }
+        return usuarioRepositoryPort.consultarUsuarioPorNumeroIdentificacion(
+                NumeroIdentificacion.normalizar(domain.getNumeroIdentificacion()));
     }
 
     private void validarIdentidad(

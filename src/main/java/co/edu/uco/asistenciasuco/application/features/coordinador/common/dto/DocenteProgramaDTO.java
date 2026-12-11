@@ -8,7 +8,7 @@ public record DocenteProgramaDTO(
         UUID idDocente,
         UUID idUsuario,
         String codigoTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

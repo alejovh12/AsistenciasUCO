@@ -115,7 +115,7 @@ class ActualizarDocenteProgramaUseCaseImplTest {
     }
 
     private static DocenteProgramaProjection fila() {
-        return new DocenteProgramaProjection(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", 1017555444, "Nuevo", null,
+        return new DocenteProgramaProjection(UUID.randomUUID(), DOCENTE, UUID.randomUUID(), "CC", "1017555444", "Nuevo", null,
                 "Cambiado", null, "Nuevo Cambiado", "x@uco.edu.co",
                 Instant.parse("2026-10-22T10:00:00Z"), 0, true);
     }
@@ -130,11 +130,11 @@ class ActualizarDocenteProgramaUseCaseImplTest {
 
         final UUID tipoDocumento = UUID.randomUUID();
         useCase.execute(new co.edu.uco.asistenciasuco.application.features.coordinador.actualizardocenteprograma.usecase.domain.ActualizarDocenteProgramaDomain(
-                ACTOR, DOCENTE, null, null, null, null, tipoDocumento, 915900041, "Cedula mal digitada"));
+                ACTOR, DOCENTE, null, null, null, null, tipoDocumento, "915900041", "Cedula mal digitada"));
 
         final ArgumentCaptor<ActualizarDocenteProgramaCommand> comando = ArgumentCaptor.forClass(ActualizarDocenteProgramaCommand.class);
         verify(commandPort, times(2)).actualizar(comando.capture());
-        assertEquals(915900041, comando.getValue().documento().numeroIdentificacion());
+        assertEquals("915900041", comando.getValue().documento().numeroIdentificacion());
         assertEquals("Cedula mal digitada", comando.getValue().documento().motivo());
         final ArgumentCaptor<co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.ActualizarCuentaIdentidadDTO> cuenta =
                 ArgumentCaptor.forClass(co.edu.uco.asistenciasuco.application.secondaryports.identity.dto.ActualizarCuentaIdentidadDTO.class);

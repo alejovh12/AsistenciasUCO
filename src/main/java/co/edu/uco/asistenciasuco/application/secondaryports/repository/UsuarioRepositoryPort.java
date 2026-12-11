@@ -25,7 +25,7 @@ public interface UsuarioRepositoryPort {
 
     Optional<UsuarioIdentidadRepositoryProjection> consultarUsuarioPorIdentificacion(
             UUID tipoIdentificacionId,
-            Integer numeroIdentificacion
+            String numeroIdentificacion
     );
 
     /**
@@ -34,7 +34,7 @@ public interface UsuarioRepositoryPort {
      * del catálogo de tipos; la implementación debe conservar la unicidad institucional.
      */
     default Optional<UsuarioIdentidadRepositoryProjection> consultarUsuarioPorNumeroIdentificacion(
-            final Integer numeroIdentificacion
+            final String numeroIdentificacion
     ) {
         return Optional.empty();
     }

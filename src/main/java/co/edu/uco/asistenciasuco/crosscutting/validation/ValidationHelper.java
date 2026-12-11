@@ -44,16 +44,14 @@ public final class ValidationHelper {
     }
 
     /**
-     * DEC-073: numero de identificacion recibido como texto: solo digitos, sin cero inicial y dentro del rango de un INT de
-     * SQL Server (la columna es INT; un valor mayor llegaba a la BD y fallaba con 500). Vacio o nulo es valido.
+     * TD-006: numero de identificacion recibido como texto, entre 4 y 20 letras o digitos sin espacios (ver
+     * {@link NumeroIdentificacion}). Vacio o nulo es valido: la obligatoriedad la declara {@code @NotBlank}.
      */
     public static boolean isIdentificationNumberText(final String value) {
         if (!hasText(value)) {
             return true;
         }
-        final String limpio = value.trim();
-        return ValidationPatterns.IDENTIFICATION_DIGITS.matcher(limpio).matches()
-                && Long.parseLong(limpio) <= Integer.MAX_VALUE;
+        return NumeroIdentificacion.esValido(value);
     }
 
     public static boolean isNonEmptyUuid(final UUID value) {

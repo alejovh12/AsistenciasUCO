@@ -13,7 +13,7 @@ import java.util.UUID;
  */
 public record CorreccionDocumentoDTO(
         UUID idTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String motivo
 ) {
 

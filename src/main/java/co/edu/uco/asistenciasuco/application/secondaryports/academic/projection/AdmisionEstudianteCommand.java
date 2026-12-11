@@ -7,7 +7,7 @@ import java.util.UUID;
  */
 public record AdmisionEstudianteCommand(
         UUID tipoIdentificacionId,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

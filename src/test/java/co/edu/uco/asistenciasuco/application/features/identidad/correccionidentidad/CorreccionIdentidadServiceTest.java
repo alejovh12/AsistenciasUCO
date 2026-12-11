@@ -57,23 +57,23 @@ class CorreccionIdentidadServiceTest {
     @Test
     void T_159_SVC_01_corrige_el_documento_del_estudiante_y_sincroniza_el_username() {
         when(commandPort.corregir(eq(TipoUsuarioCorregible.ESTUDIANTE), eq(REGISTRO), any(), any(), eq(ACTOR)))
-                .thenReturn(new ResultadoCorreccionIdentidad(USUARIO, "ana@uco.edu.co", 915900011));
+                .thenReturn(new ResultadoCorreccionIdentidad(USUARIO, "ana@uco.edu.co", "915900011"));
         when(sincronizacion.actualizarDatos(eq(USUARIO), any())).thenReturn(ResultadoSincronizacion.OK);
 
-        final ResultadoCorreccionIdentidadDTO resultado = service.corregir(dto("ESTUDIANTE", TIPO, 915900011));
+        final ResultadoCorreccionIdentidadDTO resultado = service.corregir(dto("ESTUDIANTE", TIPO, "915900011"));
 
         assertEquals(REGISTRO, resultado.idRegistro());
         assertEquals(ResultadoCorreccionIdentidadDTO.SINCRONIZACION_OK, resultado.sincronizacionIdentidad());
         assertNull(resultado.mensajeUsuario());
         verify(commandPort).corregir(TipoUsuarioCorregible.ESTUDIANTE, REGISTRO,
-                new NombresCorregidos("Ana", "Maria", "Gomez", null), new CorreccionDocumentoDTO(TIPO, 915900011, "Digitacion"), ACTOR);
+                new NombresCorregidos("Ana", "Maria", "Gomez", null), new CorreccionDocumentoDTO(TIPO, "915900011", "Digitacion"), ACTOR);
         verify(sincronizacion).actualizarDatos(USUARIO, new ActualizarCuentaIdentidadDTO("ana@uco.edu.co", "Ana", "Gomez", "915900011"));
     }
 
     @Test
     void T_159_SVC_02_sin_documento_no_cambia_el_username_y_un_fallo_del_proveedor_queda_pendiente() {
         when(commandPort.corregir(eq(TipoUsuarioCorregible.DECANO), eq(REGISTRO), any(), any(), eq(ACTOR)))
-                .thenReturn(new ResultadoCorreccionIdentidad(USUARIO, "decano@uco.edu.co", 123));
+                .thenReturn(new ResultadoCorreccionIdentidad(USUARIO, "decano@uco.edu.co", "123"));
         when(sincronizacion.actualizarDatos(eq(USUARIO), any())).thenReturn(ResultadoSincronizacion.PENDIENTE);
         when(messageCatalog.getUserMessage(CorreccionIdentidadService.CODIGO_ADVERTENCIA_IDENTIDAD)).thenReturn("Pendiente");
 
@@ -109,10 +109,10 @@ class CorreccionIdentidadServiceTest {
         assertFalse(CorreccionDocumentoDTO.ninguna().solicitaCambio());
         assertNull(CorreccionDocumentoDTO.ninguna().nuevoUsername());
         assertTrue(new CorreccionDocumentoDTO(TIPO, null, "m").solicitaCambio());
-        assertEquals("42", new CorreccionDocumentoDTO(null, 42, "m").nuevoUsername());
+        assertEquals("42", new CorreccionDocumentoDTO(null, "42", "m").nuevoUsername());
     }
 
-    private static CorregirIdentidadDTO dto(final String tipo, final UUID tipoDocumento, final Integer numero) {
+    private static CorregirIdentidadDTO dto(final String tipo, final UUID tipoDocumento, final String numero) {
         return new CorregirIdentidadDTO(tipo, REGISTRO, tipoDocumento, numero, "Ana", "Maria", "Gomez", null, "Digitacion", ACTOR);
     }
 }

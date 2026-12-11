@@ -8,7 +8,7 @@ import java.util.UUID;
 public final class RegistrarEstudianteRepositoryDTO {
 
     private UUID tipoIdentificacionId;
-    private Integer numeroIdentificacion;
+    private String numeroIdentificacion;
     private String primerApellido;
     private String segundoApellido;
     private String primerNombre;
@@ -33,7 +33,7 @@ public final class RegistrarEstudianteRepositoryDTO {
 
     public RegistrarEstudianteRepositoryDTO(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerApellido,
             final String segundoApellido,
             final String primerNombre,
@@ -61,11 +61,11 @@ public final class RegistrarEstudianteRepositoryDTO {
         this.tipoIdentificacionId = tipoIdentificacionId;
     }
 
-    public Integer getNumeroIdentificacion() {
+    public String getNumeroIdentificacion() {
         return numeroIdentificacion;
     }
 
-    public void setNumeroIdentificacion(final Integer numeroIdentificacion) {
+    public void setNumeroIdentificacion(final String numeroIdentificacion) {
         this.numeroIdentificacion = numeroIdentificacion;
     }
 

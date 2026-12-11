@@ -35,7 +35,7 @@ class VerificarCorreoUseCaseImplTest {
     private static final String TOKEN = "A".repeat(43);
     private static final UUID USUARIO = UUID.fromString("93641bab-e3cd-485c-b275-47e7b731e18c");
     private static final String ID_EXTERNO = "kc-user-1";
-    private static final int DOCUMENTO = 1036100385;
+    private static final String DOCUMENTO = "1036100385";
     private static final String CLAVE_VALIDA = "Activa-2026x";
 
     private final List<String> orden = new ArrayList<>();

@@ -15,8 +15,6 @@ public final class ValidationPatterns {
     public static final Pattern SAFE_TEXT = Pattern.compile("^[\\p{L}\\p{M}\\p{N} .,_()/#:-]+$");
     // DEC-073: texto libre (respuestas, justificaciones): se admite todo salvo los delimitadores de etiquetas HTML.
     public static final Pattern HTML_TAG_DELIMITER = Pattern.compile("[<>]");
-    // DEC-073: numero de identificacion recibido como texto: solo digitos, sin cero inicial, hasta 10 cifras.
-    public static final Pattern IDENTIFICATION_DIGITS = Pattern.compile("^[1-9]\\d{0,9}$");
     public static final Pattern SPACE_SEQUENCE = Pattern.compile(" +");
     public static final Pattern CONTROL_WHITESPACE = Pattern.compile("[\\t\\r\\n]");
 

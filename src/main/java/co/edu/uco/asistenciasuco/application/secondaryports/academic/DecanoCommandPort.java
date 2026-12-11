@@ -19,7 +19,7 @@ public interface DecanoCommandPort {
     record CrearDecanoConFacultadCommand(
             UUID idDecano,
             UUID tipoIdentificacionId,
-            Integer numeroIdentificacion,
+            String numeroIdentificacion,
             String primerNombre,
             String segundoNombre,
             String primerApellido,
@@ -45,7 +45,7 @@ public interface DecanoCommandPort {
     record CrearDecanoCommand(
             UUID idDecano,
             UUID tipoIdentificacionId,
-            Integer numeroIdentificacion,
+            String numeroIdentificacion,
             String primerNombre,
             String segundoNombre,
             String primerApellido,

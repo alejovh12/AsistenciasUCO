@@ -6,7 +6,7 @@ import java.util.UUID;
 public record AlertaTempranaDomain(
         UUID idEstudiante,
         String nombreCompleto,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String correo,
         int totalMatriculasActivas,
         BigDecimal porcentajeInasistencia,

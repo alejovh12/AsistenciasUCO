@@ -17,7 +17,7 @@ public final class RegistrarEstudianteDomain {
     private final UUID usuarioEjecutor;
     private UUID idPrograma;   // CULM-001 B2NM (S3)
     private final UUID tipoIdentificacionPendiente;
-    private final Integer numeroIdentificacionPendiente;
+    private final String numeroIdentificacionPendiente;
 
     /**
      * CULM-001 A.2-15: matricula de un estudiante ya registrado sin correo en la solicitud (el modal solo recibe el correo
@@ -26,7 +26,7 @@ public final class RegistrarEstudianteDomain {
      */
     public static RegistrarEstudianteDomain pendienteDeResolverPorDocumento(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final UUID grupoId,
             final UUID usuarioEjecutor
     ) {
@@ -35,7 +35,7 @@ public final class RegistrarEstudianteDomain {
 
     private RegistrarEstudianteDomain(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final UUID grupoId,
             final UUID usuarioEjecutor
     ) {
@@ -65,7 +65,7 @@ public final class RegistrarEstudianteDomain {
 
     public RegistrarEstudianteDomain(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerApellido,
             final String segundoApellido,
             final String primerNombre,
@@ -103,7 +103,7 @@ public final class RegistrarEstudianteDomain {
         return usuarioRegistro == null ? tipoIdentificacionPendiente : usuarioRegistro.getTipoIdentificacionId();
     }
 
-    public Integer getNumeroIdentificacion() {
+    public String getNumeroIdentificacion() {
         return usuarioRegistro == null ? numeroIdentificacionPendiente : usuarioRegistro.getNumeroIdentificacion();
     }
 

@@ -43,7 +43,7 @@ class ConsultarFichaEstudianteUseCaseImplTest {
         assertEquals(ESTUDIANTE, result.idEstudiante());
         assertEquals("Ana Maria Perez Gomez", result.nombreCompleto());
         assertEquals("ana@uco.edu.co", result.correo());
-        assertEquals(1017000001, result.numeroIdentificacion());
+        assertEquals("1017000001", result.numeroIdentificacion());
         assertEquals("Ingenieria de Sistemas", result.nombrePrograma());
         assertEquals(1, result.resumenPorAsignatura().size());
         assertEquals(2, result.resumenPorAsignatura().getFirst().faltasSinJustaCausa());

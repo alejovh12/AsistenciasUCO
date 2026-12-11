@@ -17,7 +17,7 @@ import java.util.UUID;
 
 public record ConsultarEstudiantesDomain(
         UUID tipoIdentificacionId,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String nombre,
         String correo,
         UUID institucionId,
@@ -38,7 +38,7 @@ public record ConsultarEstudiantesDomain(
 
     public static ConsultarEstudiantesDomain crear(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String nombre,
             final String correo,
             final UUID institucionId,

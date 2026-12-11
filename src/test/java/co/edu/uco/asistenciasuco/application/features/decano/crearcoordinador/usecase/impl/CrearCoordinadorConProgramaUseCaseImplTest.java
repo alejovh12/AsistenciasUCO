@@ -76,7 +76,7 @@ class CrearCoordinadorConProgramaUseCaseImplTest {
 
     @Test
     void programa_nuevo_usa_el_comando_compuesto_con_la_facultad_del_decano_y_devuelve_los_ids() {
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty(), Optional.of(usuario()));
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty(), Optional.of(usuario()));
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.empty());
         when(commandPort.crearCoordinadorConPrograma(any())).thenReturn(
                 new CoordinadorCommandPort.ResultadoCoordinadorConPrograma(COORDINADOR, PROGRAMA, "Ingenieria de Sistemas"));
@@ -113,7 +113,7 @@ class CrearCoordinadorConProgramaUseCaseImplTest {
 
     @Test
     void programa_nuevo_sin_modalidad_ni_jornada_los_envia_nulos() {
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty(), Optional.of(usuario()));
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty(), Optional.of(usuario()));
         when(commandPort.crearCoordinadorConPrograma(any())).thenReturn(
                 new CoordinadorCommandPort.ResultadoCoordinadorConPrograma(COORDINADOR, PROGRAMA, "P"));
 
@@ -168,7 +168,7 @@ class CrearCoordinadorConProgramaUseCaseImplTest {
 
     @Test
     void con_id_programa_existente_el_resultado_trae_el_programa_vinculado_y_nombre_nulo() {
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty(), Optional.of(usuario()));
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty(), Optional.of(usuario()));
 
         final var resultado = useCase.execute(dominio(PROGRAMA, null));
 
@@ -180,7 +180,7 @@ class CrearCoordinadorConProgramaUseCaseImplTest {
 
     @Test
     void sin_tipo_de_identificacion_ni_programa_usa_el_comando_clasico_y_resultado_sin_programa() {
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty(), Optional.of(usuario()));
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty(), Optional.of(usuario()));
         final var domain = new CrearCoordinadorDomain(null, "1017555444", "JORGE", "LUIS", "HENAO", "PEREZ", CORREO, null, DECANO);
 
         final var resultado = useCase.execute(domain);
@@ -194,7 +194,7 @@ class CrearCoordinadorConProgramaUseCaseImplTest {
 
     @Test
     void el_interactor_convierte_dto_a_dominio_y_resultado_a_dto() {
-        when(usuarios.consultarUsuarioPorNumeroIdentificacion(1017555444)).thenReturn(Optional.empty(), Optional.of(usuario()));
+        when(usuarios.consultarUsuarioPorNumeroIdentificacion("1017555444")).thenReturn(Optional.empty(), Optional.of(usuario()));
         when(commandPort.crearCoordinadorConPrograma(any())).thenReturn(
                 new CoordinadorCommandPort.ResultadoCoordinadorConPrograma(COORDINADOR, PROGRAMA, "Ingenieria de Sistemas"));
 
@@ -213,6 +213,6 @@ class CrearCoordinadorConProgramaUseCaseImplTest {
     }
 
     private static UsuarioIdentidadRepositoryProjection usuario() {
-        return new UsuarioIdentidadRepositoryProjection(USUARIO, TIPO_ID, 1017555444, "JORGE", "HENAO", CORREO);
+        return new UsuarioIdentidadRepositoryProjection(USUARIO, TIPO_ID, "1017555444", "JORGE", "HENAO", CORREO);
     }
 }

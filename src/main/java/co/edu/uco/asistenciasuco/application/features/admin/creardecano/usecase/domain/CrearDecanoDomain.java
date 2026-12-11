@@ -8,7 +8,7 @@ import java.util.UUID;
 public final class CrearDecanoDomain {
 
     private final UUID tipoIdentificacionId;
-    private final Integer numeroIdentificacion;
+    private final String numeroIdentificacion;
     private final String primerNombre;
     private final String segundoNombre;
     private final String primerApellido;
@@ -20,7 +20,7 @@ public final class CrearDecanoDomain {
 
     public CrearDecanoDomain(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerNombre,
             final String segundoNombre,
             final String primerApellido,
@@ -35,7 +35,7 @@ public final class CrearDecanoDomain {
 
     public CrearDecanoDomain(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerNombre,
             final String segundoNombre,
             final String primerApellido,
@@ -61,7 +61,7 @@ public final class CrearDecanoDomain {
         return tipoIdentificacionId;
     }
 
-    public Integer getNumeroIdentificacion() {
+    public String getNumeroIdentificacion() {
         return numeroIdentificacion;
     }
 

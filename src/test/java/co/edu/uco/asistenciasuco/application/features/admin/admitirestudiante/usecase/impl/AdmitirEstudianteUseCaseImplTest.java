@@ -73,11 +73,11 @@ class AdmitirEstudianteUseCaseImplTest {
     }
 
     private static AdmitirEstudianteDomain domain(final String correo) {
-        return new AdmitirEstudianteDomain(TIPO, 1017123456, "Ana", null, "Perez", null, correo, PROGRAMA, ADMIN);
+        return new AdmitirEstudianteDomain(TIPO, "1017123456", "Ana", null, "Perez", null, correo, PROGRAMA, ADMIN);
     }
 
     private static UsuarioIdentidadRepositoryProjection canonico() {
-        return new UsuarioIdentidadRepositoryProjection(USUARIO, TIPO, 1017123456, "Ana", "Perez", CORREO);
+        return new UsuarioIdentidadRepositoryProjection(USUARIO, TIPO, "1017123456", "Ana", "Perez", CORREO);
     }
 
     private void comandoExitoso(final boolean usuarioNuevo, final boolean estudianteNuevo) {
@@ -262,7 +262,7 @@ class AdmitirEstudianteUseCaseImplTest {
     @Test
     void los_datos_personales_no_aparecen_en_to_string() {
         assertFalse(domain(CORREO).toString().contains(CORREO));
-        assertFalse(new AdmisionEstudianteCommand(TIPO, 1, "Ana", null, "Perez", null, CORREO, PROGRAMA, ADMIN).toString().contains(CORREO));
+        assertFalse(new AdmisionEstudianteCommand(TIPO, "1", "Ana", null, "Perez", null, CORREO, PROGRAMA, ADMIN).toString().contains(CORREO));
         assertNotNull(domain(CORREO).toString());
     }
 }

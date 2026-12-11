@@ -7,7 +7,7 @@ public record PerfilUsuarioDomain(
         UUID idUsuario,
         String codigoTipoIdentificacion,
         String nombreTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String primerNombre,
         String segundoNombre,
         String primerApellido,

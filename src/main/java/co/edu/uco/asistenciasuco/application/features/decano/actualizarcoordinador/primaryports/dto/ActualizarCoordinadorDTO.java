@@ -11,7 +11,7 @@ public record ActualizarCoordinadorDTO(
         String correo,
         UUID usuario,
         UUID idTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String motivo
 ) {
 

@@ -17,7 +17,7 @@ public final class PasswordRegistroRule {
 
     public static String resolver(
             final String password,
-            final Integer numeroIdentificacion
+            final String numeroIdentificacion
     ) {
         if (numeroIdentificacion == null) {
             throw new ValidationException(UsuarioErrorCode.ERR_PASSWORD_NUMERO_IDENTIFICACION_REQUERIDO);
@@ -25,7 +25,7 @@ public final class PasswordRegistroRule {
         if (password == null) {
             return null;
         }
-        if (String.valueOf(numeroIdentificacion).equals(password)) {
+        if (numeroIdentificacion.trim().equalsIgnoreCase(password)) {
             throw new ValidationException(UsuarioErrorCode.ERR_PASSWORD_IGUAL_IDENTIFICACION);
         }
         validarPasswordExplicito(password);

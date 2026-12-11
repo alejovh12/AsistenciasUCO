@@ -123,7 +123,7 @@ class ReenviarVerificacionCorreoUseCaseImplTest {
 
             @Override
             public Optional<UsuarioIdentidadRepositoryProjection> consultarUsuarioPorIdentificacion(
-                    final UUID tipoIdentificacionId, final Integer numeroIdentificacion) {
+                    final UUID tipoIdentificacionId, final String numeroIdentificacion) {
                 throw new UnsupportedOperationException();
             }
         };
@@ -131,7 +131,7 @@ class ReenviarVerificacionCorreoUseCaseImplTest {
 
     private static Optional<UsuarioIdentidadRepositoryProjection> ana() {
         return Optional.of(new UsuarioIdentidadRepositoryProjection(
-                USUARIO_ESTUDIANTE, UUID.randomUUID(), 123456789, "ANA MARIA", "PEREZ", "ana.perez@uco.edu.co"));
+                USUARIO_ESTUDIANTE, UUID.randomUUID(), "123456789", "ANA MARIA", "PEREZ", "ana.perez@uco.edu.co"));
     }
 
     private ReenviarVerificacionCorreoUseCaseImpl useCase(

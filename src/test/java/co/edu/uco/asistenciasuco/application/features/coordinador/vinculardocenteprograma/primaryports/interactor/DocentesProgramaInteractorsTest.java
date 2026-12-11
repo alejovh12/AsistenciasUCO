@@ -79,7 +79,7 @@ class DocentesProgramaInteractorsTest {
     void consultar_candidatos_mapea_lista() {
         final ConsultarCandidatosDocenteUseCase useCase = mock(ConsultarCandidatosDocenteUseCase.class);
         final UUID docente = UUID.randomUUID();
-        when(useCase.execute(ACTOR, "ros")).thenReturn(List.of(new DocenteCandidatoDomain(docente, UUID.randomUUID(), "CC", 1, "Maria")));
+        when(useCase.execute(ACTOR, "ros")).thenReturn(List.of(new DocenteCandidatoDomain(docente, UUID.randomUUID(), "CC", "1", "Maria")));
 
         final List<DocenteCandidatoDTO> lista = new ConsultarCandidatosDocenteInteractor(useCase).execute(ACTOR, "ros");
 
@@ -88,7 +88,7 @@ class DocentesProgramaInteractorsTest {
     }
 
     private static DocenteProgramaDomain domain(final UUID docente) {
-        return new DocenteProgramaDomain(UUID.randomUUID(), docente, UUID.randomUUID(), "CC", 1017555444, "Jorge", null,
+        return new DocenteProgramaDomain(UUID.randomUUID(), docente, UUID.randomUUID(), "CC", "1017555444", "Jorge", null,
                 "Henao", null, "Jorge Henao", "jorge@uco.edu.co",
                 Instant.parse("2026-10-22T10:00:00Z"), 0, true);
     }
@@ -99,7 +99,7 @@ class DocentesProgramaInteractorsTest {
         final VincularDocenteProgramaInteractor interactor =
                 new VincularDocenteProgramaInteractor(useCase, CorreoInstitucionalPolicyFixture.institucional());
         final VincularDocenteProgramaDTO conGmail = new VincularDocenteProgramaDTO(ACTOR, null, null, UUID.randomUUID(),
-                1017334455, "Ana", null, "Rios", null, "ana.rios@gmail.com");
+                "1017334455", "Ana", null, "Rios", null, "ana.rios@gmail.com");
 
         final co.edu.uco.asistenciasuco.application.exception.validation.ValidationException exception =
                 org.junit.jupiter.api.Assertions.assertThrows(

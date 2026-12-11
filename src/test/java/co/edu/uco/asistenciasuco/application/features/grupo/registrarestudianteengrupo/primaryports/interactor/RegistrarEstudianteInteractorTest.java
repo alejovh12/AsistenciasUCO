@@ -51,7 +51,7 @@ class RegistrarEstudianteInteractorTest {
     void execute_con_datos_completos_delega_directamente_al_caso_de_uso() {
         final RegistrarEstudianteDTO dto = new RegistrarEstudianteDTO(
                 TIPO_ID,
-                1017123456,
+                "1017123456",
                 "Perez",
                 "Gomez",
                 "Carlos",
@@ -73,7 +73,7 @@ class RegistrarEstudianteInteractorTest {
         verify(useCase).execute(captor.capture());
         final RegistrarEstudianteDomain domain = captor.getValue();
         assertEquals(TIPO_ID, domain.getTipoIdentificacionId());
-        assertEquals(1017123456, domain.getNumeroIdentificacion());
+        assertEquals("1017123456", domain.getNumeroIdentificacion());
         assertEquals("CARLOS", domain.getPrimerNombre());
         assertEquals("PEREZ", domain.getPrimerApellido());
         assertEquals("carlos.perez@uco.edu.co", domain.getCorreo());
@@ -90,7 +90,7 @@ class RegistrarEstudianteInteractorTest {
                 ESTUDIANTE_ID,
                 UUID.randomUUID(),
                 TIPO_ID,
-                1017123456,
+                "1017123456",
                 "Perez",
                 "Gomez",
                 "Carlos",
@@ -117,7 +117,7 @@ class RegistrarEstudianteInteractorTest {
         verify(useCase).execute(captor.capture());
         final RegistrarEstudianteDomain domain = captor.getValue();
         assertEquals(TIPO_ID, domain.getTipoIdentificacionId());
-        assertEquals(1017123456, domain.getNumeroIdentificacion());
+        assertEquals("1017123456", domain.getNumeroIdentificacion());
         assertEquals("CARLOS", domain.getPrimerNombre());
         assertEquals("PEREZ", domain.getPrimerApellido());
     }
@@ -142,7 +142,7 @@ class RegistrarEstudianteInteractorTest {
     void execute_con_solo_identificacion_entrega_un_dominio_pendiente_sin_consultar_por_documento_libre() {
         final RegistrarEstudianteDTO dto = new RegistrarEstudianteDTO();
         dto.setTipoIdentificacionId(TIPO_ID);
-        dto.setNumeroIdentificacion(1017123456);
+        dto.setNumeroIdentificacion("1017123456");
         dto.setGrupoId(GRUPO_ID);
         dto.setUsuarioEjecutor(USUARIO_EJECUTOR);
         when(useCase.execute(any(RegistrarEstudianteDomain.class)))
@@ -154,7 +154,7 @@ class RegistrarEstudianteInteractorTest {
         verify(useCase).execute(captor.capture());
         assertTrue(captor.getValue().esPendienteDeResolverPorDocumento());
         assertEquals(TIPO_ID, captor.getValue().getTipoIdentificacionId());
-        assertEquals(1017123456, captor.getValue().getNumeroIdentificacion());
+        assertEquals("1017123456", captor.getValue().getNumeroIdentificacion());
         org.mockito.Mockito.verifyNoInteractions(usuarioRepositoryPort);
     }
 }

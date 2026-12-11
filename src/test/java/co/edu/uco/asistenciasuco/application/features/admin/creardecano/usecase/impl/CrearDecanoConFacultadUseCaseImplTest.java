@@ -78,7 +78,7 @@ class CrearDecanoConFacultadUseCaseImplTest {
 
     @Test
     void facultad_nueva_usa_el_comando_compuesto_y_devuelve_los_ids_de_la_base() {
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789))
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789"))
                 .thenReturn(Optional.empty(), Optional.of(usuario()));
         when(command.crearDecanoConFacultad(any())).thenReturn(
                 new DecanoCommandPort.ResultadoDecanoConFacultad(DECANO_ID, FACULTAD_ID, "Facultad de Ingenieria"));
@@ -93,11 +93,11 @@ class CrearDecanoConFacultadUseCaseImplTest {
         final ArgumentCaptor<CrearCuentaIdentidadDTO> idp = ArgumentCaptor.forClass(CrearCuentaIdentidadDTO.class);
         final InOrder orden = inOrder(command, usuarios, identity);
         orden.verify(command).crearDecanoConFacultad(db.capture());
-        orden.verify(usuarios).consultarUsuarioPorIdentificacion(TIPO_ID, 123456789);
+        orden.verify(usuarios).consultarUsuarioPorIdentificacion(TIPO_ID, "123456789");
         orden.verify(identity).crearCuenta(idp.capture());
         assertNotNull(db.getValue().idDecano());
         assertEquals(TIPO_ID, db.getValue().tipoIdentificacionId());
-        assertEquals(123456789, db.getValue().numeroIdentificacion());
+        assertEquals("123456789", db.getValue().numeroIdentificacion());
         assertEquals("Ana", db.getValue().primerNombre());
         assertEquals("Maria", db.getValue().segundoNombre());
         assertEquals("Perez", db.getValue().primerApellido());
@@ -118,7 +118,7 @@ class CrearDecanoConFacultadUseCaseImplTest {
     @Test
     void facultad_nueva_con_persona_preexistente_no_persiste_password() {
         when(usuarios.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(usuario()));
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789)).thenReturn(Optional.of(usuario()));
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789")).thenReturn(Optional.of(usuario()));
         when(usuarios.consultarUsuarioPorId(USUARIO_ID)).thenReturn(Optional.of(usuario()));
         when(command.crearDecanoConFacultad(any())).thenReturn(
                 new DecanoCommandPort.ResultadoDecanoConFacultad(DECANO_ID, FACULTAD_ID, "F"));
@@ -156,7 +156,7 @@ class CrearDecanoConFacultadUseCaseImplTest {
     void con_id_facultad_existente_el_resultado_trae_la_facultad_vinculada() {
         when(facultad.consultarFacultadPorId(FACULTAD_ID)).thenReturn(Optional.of(new FacultadProjection(
                 FACULTAD_ID, "Facultad existente", null, null, null, null, true, "Activa")));
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789))
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789"))
                 .thenReturn(Optional.empty(), Optional.of(usuario()));
 
         final var resultado = useCase.execute(dominio(FACULTAD_ID, null));
@@ -169,7 +169,7 @@ class CrearDecanoConFacultadUseCaseImplTest {
 
     @Test
     void sin_facultad_el_resultado_trae_facultad_nula() {
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789))
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789"))
                 .thenReturn(Optional.empty(), Optional.of(usuario()));
 
         final var resultado = useCase.execute(dominio(null, null));
@@ -181,13 +181,13 @@ class CrearDecanoConFacultadUseCaseImplTest {
 
     @Test
     void el_interactor_convierte_dto_a_dominio_y_resultado_a_dto() {
-        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, 123456789))
+        when(usuarios.consultarUsuarioPorIdentificacion(TIPO_ID, "123456789"))
                 .thenReturn(Optional.empty(), Optional.of(usuario()));
         when(command.crearDecanoConFacultad(any())).thenReturn(
                 new DecanoCommandPort.ResultadoDecanoConFacultad(DECANO_ID, FACULTAD_ID, "Facultad de Ingenieria"));
 
         final var resultado = new CrearDecanoInteractor(useCase, CorreoInstitucionalPolicyFixture.institucional()).execute(new CrearDecanoDTO(
-                TIPO_ID, 123456789, "Ana", "Maria", "Perez", "Gomez", CORREO, null, EJECUTOR,
+                TIPO_ID, "123456789", "Ana", "Maria", "Perez", "Gomez", CORREO, null, EJECUTOR,
                 new FacultadNuevaDTO("Facultad de Ingenieria", "ING", INSTITUCION_ID)));
 
         assertEquals(DECANO_ID, resultado.idDecano());
@@ -196,11 +196,11 @@ class CrearDecanoConFacultadUseCaseImplTest {
     }
 
     private static CrearDecanoDomain dominio(final UUID idFacultad, final FacultadNuevaDomain facultadNueva) {
-        return new CrearDecanoDomain(TIPO_ID, 123456789, "Ana", "Maria", "Perez", "Gomez", CORREO, idFacultad, EJECUTOR,
+        return new CrearDecanoDomain(TIPO_ID, "123456789", "Ana", "Maria", "Perez", "Gomez", CORREO, idFacultad, EJECUTOR,
                 facultadNueva);
     }
 
     private static UsuarioIdentidadRepositoryProjection usuario() {
-        return new UsuarioIdentidadRepositoryProjection(USUARIO_ID, TIPO_ID, 123456789, "ANA", "PEREZ", CORREO);
+        return new UsuarioIdentidadRepositoryProjection(USUARIO_ID, TIPO_ID, "123456789", "ANA", "PEREZ", CORREO);
     }
 }

@@ -76,7 +76,7 @@ class ConsultarDocentesProgramaUseCaseImplTest {
     }
 
     private static DocenteProgramaProjection fila() {
-        return new DocenteProgramaProjection(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "CC", 1017555444,
+        return new DocenteProgramaProjection(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "CC", "1017555444",
                 "Jorge", null, "Henao", null, "Jorge Henao", "jorge@uco.edu.co",
                 Instant.parse("2026-10-22T10:00:00Z"), 0, true);
     }

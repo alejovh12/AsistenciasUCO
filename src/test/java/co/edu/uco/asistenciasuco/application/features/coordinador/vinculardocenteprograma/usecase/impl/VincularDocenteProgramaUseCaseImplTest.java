@@ -116,7 +116,7 @@ class VincularDocenteProgramaUseCaseImplTest {
         verify(commandPort).vincular(comando.capture());
         assertNull(comando.getValue().idDocente());
         assertEquals(PROGRAMA, comando.getValue().idPrograma());
-        assertEquals(1017555444, comando.getValue().numeroIdentificacion());
+        assertEquals("1017555444", comando.getValue().numeroIdentificacion());
         assertEquals(ACTOR, comando.getValue().usuarioEjecutor());
 
         final ArgumentCaptor<CrearCuentaIdentidadDTO> cuenta = ArgumentCaptor.forClass(CrearCuentaIdentidadDTO.class);
@@ -226,7 +226,7 @@ class VincularDocenteProgramaUseCaseImplTest {
         when(usuarioRepositoryPort.consultarUsuarioPorCorreo(CORREO)).thenReturn(Optional.of(usuario()));
         when(queryPort.consultar(eq(ACTOR), any())).thenReturn(pagina(fila()));
         final VincularDocenteProgramaDomain solicitud = new VincularDocenteProgramaDomain(
-                ACTOR, null, null, TIPO_ID, 1017555445, "Jorge", null, "Henao", null,
+                ACTOR, null, null, TIPO_ID, "1017555445", "Jorge", null, "Henao", null,
                 CORREO);
 
         final ConflictException error = assertThrows(ConflictException.class, () -> useCase.execute(solicitud));
@@ -257,7 +257,7 @@ class VincularDocenteProgramaUseCaseImplTest {
     }
 
     private static VincularDocenteProgramaDomain dominioNuevo(final UUID actor) {
-        return new VincularDocenteProgramaDomain(actor, null, null, TIPO_ID, 1017555444, "Jorge", null, "Henao", null,
+        return new VincularDocenteProgramaDomain(actor, null, null, TIPO_ID, "1017555444", "Jorge", null, "Henao", null,
                 CORREO);
     }
 
@@ -267,11 +267,11 @@ class VincularDocenteProgramaUseCaseImplTest {
     }
 
     private static UsuarioIdentidadRepositoryProjection usuario() {
-        return new UsuarioIdentidadRepositoryProjection(ID_USUARIO, TIPO_ID, 1017555444, "Jorge", "Henao", CORREO);
+        return new UsuarioIdentidadRepositoryProjection(ID_USUARIO, TIPO_ID, "1017555444", "Jorge", "Henao", CORREO);
     }
 
     private static DocenteProgramaProjection fila() {
-        return new DocenteProgramaProjection(UUID.randomUUID(), ID_DOCENTE, ID_USUARIO, "CC", 1017555444, "Jorge", null,
+        return new DocenteProgramaProjection(UUID.randomUUID(), ID_DOCENTE, ID_USUARIO, "CC", "1017555444", "Jorge", null,
                 "Henao", null, "Jorge Henao", CORREO,
                 Instant.parse("2026-10-22T10:00:00Z"), 0, true);
     }

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PasswordRegistroRuleTest {
 
-    private final Integer numeroIdentificacion = 123456789;
+    private final String numeroIdentificacion = "123456789";
 
     @Test
     void resolver_con_password_null_representa_credencial_no_generada() {

@@ -21,6 +21,6 @@ public interface CorreccionIdentidadCommandPort {
     }
 
     /** Usuario corregido, su correo y su documento vigente, para sincronizar la cuenta de identidad. */
-    record ResultadoCorreccionIdentidad(UUID idUsuario, String correo, Integer numeroIdentificacion) {
+    record ResultadoCorreccionIdentidad(UUID idUsuario, String correo, String numeroIdentificacion) {
     }
 }

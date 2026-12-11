@@ -9,7 +9,7 @@ public final class RegistrarEstudianteDTO {
 
     private UUID estudianteId;
     private UUID tipoIdentificacionId;
-    private Integer numeroIdentificacion;
+    private String numeroIdentificacion;
     private String primerApellido;
     private String segundoApellido;
     private String primerNombre;
@@ -25,7 +25,7 @@ public final class RegistrarEstudianteDTO {
 
     public RegistrarEstudianteDTO(
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerApellido,
             final String segundoApellido,
             final String primerNombre,
@@ -40,7 +40,7 @@ public final class RegistrarEstudianteDTO {
     public RegistrarEstudianteDTO(
             final UUID estudianteId,
             final UUID tipoIdentificacionId,
-            final Integer numeroIdentificacion,
+            final String numeroIdentificacion,
             final String primerApellido,
             final String segundoApellido,
             final String primerNombre,
@@ -77,11 +77,11 @@ public final class RegistrarEstudianteDTO {
         this.tipoIdentificacionId = tipoIdentificacionId;
     }
 
-    public Integer getNumeroIdentificacion() {
+    public String getNumeroIdentificacion() {
         return numeroIdentificacion;
     }
 
-    public void setNumeroIdentificacion(final Integer numeroIdentificacion) {
+    public void setNumeroIdentificacion(final String numeroIdentificacion) {
         this.numeroIdentificacion = numeroIdentificacion;
     }
 

@@ -436,7 +436,7 @@ ERR_NOMBRE_PERSONA_LONGITUD_INVALIDA|ERR063|Funcional|Error|ERR_NOMBRE_PERSONA_L
 ERR_NOMBRE_SESION_LONGITUD_INVALIDA|ERR064|Funcional|Error|ERR_NOMBRE_SESION_LONGITUD_INVALIDA|El nombre de la sesión debe tener entre 1 y 50 caracteres.
 ERR_NOMBRE_SESION_REQUERIDO|ERR065|Funcional|Error|ERR_NOMBRE_SESION_REQUERIDO - El nombre de la…|El nombre de la sesión es obligatorio.
 ERR_NUMERO_IDENTIFICACION_DOCENTE_REQUERIDO|ERR066|Funcional|Error|ERR_NUMERO_IDENTIFICACION_DOCENTE_REQUERIDO|El número de identificación del docente es obligatorio.
-ERR_NUMERO_IDENTIFICACION_INVALIDO|ERR067|Funcional|Error|ERR_NUMERO_IDENTIFICACION_INVALIDO|El número de identificación debe ser positivo y tener entre 6 y 10 dígitos.
+ERR_NUMERO_IDENTIFICACION_INVALIDO|ERR067|Funcional|Error|ERR_NUMERO_IDENTIFICACION_INVALIDO|El número de identificación debe tener entre 4 y 20 caracteres, solo letras y números, sin espacios.
 ERR_NUMERO_IDENTIFICACION_REQUERIDO|ERR068|Funcional|Error|ERR_NUMERO_IDENTIFICACION_REQUERIDO|El número de identificación es obligatorio.
 ERR_OBSERVACION_ASISTENCIA_LONGITUD_INVALIDA|ERR069|Funcional|Error|ERR_OBSERVACION_ASISTENCIA_LONGITUD_INVALIDA|Cuando se indique una observación de asistencia, debe tener entre 5 y 250 caracteres.
 ERR_OBSERVACION_ASISTENCIA_REQUERIDA|ERR070|Funcional|Error|ERR_OBSERVACION_ASISTENCIA_REQUERIDA|Debe indicar una observación cuando el estudiante no asiste.

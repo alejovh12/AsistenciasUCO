@@ -15,7 +15,7 @@ public record ActualizarCoordinadorDomain(
         String correo,
         UUID usuario,
         UUID idTipoIdentificacion,
-        Integer numeroIdentificacion,
+        String numeroIdentificacion,
         String motivo
 ) {
 
