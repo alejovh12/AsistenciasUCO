@@ -559,7 +559,8 @@ public final class KeycloakIdentityProviderAdapter implements IdentityProviderPo
     }
 
     private void verificarCoincidenciaExacta(final UserSearchResult existing, final CrearCuentaIdentidadDTO expected) {
-        if (!Objects.equals(existing.username(), expected.username())) {
+        // TD-006: el documento es texto y puede traer letras (pasaporte); Keycloak guarda el username en minusculas, asi que se compara sin distinguir mayusculas.
+        if (existing.username() == null ? expected.username() != null : !existing.username().equalsIgnoreCase(expected.username())) {
             throw new IdentityProviderException(
                     "La cuenta existente en Keycloak no coincide en username con el usuario institucional.");
         }
