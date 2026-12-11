@@ -5,8 +5,6 @@ import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.valid
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.BeanValidationCodes;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.LongitudTrasTrim;
 import java.util.UUID;
-import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.BeanValidationPatterns;
-import jakarta.validation.constraints.Pattern;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.validation.NonEmptyUuid;
 
 /** Cuerpo de {@code POST /api/v1/coordinador/docentes}. El programa NO viaja: sale del ambito del coordinador. */
@@ -17,7 +15,6 @@ public final class VincularDocenteProgramaRequest {
     private UUID idUsuario;
     @NonEmptyUuid(message = "El identificador idTipoIdentificacion no es válido.")
     private UUID idTipoIdentificacion;
-    @Pattern(regexp = BeanValidationPatterns.DIGITS_OR_BLANK, message = "El número de identificación debe ser numerico.")
     @NumeroIdentificacionTexto
     private String numeroIdentificacion;
     @LongitudTrasTrim(max = 50, message = "El campo primerNombre excede la longitud permitida.",
