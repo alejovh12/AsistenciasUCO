@@ -156,7 +156,7 @@ class LimiteYRevalidacionRealtimeTest {
                 .expectComplete()
                 .verify(Duration.ofSeconds(2));
 
-        assertEquals(0, gateway.conexionesActivas(USUARIO));
+        assertEquals(0, conexionesActivasAlLiberarse());
     }
 
     @Test
@@ -174,7 +174,7 @@ class LimiteYRevalidacionRealtimeTest {
                 })
                 .expectComplete()
                 .verify(Duration.ofSeconds(2));
-        assertEquals(0, gateway.conexionesActivas(USUARIO));
+        assertEquals(0, conexionesActivasAlLiberarse());
     }
 
     /** E2E P3 (Ola 3): un stream armado y abortado antes de suscribirse no deja el cupo tomado. */
@@ -204,5 +204,17 @@ class LimiteYRevalidacionRealtimeTest {
         assertEquals(1, gateway.conexionesActivas(USUARIO));
         activa.dispose();
         assertEquals(0, gateway.conexionesActivas(USUARIO));
+    }
+
+    /**
+     * El stream entrega en boundedElastic y el cupo se libera en doFinally, que corre despues de que onComplete llega a
+     * StepVerifier; el hilo de la prueba puede leer el contador antes. Se espera como mucho 2 s a que baje.
+     */
+    private int conexionesActivasAlLiberarse() {
+        final long limite = System.nanoTime() + Duration.ofSeconds(2).toNanos();
+        while (gateway.conexionesActivas(USUARIO) != 0 && System.nanoTime() < limite) {
+            Thread.onSpinWait();
+        }
+        return gateway.conexionesActivas(USUARIO);
     }
 }
