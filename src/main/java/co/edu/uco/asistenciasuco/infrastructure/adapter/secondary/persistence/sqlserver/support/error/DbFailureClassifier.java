@@ -224,6 +224,8 @@ final class DbFailureClassifier {
             case "SES_038" -> SesionErrorCode.SES_038;
             case "SES_031" -> SesionErrorCode.SES_031;
             case "ERR_UNICIDAD_DOCUMENTO" -> UsuarioErrorCode.ERR_UNICIDAD_DOCUMENTO;
+            // TD-006B (migracion 146 de la BD): el numero no cumple la regla de su tipo de documento (altas, correccion y sincronizacion).
+            case "ERR_NUMERO_IDENTIFICACION_INVALIDO" -> UsuarioErrorCode.ERR_NUMERO_IDENTIFICACION_INVALIDO;
             case "USU_002" -> UsuarioErrorCode.ERR_USUARIO_INACTIVO;
             case "HOR_001" -> GrupoErrorCode.ERR_CRUCE_HORARIO_ESTUDIANTE;
             // HOR_002: el docente ya tiene otro grupo en la misma franja del periodo (usp_actualizar_grupo, usp_guardar_horarios_grupo).
