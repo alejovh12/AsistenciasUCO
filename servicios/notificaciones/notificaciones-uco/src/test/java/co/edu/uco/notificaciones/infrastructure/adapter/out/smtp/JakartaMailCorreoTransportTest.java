@@ -142,4 +142,33 @@ class JakartaMailCorreoTransportTest {
         assertFalse(JakartaMailCorreoTransport.esFalloPermanente(new RuntimeException("sin codigo")));
         assertFalse(JakartaMailCorreoTransport.esFalloPermanente(new RuntimeException()));
     }
+
+    @Test
+    void unRechazoDelRemitenteEsTransitorioYNoDescartaElAviso() {
+        // Credenciales, autenticacion o cuota diaria del remitente: afectan a todos los avisos por igual y se resuelven al
+        // corregir la cuenta o al pasar la ventana de la cuota; descartarlos como permanentes pierde los avisos (2026-12-11).
+        assertFalse(JakartaMailCorreoTransport.esFalloPermanente(
+                new MailSendException("auth", new jakarta.mail.AuthenticationFailedException(
+                        "535-5.7.8 Username and Password not accepted. For more information, go to"))));
+        assertFalse(JakartaMailCorreoTransport.esFalloPermanente(
+                new MailSendException("530 5.7.0 Authentication Required. For more information")));
+        assertFalse(JakartaMailCorreoTransport.esFalloPermanente(
+                new MailSendException("550-5.4.5 Daily user sending limit exceeded. For more information on Gmail")));
+        assertFalse(JakartaMailCorreoTransport.esFalloPermanente(
+                new MailSendException("smtp", new MessagingException("550 5.4.5 Daily sending quota exceeded."))));
+        // El rechazo de un destinatario concreto sigue siendo permanente.
+        assertTrue(JakartaMailCorreoTransport.esFalloPermanente(
+                new MailSendException("550-5.1.1 The email account that you tried to reach does not exist.")));
+    }
+
+    @Test
+    void enviarConCuotaAgotadaLanzaFalloTransitorio() {
+        final JavaMailSender sender = mock(JavaMailSender.class);
+        when(sender.createMimeMessage()).thenReturn(new MimeMessage((jakarta.mail.Session) null));
+        doThrow(new MailSendException("550-5.4.5 Daily user sending limit exceeded."))
+                .when(sender).send(any(MimeMessage.class));
+        final JakartaMailCorreoTransport transporte = new JakartaMailCorreoTransport(sender);
+        final IllegalStateException ex = assertThrows(IllegalStateException.class, () -> transporte.enviar(correo("UCO")));
+        assertTrue(ex.getMessage().contains("transitorio"));
+    }
 }
