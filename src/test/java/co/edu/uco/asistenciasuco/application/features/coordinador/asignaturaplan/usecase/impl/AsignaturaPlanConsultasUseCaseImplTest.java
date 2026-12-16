@@ -67,7 +67,7 @@ class AsignaturaPlanConsultasUseCaseImplTest {
     @Test
     void culm001_d9_detalle_del_grupo_de_la_facultad_exige_usuario_y_grupo() {
         final var grupo = new co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.GrupoFacultadProjection(
-                UUID.randomUUID(), 1, "G1", periodo, UUID.randomUUID(), "Calculo", UUID.randomUUID(), 30, 1, 29, true, List.of("Sistemas"));
+                UUID.randomUUID(), 1, "G1", periodo, UUID.randomUUID(), "Calculo", UUID.randomUUID(), 30, 1, 29, true, List.of("Sistemas"), List.of());
         final UUID idGrupo = UUID.randomUUID();
         when(port.consultarGrupoFacultad(usuario, idGrupo)).thenReturn(grupo);
 

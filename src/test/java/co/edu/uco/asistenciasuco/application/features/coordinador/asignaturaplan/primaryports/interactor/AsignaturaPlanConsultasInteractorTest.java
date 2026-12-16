@@ -4,6 +4,8 @@ import co.edu.uco.asistenciasuco.application.features.coordinador.asignaturaplan
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.*;
 import org.junit.jupiter.api.Test;
 
+import co.edu.uco.asistenciasuco.application.secondaryports.repository.projection.FranjaHorarioRepositoryProjection;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -59,7 +61,7 @@ class AsignaturaPlanConsultasInteractorTest {
     @Test
     void grupos_de_facultad_exponen_programas_como_lista_propia() {
         when(useCase.consultarGruposFacultad(u, null, null, null, 1, 20)).thenReturn(new PaginaGruposFacultadProjection(
-                List.of(new GrupoFacultadProjection(id, 931001, "G1", id, id, "Calculo", id, 30, 12, 18, true, List.of("Sistemas", "Industrial"))), 1));
+                List.of(new GrupoFacultadProjection(id, 931001, "G1", id, id, "Calculo", id, 30, 12, 18, true, List.of("Sistemas", "Industrial"), List.of())), 1));
 
         final var grupo = interactor.consultarGruposFacultad(u, null, null, null, 1, 20).elementos().getFirst();
 
@@ -67,5 +69,20 @@ class AsignaturaPlanConsultasInteractorTest {
         assertEquals(931001, grupo.codigo());
         assertEquals(18, grupo.cuposDisponibles());
         assertTrue(grupo.grupoEstaHablitado());
+    }
+
+    @Test
+    void N07_grupo_de_facultad_expone_su_horario_en_hh_mm() {
+        final var franja = new FranjaHorarioRepositoryProjection(id, "LU", "Lunes", LocalTime.of(8, 0), LocalTime.of(10, 0));
+        when(useCase.consultarGrupoFacultad(u, id)).thenReturn(
+                new GrupoFacultadProjection(id, 1, "G1", id, id, "Calculo", id, 30, 12, 18, true, List.of("Sistemas"), List.of(franja)));
+
+        final var grupo = interactor.consultarGrupoFacultad(u, id);
+
+        assertEquals(1, grupo.franjas().size());
+        assertEquals("LU", grupo.franjas().getFirst().codigoDia());
+        assertEquals("Lunes", grupo.franjas().getFirst().nombreDia());
+        assertEquals("08:00", grupo.franjas().getFirst().horaInicio());
+        assertEquals("10:00", grupo.franjas().getFirst().horaFin());
     }
 }
