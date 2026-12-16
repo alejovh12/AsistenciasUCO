@@ -70,7 +70,7 @@ class RevisionCancelacionControllersTest {
                 Instant.parse("2026-11-08T10:00:00Z"), UUID.randomUUID(), "Est Uno", "A", GRUPO, 1, "G01", UUID.randomUUID(), "Bases", UUID.randomUUID(),
                 "Doc Uno", conPrograma ? UUID.randomUUID() : null, "Ingeniería", new BigDecimal("21.43"), new BigDecimal("22.50"), new BigDecimal("20.00"),
                 new BigDecimal("9"), new BigDecimal("40"), Instant.parse("2026-11-07T10:00:00Z"), "PROPONER", "motivo docente",
-                Instant.parse("2026-11-07T11:00:00Z"), conPrograma ? null : "APROBAR", null, conPrograma ? null : "Decano Uno", conPrograma ? null : "DECANO", null, null);
+                Instant.parse("2026-11-07T11:00:00Z"), conPrograma ? null : "APROBAR", null, conPrograma ? null : "Decano Uno", conPrograma ? null : "DECANO", null, null, "1001234567");
     }
 
     @Test
@@ -116,7 +116,8 @@ class RevisionCancelacionControllersTest {
                 base.codigoGrupo(), base.nombreGrupo(), base.asignaturaId(), base.nombreAsignatura(), base.docenteId(), base.nombreDocente(),
                 base.programaId(), base.nombrePrograma(), base.porcentajeCreacion(), base.porcentajeActual(), base.umbralPerdida(), base.horasFalta(),
                 base.horasDictadas(), base.fechaCreacionUtc(), base.decisionDocente(), base.motivoDocente(), base.fechaDecisionDocenteUtc(),
-                base.decisionResolucion(), base.motivoResolucion(), base.nombreResolutor(), base.perfilResolucion(), base.fechaResolucionUtc(), "PERDIDA");
+                base.decisionResolucion(), base.motivoResolucion(), base.nombreResolutor(), base.perfilResolucion(), base.fechaResolucionUtc(), "PERDIDA",
+                base.numeroIdentificacionEstudiante());
 
         org.junit.jupiter.api.Assertions.assertEquals("PERDIDA",
                 co.edu.uco.asistenciasuco.infrastructure.adapter.primary.controller.support.RevisionCancelacionHttpMapper.toResponse(conNivel).codigoPermanenciaActual());
@@ -192,9 +193,11 @@ class RevisionCancelacionControllersTest {
                 .andExpect(jsonPath("$.elementos[0].programa.nombre").value("Ingeniería"))
                 .andExpect(jsonPath("$.elementos[0].resolutor").doesNotExist())
                 .andExpect(jsonPath("$.elementos[0].esResolutorActual").value(true))
-                .andExpect(jsonPath("$.elementos[0].docente.nombreCompleto").value("Doc Uno"));
+                .andExpect(jsonPath("$.elementos[0].docente.nombreCompleto").value("Doc Uno"))
+                .andExpect(jsonPath("$.elementos[0].numeroIdentificacionEstudiante").value("1001234567"));
         mvc().perform(get("/api/v1/decano/revisiones-cancelacion"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.elementos[0].numeroIdentificacionEstudiante").value("1001234567"))
                 .andExpect(jsonPath("$.elementos[0].esResolutorActual").value(true))
                 .andExpect(jsonPath("$.elementos[0].programa").doesNotExist())
                 .andExpect(jsonPath("$.elementos[0].resolutor.perfil").value("DECANO"));
@@ -228,6 +231,8 @@ class RevisionCancelacionControllersTest {
                 .andExpect(jsonPath("$.elementos[0].accionesPermitidas[0]").value("APROBAR"))
                 .andExpect(jsonPath("$.elementos[0].programa.nombre").value("Ingeniería"))
                 .andExpect(jsonPath("$.elementos[0].docente.nombreCompleto").value("Doc Uno"))
+                // N-13: la columna Documento de "Decisiones pendientes" del docente
+                .andExpect(jsonPath("$.elementos[0].numeroIdentificacionEstudiante").value("1001234567"))
                 // TD-118: el docente nunca resuelve (DEC-065); su contrato no publica esResolutorActual
                 .andExpect(jsonPath("$.elementos[0].esResolutorActual").doesNotHaveJsonPath())
                 .andExpect(jsonPath("$.elementos[0].requiereAccionDocente").value(false))
