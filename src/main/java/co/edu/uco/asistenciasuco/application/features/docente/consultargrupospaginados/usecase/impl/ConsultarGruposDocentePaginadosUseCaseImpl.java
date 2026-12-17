@@ -31,7 +31,7 @@ public final class ConsultarGruposDocentePaginadosUseCaseImpl implements Consult
         scopePort.findDocenteIdByUsuario(domain.actorUsuarioId())
                 .orElseThrow(() -> new ForbiddenException(MensajeUsuarioErrorCode.ACC_APP_003));
         final PaginaAsignaturasDocenteProjection pagina = queryPort.consultarAsignaturasDocentePaginadas(domain.actorUsuarioId(),
-                domain.busqueda(), domain.idTipoPrograma(), domain.idGrupo(), domain.pagina(), domain.tamano());
+                domain.busqueda(), domain.idTipoPrograma(), domain.idGrupo(), domain.soloPeriodoVigente(), domain.pagina(), domain.tamano());
         return new GruposDocentePaginaDomain(
                 pagina.grupos().stream().map(ConsultarAsignaturasDocenteRepositoryMapper::toDomain).toList(),
                 pagina.totalRegistros());

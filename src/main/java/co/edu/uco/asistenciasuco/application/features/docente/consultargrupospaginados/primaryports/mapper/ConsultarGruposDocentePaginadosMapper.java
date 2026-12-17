@@ -17,6 +17,7 @@ public final class ConsultarGruposDocentePaginadosMapper {
                 dto == null ? null : dto.busqueda(),
                 dto == null ? null : dto.idTipoPrograma(),
                 dto == null ? null : dto.idGrupo(),
+                dto == null ? null : dto.soloPeriodoVigente(),
                 dto == null ? null : dto.pagina(),
                 dto == null ? null : dto.tamano());
     }

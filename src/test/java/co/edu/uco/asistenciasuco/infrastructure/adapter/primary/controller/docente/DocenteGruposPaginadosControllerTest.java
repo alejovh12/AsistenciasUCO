@@ -39,12 +39,12 @@ class DocenteGruposPaginadosControllerTest {
 
     @Test
     void devuelve_la_pagina_del_servidor_con_el_total_real() throws Exception {
-        when(grupos.execute(new ConsultarGruposDocentePaginadosDTO(ACTOR, "calc", TIPO, GRUPO, 2, 15))).thenReturn(
+        when(grupos.execute(new ConsultarGruposDocentePaginadosDTO(ACTOR, "calc", TIPO, GRUPO, true, 2, 15))).thenReturn(
                 new GruposDocentePaginaDTO(List.of(new AsignaturaDocenteDTO(UUID.randomUUID(), "Calculo", GRUPO, "G1", UUID.randomUUID(),
                         "Sistemas", TIPO, "Pregrado", 12, 30, "Ana", UUID.randomUUID(), "2026-2", "MAT101")), 31));
 
         mvc.perform(get("/api/v1/docente/grupos").param("busqueda", "calc").param("idTipoPrograma", TIPO.toString())
-                        .param("grupoId", GRUPO.toString()).param("pagina", "2").param("tamano", "15"))
+                        .param("grupoId", GRUPO.toString()).param("soloPeriodoVigente", "true").param("pagina", "2").param("tamano", "15"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.exitoso").value(true))
                 .andExpect(jsonPath("$.elementos[0].codigoAsignatura").value("MAT101"))
@@ -57,7 +57,7 @@ class DocenteGruposPaginadosControllerTest {
 
     @Test
     void sin_parametros_usa_la_pagina_por_defecto() throws Exception {
-        when(grupos.execute(new ConsultarGruposDocentePaginadosDTO(ACTOR, null, null, null, 1, 10)))
+        when(grupos.execute(new ConsultarGruposDocentePaginadosDTO(ACTOR, null, null, null, null, 1, 10)))
                 .thenReturn(new GruposDocentePaginaDTO(List.of(), 0));
 
         mvc.perform(get("/api/v1/docente/grupos"))
