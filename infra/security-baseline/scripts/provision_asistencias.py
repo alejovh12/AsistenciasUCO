@@ -730,6 +730,27 @@ def _kc_all_users(kc):
         first += 100
 
 
+def cuenta_del_conjunto(usuario, existentes):
+    """Cuenta de Keycloak que corresponde a un usuario del conjunto de datos, o None si hay que crearla.
+
+    Orden: el atributo idUsuario (identidad estable), luego el correo (único en el realm) y por último el usuario. Antes
+    se buscaba primero por usuario: una cuenta vieja de pruebas manuales con la misma cédula como usuario y otro correo
+    se tomaba como la del conjunto y el PUT con el correo de la persona chocaba (HTTP 409) con su cuenta real."""
+    id_usuario = usuario["idUsuario"].lower()
+    for cuenta in existentes:
+        if id_usuario in [x.lower() for x in (cuenta.get("attributes") or {}).get(USER_ID_ATTRIBUTE, [])]:
+            return cuenta
+    correo = usuario["email"].lower()
+    for cuenta in existentes:
+        if (cuenta.get("email") or "").lower() == correo:
+            return cuenta
+    nombre = usuario["username"].lower()
+    for cuenta in existentes:
+        if cuenta["username"].lower() == nombre:
+            return cuenta
+    return None
+
+
 def provision_dataset_users(env, path):
     """Usuarios del conjunto de datos de prueba (GestioAsistenciaDB/scripts/datos-prueba/usuarios_datos_prueba.json).
 
@@ -750,13 +771,11 @@ def provision_dataset_users(env, path):
     role_rep = {r["name"]: r for r in api_roles}
     evidence = {"creados": 0, "actualizados": 0, "desactivados_obsoletos": [], "errores": []}
     existing = _kc_all_users(kc)
-    by_username = {u["username"].lower(): u for u in existing}
-    by_email = {(u.get("email") or "").lower(): u for u in existing}
     wanted_ids = {u["idUsuario"].lower() for u in dataset}
     kc_ids = {}
     kc_login = {}  # usuario real de Keycloak (una cuenta previa puede tener otro, p. ej. la cédula)
     for u in dataset:
-        current = by_username.get(u["username"].lower()) or by_email.get(u["email"].lower())
+        current = cuenta_del_conjunto(u, existing)
         rep = {"username": u["username"], "email": u["email"], "emailVerified": True, "enabled": True,
                "firstName": u["firstName"], "lastName": u["lastName"], "requiredActions": [],
                "attributes": {USER_ID_ATTRIBUTE: [u["idUsuario"].lower()]}}
