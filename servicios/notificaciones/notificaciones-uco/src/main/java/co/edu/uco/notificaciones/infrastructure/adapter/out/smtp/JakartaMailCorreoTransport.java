@@ -26,6 +26,15 @@ public class JakartaMailCorreoTransport implements CorreoTransportPort {
 
     private static final Pattern CODIGO_SMTP_5XX = Pattern.compile("(?<!\\d)5\\d{2}(?!\\d)");
 
+    /**
+     * Rechazos 5xx que no dependen del aviso sino de la cuenta remitente: credenciales o autenticacion (535/530, 5.7.8,
+     * 5.7.0) y cuota de envio agotada (5.4.5, p. ej. "Daily user sending limit exceeded" de Gmail). Se resuelven al
+     * corregir la cuenta o al pasar la ventana de la cuota, asi que son transitorios: marcarlos como permanentes descarta
+     * todos los avisos de ese lapso (2026-12-11: 359 avisos perdidos en el laboratorio).
+     */
+    private static final Pattern RECHAZO_DEL_REMITENTE = Pattern.compile(
+            "(?<![\\d.])(?:535|530)(?!\\d)|(?<![\\d.])5\\.(?:7\\.8|7\\.0|4\\.5)(?![\\d.])|(?i:sending (?:limit|quota) exceeded)");
+
     private final JavaMailSender mailSender;
 
     public JakartaMailCorreoTransport(final ConfiguracionCanal canal, final NotificacionesProperties.Smtp smtp) {
@@ -108,6 +117,12 @@ public class JakartaMailCorreoTransport implements CorreoTransportPort {
                     || red instanceof java.net.SocketTimeoutException
                     || red instanceof java.io.InterruptedIOException
                     || red instanceof org.eclipse.angus.mail.util.MailConnectException) {
+                return false;
+            }
+        }
+        for (Throwable remitente = error; remitente != null; remitente = remitente.getCause()) {
+            if (remitente instanceof jakarta.mail.AuthenticationFailedException
+                    || remitente.getMessage() != null && RECHAZO_DEL_REMITENTE.matcher(remitente.getMessage()).find()) {
                 return false;
             }
         }
