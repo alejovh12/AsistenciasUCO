@@ -3,6 +3,9 @@ package co.edu.uco.asistenciasuco.application.features.coordinador.asignaturapla
 import co.edu.uco.asistenciasuco.application.features.coordinador.asignaturaplan.primaryports.AsignaturaPlanInputPort;
 import co.edu.uco.asistenciasuco.application.features.coordinador.asignaturaplan.primaryports.dto.*;
 import co.edu.uco.asistenciasuco.application.features.coordinador.asignaturaplan.usecase.AsignaturaPlanUseCase;
+import co.edu.uco.asistenciasuco.application.features.grupo.common.dto.FranjaHorarioDTO;
+import co.edu.uco.asistenciasuco.application.features.grupo.common.mapper.FranjaHorarioMapper;
+import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.GrupoFacultadProjection;
 import co.edu.uco.asistenciasuco.crosscutting.exception.CrosscuttingException;
 import co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaAsignaturasPlanProjection;
 import java.util.List;
@@ -74,14 +77,19 @@ public final class AsignaturaPlanInteractor implements AsignaturaPlanInputPort {
         final var p = useCase.consultarGruposFacultad(idUsuarioEjecutor, idPeriodoAcademico, idPrograma, busqueda, pagina, tamano);
         return new PaginaGruposFacultadDTO(p.elementos().stream().map(g -> new GrupoFacultadDTO(g.idGrupo(), g.codigo(), g.nombre(), g.idPeriodoAcademico(),
                 g.idAsignatura(), g.nombreAsignatura(), g.idDocente(), g.capacidadMaximaPermitida(), g.estudiantesActivos(), g.cuposDisponibles(),
-                g.grupoEstaHablitado(), g.programas())).toList(), p.total());
+                g.grupoEstaHablitado(), g.programas(), franjas(g))).toList(), p.total());
     }
 
     @Override
     public GrupoFacultadDTO consultarGrupoFacultad(final UUID idUsuarioEjecutor, final UUID idGrupo) {
         final var g = useCase.consultarGrupoFacultad(idUsuarioEjecutor, idGrupo);
         return new GrupoFacultadDTO(g.idGrupo(), g.codigo(), g.nombre(), g.idPeriodoAcademico(), g.idAsignatura(), g.nombreAsignatura(), g.idDocente(),
-                g.capacidadMaximaPermitida(), g.estudiantesActivos(), g.cuposDisponibles(), g.grupoEstaHablitado(), g.programas());
+                g.capacidadMaximaPermitida(), g.estudiantesActivos(), g.cuposDisponibles(), g.grupoEstaHablitado(), g.programas(), franjas(g));
+    }
+
+    /** N-07: horario semanal del grupo en el mismo formato que GET /coordinador/grupos ("HH:mm"). */
+    private static List<FranjaHorarioDTO> franjas(final GrupoFacultadProjection g) {
+        return FranjaHorarioMapper.toDTOs(FranjaHorarioMapper.fromProjections(g.franjas()));
     }
 
     private static PaginaAsignaturasPlanDTO aDto(final PaginaAsignaturasPlanProjection p) {

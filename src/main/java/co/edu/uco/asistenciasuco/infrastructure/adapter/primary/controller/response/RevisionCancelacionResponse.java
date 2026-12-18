@@ -10,7 +10,7 @@ import java.util.UUID;
 /**
  * CULM-001 C.1 (contrato 3.2): revision de cancelacion por inasistencia para las bandejas del docente, del coordinador y del decano.
  * TD-118: {@code esResolutorActual} solo se publica al coordinador y al decano; en la bandeja del docente va null y se omite
- * (el docente nunca resuelve, DEC-065).
+ * (el docente nunca resuelve, DEC-065). N-13: {@code numeroIdentificacionEstudiante} alimenta la columna Documento de las bandejas.
  */
 public record RevisionCancelacionResponse(
         UUID id,
@@ -41,7 +41,8 @@ public record RevisionCancelacionResponse(
         String motivoResolucion,
         Resolutor resolutor,
         Instant fechaResolucionUtc,
-        String codigoPermanenciaActual
+        String codigoPermanenciaActual,
+        String numeroIdentificacionEstudiante
 ) {
 
     public record Persona(UUID id, String nombreCompleto) {

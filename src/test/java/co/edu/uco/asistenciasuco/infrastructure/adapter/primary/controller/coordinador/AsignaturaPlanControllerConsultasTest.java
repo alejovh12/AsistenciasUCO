@@ -123,7 +123,7 @@ class AsignaturaPlanControllerConsultasTest {
     @Test
     void grupos_del_decano_exponen_programas_como_lista_y_no_dentro_de_otro_campo() throws Exception {
         when(inputPort.consultarGruposFacultad(ACTOR, PERIODO, PROGRAMA, "calc", 2, 5)).thenReturn(new PaginaGruposFacultadDTO(List.of(
-                new GrupoFacultadDTO(ID, 931001, "G1", PERIODO, ID, "Calculo", ID, 30, 12, 18, true, List.of("Sistemas", "Industrial"))), 6));
+                new GrupoFacultadDTO(ID, 931001, "G1", PERIODO, ID, "Calculo", ID, 30, 12, 18, true, List.of("Sistemas", "Industrial"), List.of())), 6));
 
         mvc.perform(get("/api/v1/decano/grupos").param("idPeriodoAcademico", PERIODO.toString()).param("programaId", PROGRAMA.toString())
                         .param("busqueda", "calc").param("pagina", "2").param("tamano", "5"))
@@ -143,7 +143,7 @@ class AsignaturaPlanControllerConsultasTest {
     @Test
     void culm001_d9_detalle_del_grupo_del_decano_responde_200() throws Exception {
         when(inputPort.consultarGrupoFacultad(ACTOR, ID)).thenReturn(
-                new GrupoFacultadDTO(ID, 931001, "G1", PERIODO, ID, "Calculo", ID, 30, 12, 18, true, List.of("Sistemas")));
+                new GrupoFacultadDTO(ID, 931001, "G1", PERIODO, ID, "Calculo", ID, 30, 12, 18, true, List.of("Sistemas"), List.of()));
 
         mvc.perform(get("/api/v1/decano/grupos/{grupoId}", ID))
                 .andExpect(status().isOk())

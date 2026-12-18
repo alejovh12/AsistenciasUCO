@@ -21,7 +21,8 @@ import java.util.UUID;
 /**
  * PAG-SERVIDOR lote 1: "Mis grupos" e inicio del docente. Una pagina de sus grupos (mismo item que {@code GET /docente/asignaturas},
  * mas el codigo de la asignatura) con la busqueda sin tildes, el nivel formativo y, para abrir un grupo desde un enlace, el id del
- * grupo, resueltos en la base. {@code totalElementos} es el total real que cumple el filtro.
+ * grupo, resueltos en la base. {@code soloPeriodoVigente=true} (N-04, inicio del docente) deja solo los grupos del periodo vigente.
+ * {@code totalElementos} es el total real que cumple el filtro.
  */
 @RestController
 @RequestMapping("/api/v1/docente/grupos")
@@ -41,6 +42,7 @@ public final class DocenteGruposPaginadosController {
             @RequestParam(name = "busqueda", required = false) final String busqueda,
             @RequestParam(name = "idTipoPrograma", required = false) final UUID idTipoPrograma,
             @RequestParam(name = "grupoId", required = false) final UUID grupoId,
+            @RequestParam(name = "soloPeriodoVigente", required = false) final Boolean soloPeriodoVigente,
             @RequestParam(name = "pagina", required = false) final Integer pagina,
             @RequestParam(name = "tamano", required = false) final Integer tamano
     ) {
@@ -48,7 +50,7 @@ public final class DocenteGruposPaginadosController {
         final PaginacionRequestValidator.Pagina paginacion = PaginacionRequestValidator.resolver(pagina, tamano);
         RequestValidationGuard.validate(BusquedaRequestValidator.validate(busqueda));
         final GruposDocentePaginaDTO resultado = consultarGruposDocentePaginadosInputPort.execute(new ConsultarGruposDocentePaginadosDTO(
-                authenticatedUserResolver.requireAuthenticatedUserId(), busqueda, idTipoPrograma, grupoId,
+                authenticatedUserResolver.requireAuthenticatedUserId(), busqueda, idTipoPrograma, grupoId, soloPeriodoVigente,
                 paginacion.numero(), paginacion.tamano()));
         return ResponseEntity.ok(ApiPageResponse.of(resultado.grupos(), paginacion.numero(), paginacion.tamano(),
                 resultado.totalRegistros()));

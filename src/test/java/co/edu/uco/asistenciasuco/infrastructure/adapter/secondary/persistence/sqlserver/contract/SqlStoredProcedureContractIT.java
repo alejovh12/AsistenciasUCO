@@ -624,6 +624,7 @@ class SqlStoredProcedureContractIT {
                         input("@busqueda", "nvarchar"),
                         input("@idTipoPrograma", "uniqueidentifier"),
                         input("@idGrupo", "uniqueidentifier"),
+                        input("@soloPeriodoVigente", "bit"),
                         input("@numeroPagina", "int"),
                         input("@tamanoPagina", "int"),
                         input("@idCorrelacion", "uniqueidentifier")
