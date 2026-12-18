@@ -1,4 +1,5 @@
-"""Pruebas offline (stdlib) de `prune-resources` y de la elección de contraseñas de `verify-decisions` (TD-073).
+"""Pruebas offline (stdlib) de `prune-resources`, de la elección de contraseñas de `verify-decisions` (TD-073) y del
+emparejamiento de cuentas de `dataset-users`.
 
 Uso: python -X utf8 -I -m unittest discover -s infra/security-baseline/scripts -p "test_*.py"
 No llaman a Keycloak ni al PDP ni leen lab.env.
@@ -46,6 +47,40 @@ class ContrasenasDeVerifyDecisionsTest(unittest.TestCase):
 
     def test_sin_ninguna_devuelve_vacio(self):
         self.assertEqual([], P.password_candidates({}, "uco-docente", {}))
+
+
+class CuentaDelConjuntoTest(unittest.TestCase):
+    """Emparejamiento de un usuario del conjunto de datos con su cuenta de Keycloak (por idUsuario, correo y usuario)."""
+
+    MARIANA = {"username": "1036100266", "email": "mariana.echeverri@uco.edu.co", "idUsuario": "07EE46D8-AAAA"}
+
+    @staticmethod
+    def _cuenta(username, email, id_usuario=None):
+        cuenta = {"username": username, "email": email}
+        if id_usuario:
+            cuenta["attributes"] = {P.USER_ID_ATTRIBUTE: [id_usuario]}
+        return cuenta
+
+    def test_cuenta_vieja_con_la_misma_cedula_no_desplaza_a_la_cuenta_real(self):
+        vieja = self._cuenta("1036100266", "decana.ce.pruebafinal@uco.edu.co", "c92dafb0-bbbb")
+        real = self._cuenta("mariana.echeverri", "mariana.echeverri@uco.edu.co", "07ee46d8-aaaa")
+        self.assertIs(real, P.cuenta_del_conjunto(self.MARIANA, [vieja, real]))
+
+    def test_sin_id_usuario_empareja_por_correo_antes_que_por_usuario(self):
+        vieja = self._cuenta("1036100266", "otra@uco.edu.co")
+        real = self._cuenta("mariana.echeverri", "Mariana.Echeverri@uco.edu.co")
+        self.assertIs(real, P.cuenta_del_conjunto(self.MARIANA, [vieja, real]))
+
+    def test_id_usuario_gana_aunque_el_correo_haya_cambiado(self):
+        propia = self._cuenta("1036100266", "correo.anterior@uco.edu.co", "07ee46d8-aaaa")
+        self.assertIs(propia, P.cuenta_del_conjunto(self.MARIANA, [propia]))
+
+    def test_solo_coincide_el_usuario(self):
+        cuenta = self._cuenta("1036100266", None)
+        self.assertIs(cuenta, P.cuenta_del_conjunto(self.MARIANA, [cuenta]))
+
+    def test_sin_coincidencias_hay_que_crearla(self):
+        self.assertIsNone(P.cuenta_del_conjunto(self.MARIANA, [self._cuenta("otro", "otro@uco.edu.co", "zzz")]))
 
 
 if __name__ == "__main__":
