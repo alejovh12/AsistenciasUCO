@@ -15,6 +15,11 @@ import co.edu.uco.asistenciasuco.infrastructure.observability.correlation.Correl
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.persistence.sqlserver.jpa.entity.UvHorarioEntity;
+import org.springframework.test.util.ReflectionTestUtils;
+import java.time.LocalTime;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -48,6 +54,8 @@ class AsignaturaPlanEstudioJpaRepositoryTest {
 
     private final EntityManager manager = mock(EntityManager.class);
     private final Query query = mock(Query.class);
+    @SuppressWarnings("unchecked")
+    private final TypedQuery<UvHorarioEntity> horarios = mock(TypedQuery.class);
     private AsignaturaPlanEstudioJpaRepository repo;
 
     @BeforeEach
@@ -55,6 +63,9 @@ class AsignaturaPlanEstudioJpaRepositoryTest {
         CorrelationIdContext.set(CORRELACION);
         when(manager.createNativeQuery(anyString())).thenReturn(query);
         when(query.setParameter(anyString(), any())).thenReturn(query);
+        when(manager.createQuery(anyString(), eq(UvHorarioEntity.class))).thenReturn(horarios);
+        when(horarios.setParameter(anyString(), any())).thenReturn(horarios);
+        when(horarios.getResultList()).thenReturn(Collections.emptyList());
         repo = new AsignaturaPlanEstudioJpaRepository(manager, new JpaProcedureExecutor(manager));
     }
 
@@ -222,6 +233,39 @@ class AsignaturaPlanEstudioJpaRepositoryTest {
     }
 
     @Test
+    void N07_consultar_grupos_facultad_agrega_el_horario_ordenado_de_cada_grupo() {
+        when(query.getResultList()).thenReturn(filas(filaGrupo(1L)));
+        when(horarios.getResultList()).thenReturn(List.of(
+                franja("MI", "Miercoles", 14, 16), franja("LU", "Lunes", 8, 10)));
+
+        final GrupoFacultadProjection grupo = repo.consultarGruposFacultad(USUARIO, null, null, null, 1, 10).elementos().getFirst();
+
+        assertEquals(List.of("LU", "MI"), grupo.franjas().stream().map(f -> f.codigoDia()).toList());
+        assertEquals(LocalTime.of(8, 0), grupo.franjas().getFirst().horaInicio());
+        verify(horarios).setParameter("idsGrupo", List.of(GRUPO));
+    }
+
+    @Test
+    void N07_consultar_grupos_facultad_sin_grupos_no_consulta_el_horario() {
+        when(query.getResultList()).thenReturn(List.of());
+
+        repo.consultarGruposFacultad(USUARIO, null, null, null, 1, 10);
+
+        verify(manager, never()).createQuery(anyString(), eq(UvHorarioEntity.class));
+    }
+
+    @Test
+    void N07_consultar_grupo_facultad_trae_el_horario_del_grupo() {
+        when(query.getResultList()).thenReturn(filas(java.util.Arrays.copyOf(filaGrupo(1L), 12)));
+        when(horarios.getResultList()).thenReturn(List.of(franja("JU", "Jueves", 9, 11)));
+
+        final GrupoFacultadProjection grupo = repo.consultarGrupoFacultad(USUARIO, GRUPO);
+
+        assertEquals(1, grupo.franjas().size());
+        assertEquals("Jueves", grupo.franjas().getFirst().nombreDia());
+    }
+
+    @Test
     void consultar_grupo_facultad_devuelve_el_detalle_con_programas_vacios_si_no_hay_texto() {
         final Object[] fila = filaGrupo(1L);
         fila[11] = " ";
@@ -258,6 +302,20 @@ class AsignaturaPlanEstudioJpaRepositoryTest {
         final var jpaProcedureExecutor = new JpaProcedureExecutor(manager);
         assertThrows(NullPointerException.class, () -> new AsignaturaPlanEstudioJpaRepository(null, jpaProcedureExecutor));
         assertThrows(NullPointerException.class, () -> new AsignaturaPlanEstudioJpaRepository(manager, null));
+    }
+
+    private static UvHorarioEntity franja(final String dia, final String nombre, final int desde, final int hasta) {
+        try {
+            final var constructor = UvHorarioEntity.class.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            final UvHorarioEntity entidad = constructor.newInstance();
+            Map.<String, Object>of("idGrupo", GRUPO, "codigoDia", dia, "nombreDia", nombre,
+                    "horaInicio", LocalTime.of(desde, 0), "horaFin", LocalTime.of(hasta, 0))
+                    .forEach((campo, valor) -> ReflectionTestUtils.setField(entidad, campo, valor));
+            return entidad;
+        } catch (final ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 
     /** Lista de filas nativas: evita que {@code List.of} expanda el arreglo de columnas como varargs. */

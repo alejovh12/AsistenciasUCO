@@ -58,13 +58,15 @@ class PaginacionServidorLote1JpaRepositoryTest {
                 (Object) new Object[]{UUID.randomUUID(), "Calculo", 101, GRUPO.toString(), "G1", 1, UUID.randomUUID(), "Sistemas", TIPO, "Pregrado",
                         12, null, "Ana", UUID.randomUUID(), "2026-2", 31}));
 
-        final var pagina = docente.consultarAsignaturasDocentePaginadas(USUARIO, "calc", TIPO, GRUPO, 2, 15);
+        final var pagina = docente.consultarAsignaturasDocentePaginadas(USUARIO, "calc", TIPO, GRUPO, true, 2, 15);
 
         verify(entityManager).createNativeQuery(contains("EXEC dbo.usp_consultar_grupos_docente_paginado"));
         verify(query).setParameter("idUsuario", USUARIO);
         verify(query).setParameter("busqueda", "calc");
         verify(query).setParameter("idTipoPrograma", TIPO);
         verify(query).setParameter("idGrupo", GRUPO);
+        // N-04: el inicio del docente pide solo el periodo vigente
+        verify(query).setParameter("soloPeriodoVigente", true);
         verify(query).setParameter("numeroPagina", 2);
         verify(query).setParameter("tamanoPagina", 15);
         verify(query).setParameter("idCorrelacion", CORRELATION);
@@ -80,21 +82,22 @@ class PaginacionServidorLote1JpaRepositoryTest {
     @Test
     void grupos_sin_filas_es_pagina_vacia_y_columnas_distintas_es_fallo_tecnico() {
         when(query.getResultList()).thenReturn(List.of());
-        final var vacia = docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, 1, 20);
+        final var vacia = docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, false, 1, 20);
         assertTrue(vacia.grupos().isEmpty());
+        verify(query).setParameter("soloPeriodoVigente", false);
         assertEquals(0, vacia.totalRegistros());
 
         when(query.getResultList()).thenReturn(List.<Object>of((Object) new Object[]{GRUPO}));
-        assertThrows(RuntimeException.class, () -> docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, 1, 20));
+        assertThrows(RuntimeException.class, () -> docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, false, 1, 20));
     }
 
     @Test
     void grupos_traduce_sec_001_a_403_y_pag_001_a_400() {
         when(query.getResultList()).thenThrow(new PersistenceException("DBCODE=SEC_001|rbac"));
-        assertThrows(ForbiddenException.class, () -> docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, 1, 20));
+        assertThrows(ForbiddenException.class, () -> docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, false, 1, 20));
 
         doThrow(new PersistenceException("DBCODE=PAG_001|pagina")).when(query).getResultList();
-        assertThrows(ValidationException.class, () -> docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, 0, 20));
+        assertThrows(ValidationException.class, () -> docente.consultarAsignaturasDocentePaginadas(USUARIO, null, null, null, false, 0, 20));
     }
 
     @Test

@@ -12,8 +12,8 @@ public interface AsignaturaDocenteQueryPort {
 
     /**
      * PAG-SERVIDOR lote 1: una pagina de los grupos del docente titular ({@code usp_consultar_grupos_docente_paginado}). Recibe el
-     * USUARIO ejecutor; la busqueda (sin tildes), el nivel formativo, el grupo y la pagina los resuelve la base.
+     * USUARIO ejecutor; la busqueda (sin tildes), el nivel formativo, el grupo, el periodo vigente (N-04) y la pagina los resuelve la base.
      */
     PaginaAsignaturasDocenteProjection consultarAsignaturasDocentePaginadas(UUID usuarioEjecutor, String busqueda, UUID idTipoPrograma,
-                                                                           UUID idGrupo, int pagina, int tamano);
+                                                                           UUID idGrupo, boolean soloPeriodoVigente, int pagina, int tamano);
 }
