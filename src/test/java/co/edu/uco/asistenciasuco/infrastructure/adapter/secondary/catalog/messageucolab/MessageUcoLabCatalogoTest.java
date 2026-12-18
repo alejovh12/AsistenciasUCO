@@ -58,7 +58,7 @@ class MessageUcoLabCatalogoTest {
     }
 
     @Test
-    void el_catalogo_trae_los_577_codigos_de_usuario_de_los_seeds() throws Exception {
+    void el_catalogo_trae_los_590_codigos_de_usuario_de_los_seeds() throws Exception {
         // SES-GEN-01: + HOR_006..HOR_014, ASI_013, ASI_014, PER_010, PER_011 y VAL_APP_076 (migraciones 57 y 59 de BD).
         // HU074: + ASI_011 y ASI_012 de confirmacion; ASI_009/ASI_010 conservan el codigo con el significado de migracion 58.
         // CULM-001 A.1: - SIG_001..SIG_015 y ERR_SOLICITUD_MATRICULA_NO_IMPLEMENTADA (seeds 23 y 04 retirados).
@@ -92,7 +92,9 @@ class MessageUcoLabCatalogoTest {
         // Cierre pre-pruebas 2026-12-04 (seed 88 / migracion 96 de BD): + DEC_021, COO_004, COO_005 (TD-093) y RTM_001 (TD-104);
         // el fixture quedo al dia con los seeds: PRM_013 a PRM_017 (INT-004) ya existian en la BD.
         // E2E P2 (seed 92 / migraciones 116 y 117 de BD): + TOM_013, SES_034 a SES_038 y REV_030 a REV_032.
-        assertEquals(577, catalogo().size());
+        // Catalogo completo 2026-12-17 (fixture al dia con los seeds de develop): + ARC_007, ARC_008, CAT_001 a CAT_009, SES_032 y
+        // SES_033. ERR_DESCRIPCION_SESION_LONGITUD_INVALIDA sigue en el seed 63 pero el generador la omite (retirada en TD-034).
+        assertEquals(590, catalogo().size());
     }
 
     @Test
