@@ -34,7 +34,7 @@ public final class RevisionCancelacionHttpMapper {
                 f.porcentajeCreacion(), f.porcentajeActual(), f.umbralPerdida(), f.horasFalta(), f.horasDictadas(), f.fechaCreacionUtc(),
                 f.decisionDocente(), f.motivoDocente(), f.fechaDecisionDocenteUtc(), f.decisionResolucion(), f.motivoResolucion(),
                 f.nombreResolutor() == null ? null : new RevisionCancelacionResponse.Resolutor(f.nombreResolutor(), f.perfilResolucion()),
-                f.fechaResolucionUtc(), f.codigoPermanenciaActual());
+                f.fechaResolucionUtc(), f.codigoPermanenciaActual(), f.numeroIdentificacionEstudiante());
     }
 
     public static DecisionRevisionCancelacionResponse toResponse(final ResultadoDecision r) {

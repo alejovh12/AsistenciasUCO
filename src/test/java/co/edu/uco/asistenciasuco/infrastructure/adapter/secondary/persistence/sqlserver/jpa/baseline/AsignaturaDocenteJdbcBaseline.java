@@ -54,7 +54,7 @@ public final class AsignaturaDocenteJdbcBaseline implements AsignaturaDocenteQue
     @Override
     public co.edu.uco.asistenciasuco.application.secondaryports.academic.projection.PaginaAsignaturasDocenteProjection consultarAsignaturasDocentePaginadas(
             final java.util.UUID usuarioEjecutor, final String busqueda, final java.util.UUID idTipoPrograma, final java.util.UUID idGrupo,
-            final int pagina, final int tamano) {
+            final boolean soloPeriodoVigente, final int pagina, final int tamano) {
         throw new UnsupportedOperationException("La linea base JDBC no cubre la consulta paginada.");
     }
 }

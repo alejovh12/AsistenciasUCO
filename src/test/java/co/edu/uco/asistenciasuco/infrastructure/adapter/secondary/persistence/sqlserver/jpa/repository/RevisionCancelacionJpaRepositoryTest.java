@@ -74,7 +74,7 @@ class RevisionCancelacionJpaRepositoryTest {
     }
 
     private static Object[] filaBandeja(final Object total) {
-        final Object[] c = new Object[55];
+        final Object[] c = new Object[56];
         c[0] = REVISION.toString();
         c[2] = UUID.randomUUID().toString();
         c[4] = "Estudiante Uno";
@@ -112,6 +112,7 @@ class RevisionCancelacionJpaRepositoryTest {
         c[52] = "APROBAR, RECHAZAR , ";
         c[53] = total;
         c[54] = "PERDIDA";
+        c[55] = "1001234567";
         return c;
     }
 
@@ -185,6 +186,8 @@ class RevisionCancelacionJpaRepositoryTest {
         assertEquals("Decano Uno", fila.nombreResolutor());
         // CIERRE-W3I: el nivel de permanencia vigente es la ultima columna del SP y llega tal cual
         assertEquals("PERDIDA", fila.codigoPermanenciaActual());
+        // N-13: el documento del estudiante es la columna 55 (la ultima del SP)
+        assertEquals("1001234567", fila.numeroIdentificacionEstudiante());
         final ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         verify(manager).createNativeQuery(sql.capture());
         assertTrue(sql.getValue().contains("usp_consultar_revisiones_cancelacion_coordinador_paginado"));

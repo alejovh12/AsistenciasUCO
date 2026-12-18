@@ -211,10 +211,10 @@ public class AsignaturaPlanEstudioJpaRepository implements AsignaturaPlanPort {
             for (final Object fila : consulta(SQL_GRUPOS_FACULTAD, p)) {
                 final Object[] c = exigirColumnas((Object[]) fila, COLUMNAS_GRUPO_FACULTAD, "usp_consultar_grupos_facultad_paginado");
                 lista.add(new GrupoFacultadProjection(uuid(c[0]), entero(c[1]), (String) c[2], uuid(c[3]), uuid(c[4]), (String) c[5], uuid(c[6]), entero(c[7]),
-                        entero(c[8]), entero(c[9]), bool(c[10]), nombres((String) c[11])));
+                        entero(c[8]), entero(c[9]), bool(c[10]), nombres((String) c[11]), List.of()));
                 total = ((Number) c[12]).longValue();
             }
-            return new PaginaGruposFacultadProjection(lista, total);
+            return new PaginaGruposFacultadProjection(conFranjas(lista), total);
         });
     }
 
@@ -231,9 +231,23 @@ public class AsignaturaPlanEstudioJpaRepository implements AsignaturaPlanPort {
                 throw new IllegalStateException("usp_consultar_grupo_facultad_detalle no devolvio el grupo solicitado.");
             }
             final Object[] c = exigirColumnas((Object[]) filas.getFirst(), COLUMNAS_GRUPO_DETALLE, "usp_consultar_grupo_facultad_detalle");
-            return new GrupoFacultadProjection(uuid(c[0]), entero(c[1]), (String) c[2], uuid(c[3]), uuid(c[4]), (String) c[5], uuid(c[6]), entero(c[7]),
-                    entero(c[8]), entero(c[9]), bool(c[10]), nombres((String) c[11]));
+            return conFranjas(List.of(new GrupoFacultadProjection(uuid(c[0]), entero(c[1]), (String) c[2], uuid(c[3]), uuid(c[4]), (String) c[5],
+                    uuid(c[6]), entero(c[7]), entero(c[8]), entero(c[9]), bool(c[10]), nombres((String) c[11]), List.of()))).getFirst();
         });
+    }
+
+    /**
+     * N-07: agrega a cada grupo su horario semanal desde {@code uv_horario} (una sola consulta para toda la pagina), como
+     * {@code GET /coordinador/grupos}. El ambito de la facultad ya lo aplico el SP que listo los grupos.
+     */
+    private List<GrupoFacultadProjection> conFranjas(final List<GrupoFacultadProjection> grupos) {
+        if (grupos.isEmpty()) {
+            return grupos;
+        }
+        final var porGrupo = GrupoHorariosJpaSupport.franjasPorGrupo(entityManager, grupos.stream().map(GrupoFacultadProjection::idGrupo).toList());
+        return grupos.stream().map(g -> new GrupoFacultadProjection(g.idGrupo(), g.codigo(), g.nombre(), g.idPeriodoAcademico(), g.idAsignatura(),
+                g.nombreAsignatura(), g.idDocente(), g.capacidadMaximaPermitida(), g.estudiantesActivos(), g.cuposDisponibles(),
+                g.grupoEstaHablitado(), g.programas(), porGrupo.getOrDefault(g.idGrupo(), List.of()))).toList();
     }
 
     private PaginaAsignaturasPlanProjection asignaturasPlan(final String sql, final Map<String, Object> parametros) {

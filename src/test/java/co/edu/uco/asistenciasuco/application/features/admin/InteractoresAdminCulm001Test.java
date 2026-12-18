@@ -75,7 +75,7 @@ class InteractoresAdminCulm001Test {
         final UUID asignatura = UUID.randomUUID();
         final UUID docente = UUID.randomUUID();
         when(useCase.consultarGrupoFacultad(usuario, grupo)).thenReturn(new GrupoFacultadProjection(
-                grupo, 3, "G03", periodo, asignatura, "Calculo", docente, 30, 12, 18, true, List.of("Sistemas", "Derecho")));
+                grupo, 3, "G03", periodo, asignatura, "Calculo", docente, 30, 12, 18, true, List.of("Sistemas", "Derecho"), List.of()));
 
         final GrupoFacultadDTO dto = new AsignaturaPlanInteractor(useCase).consultarGrupoFacultad(usuario, grupo);
 
