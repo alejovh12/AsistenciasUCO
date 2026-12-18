@@ -1,5 +1,5 @@
 # canonico|codigo remoto|tipo|categoria|titulo|contenido -- generado por AsistenciasUCO-Infra/components/messages/build-message-catalog.py desde los seeds de mensajes de usuario
-CORR_001|CORR001|Funcional|Error|CORR_001 - El identificador de correlación no…|El identificador de correlación no está presente o está vacío.
+CORR_001|CORR001|Técnico|Error|CORR_001 - El identificador de correlación no…|El identificador de correlación no está presente o está vacío.
 ERR_CORRELACION_REQUERIDA|ERR001|Funcional|Error|ERR_CORRELACION_REQUERIDA - El código de…|El código de correlación es requerido.
 GEN_001|GEN001|Funcional|Error|GEN_001 - El … especificado no existe en el…|El {} especificado no existe en el sistema.
 GEN_002|GEN002|Funcional|Error|GEN_002 - El … no puede estar vacío o no está…|El {} no puede estar vacío o no está presente.
@@ -138,7 +138,7 @@ PROG_007|PROG007|Funcional|Error|PROG_007 - No se puede desactivar el programa�
 PROG_008|PROG008|Funcional|Error|PROG_008 - No se puede activar el programa…|No se puede activar el programa porque su facultad está inactiva.
 PAG_001|PAG001|Funcional|Error|PAG_001 - Los parámetros de paginación no son…|Los parámetros de paginación no son válidos.
 KPI_001|KPI001|Funcional|Error|KPI_001 - No tiene un programa académico a su…|No tiene un programa académico a su cargo para consultar estos indicadores.
-KPI_002|KPI002|Funcional|Error|KPI_002 - No fue posible calcular los…|No fue posible calcular los indicadores porque falta la configuración de umbrales de asistencia.
+KPI_002|KPI002|Técnico|Error|KPI_002 - No fue posible calcular los…|No fue posible calcular los indicadores porque falta la configuración de umbrales de asistencia.
 KPI_003|KPI003|Funcional|Error|KPI_003 - No tiene una facultad a su cargo para…|No tiene una facultad a su cargo para consultar estos indicadores.
 KPI_004|KPI004|Funcional|Error|KPI_004 - No tiene una institución a su cargo…|No tiene una institución a su cargo para consultar estos indicadores.
 RET_001|RET001|Funcional|Error|RET_001 - El grupo indicado no existe o no es un…|El grupo indicado no existe o no es un grupo a su cargo.
@@ -178,13 +178,13 @@ SES_014|SES014|Funcional|Confirmación|SES_014 - La sesión fue cancelada y se a
 SES_016|SES016|Funcional|Error|SES_016 - La sesión ya terminó y tiene…|La sesión ya terminó y tiene asistencia registrada; no se puede cancelar. Las correcciones se hacen por reclamo.
 FES_001|FES001|Funcional|Error|FES_001 - El año de festivos no es válido.|El año de festivos no es válido.
 FES_002|FES002|Funcional|Error|FES_002 - El listado de festivos recibido no es…|El listado de festivos recibido no es válido.
-FES_003|FES003|Funcional|Error|FES_003 - El listado de festivos no tiene una…|El listado de festivos no tiene una cantidad válida de días.
+FES_003|FES003|Técnico|Error|FES_003 - El listado de festivos no tiene una…|El listado de festivos no tiene una cantidad válida de días.
 FES_004|FES004|Funcional|Error|FES_004 - La fuente de festivos no es válida.|La fuente de festivos no es válida.
 FES_005|FES005|Funcional|Confirmación|FES_005 - Se cargaron … días festivos de ….|Se cargaron {} días festivos de {}.
 FES_006|FES006|Funcional|Error|FES_006 - Indica el período académico o el año…|Indica el período académico o el año, no ambos.
 FES_007|FES007|Funcional|Error|FES_007 - El período académico no existe.|El período académico no existe.
 FES_008|FES008|Funcional|Confirmación|FES_008 - Se cancelaron … sesiones por festivo…|Se cancelaron {} sesiones por festivo; {} sesiones con asistencia quedaron sin cambios.
-FES_009|FES009|Funcional|Error|FES_009 - Algunos grupos no se pudieron…|Algunos grupos no se pudieron actualizar con los festivos.
+FES_009|FES009|Técnico|Error|FES_009 - Algunos grupos no se pudieron…|Algunos grupos no se pudieron actualizar con los festivos.
 FES_010|FES010|Técnico|Error|FES_010 - No fue posible obtener los festivos…|No fue posible obtener los festivos del año; se usó el cálculo local.
 TOM_001|TOM001|Funcional|Error|TOM_001 - La toma de asistencia no existe.|La toma de asistencia no existe.
 TOM_002|TOM002|Funcional|Error|TOM_002 - El modo de la toma no es válido.|El modo de la toma no es válido.
@@ -199,7 +199,7 @@ AQR_002|AQR002|Funcional|Error|AQR_002 - Debes estar conectado a la red Wi-Fi…
 AQR_003|AQR003|Funcional|Error|AQR_003 - Esta toma es manual; no admite código…|Esta toma es manual; no admite código QR.
 AQR_004|AQR004|Funcional|Error|AQR_004 - No estás matriculado en el grupo de…|No estás matriculado en el grupo de esta clase.
 AQR_005|AQR005|Funcional|Error|AQR_005 - La toma de asistencia ya se cerró.|La toma de asistencia ya se cerró.
-AQR_006|AQR006|Técnico|Error|AQR_006 - No fue posible generar el código…|No fue posible generar el código. Intenta de nuevo.
+AQR_006|AQR006|Funcional|Error|AQR_006 - No fue posible generar el código…|No fue posible generar el código. Intenta de nuevo.
 AQR_007|AQR007|Funcional|Error|AQR_007 - Escanea el código QR o digita el PIN.|Escanea el código QR o digita el PIN.
 AQR_008|AQR008|Funcional|Confirmación|AQR_008 - Tu asistencia a esta toma ya estaba…|Tu asistencia a esta toma ya estaba registrada.
 AQR_009|AQR009|Funcional|Confirmación|AQR_009 - ¡Listo! Tu asistencia quedó registrada.|¡Listo! Tu asistencia quedó registrada.
@@ -436,7 +436,7 @@ ERR_NOMBRE_PERSONA_LONGITUD_INVALIDA|ERR063|Funcional|Error|ERR_NOMBRE_PERSONA_L
 ERR_NOMBRE_SESION_LONGITUD_INVALIDA|ERR064|Funcional|Error|ERR_NOMBRE_SESION_LONGITUD_INVALIDA|El nombre de la sesión debe tener entre 1 y 50 caracteres.
 ERR_NOMBRE_SESION_REQUERIDO|ERR065|Funcional|Error|ERR_NOMBRE_SESION_REQUERIDO - El nombre de la…|El nombre de la sesión es obligatorio.
 ERR_NUMERO_IDENTIFICACION_DOCENTE_REQUERIDO|ERR066|Funcional|Error|ERR_NUMERO_IDENTIFICACION_DOCENTE_REQUERIDO|El número de identificación del docente es obligatorio.
-ERR_NUMERO_IDENTIFICACION_INVALIDO|ERR067|Funcional|Error|ERR_NUMERO_IDENTIFICACION_INVALIDO|El número de identificación debe tener entre 4 y 20 caracteres, solo letras y números, sin espacios.
+ERR_NUMERO_IDENTIFICACION_INVALIDO|ERR067|Funcional|Error|ERR_NUMERO_IDENTIFICACION_INVALIDO|El número de identificación no cumple el formato de su tipo de documento: la cédula, la tarjeta de identidad, la cédula de extranjería y el PEP solo admiten números; el pasaporte admite letras y números; sin espacios.
 ERR_NUMERO_IDENTIFICACION_REQUERIDO|ERR068|Funcional|Error|ERR_NUMERO_IDENTIFICACION_REQUERIDO|El número de identificación es obligatorio.
 ERR_OBSERVACION_ASISTENCIA_LONGITUD_INVALIDA|ERR069|Funcional|Error|ERR_OBSERVACION_ASISTENCIA_LONGITUD_INVALIDA|Cuando se indique una observación de asistencia, debe tener entre 5 y 250 caracteres.
 ERR_OBSERVACION_ASISTENCIA_REQUERIDA|ERR070|Funcional|Error|ERR_OBSERVACION_ASISTENCIA_REQUERIDA|Debe indicar una observación cuando el estudiante no asiste.
@@ -561,6 +561,19 @@ DEC_021|DEC021|Funcional|Error|DEC_021 - La persona ya está registrada como…|
 COO_004|COO004|Funcional|Error|COO_004 - La persona ya está registrada como…|La persona ya está registrada como coordinador.
 COO_005|COO005|Funcional|Error|COO_005 - La persona ya está registrada como…|La persona ya está registrada como coordinador, pero está inactiva. Actívala desde la lista de coordinadores.
 RTM_001|RTM001|Funcional|Error|RTM_001 - Tienes demasiadas pestañas abiertas…|Tienes demasiadas pestañas abiertas con actualizaciones en tiempo real. Cierra alguna y vuelve a intentar.
+ARC_007|ARC007|Funcional|Error|ARC_007 - El soporte no se puede depurar: está…|El soporte no se puede depurar: está adjuntado a una solicitud o aún no venció el plazo.
+CAT_001|CAT001|Técnico|Error|CAT_001 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.
+CAT_002|CAT002|Técnico|Error|CAT_002 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.
+CAT_003|CAT003|Técnico|Error|CAT_003 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.
+CAT_004|CAT004|Técnico|Error|CAT_004 - El catálogo de asistencia o matrícula…|El catálogo de asistencia o matrícula no está configurado correctamente. Contacta al administrador.
+CAT_005|CAT005|Técnico|Error|CAT_005 - El catálogo de tomas de asistencia no…|El catálogo de tomas de asistencia no está configurado correctamente. Contacta al administrador.
+CAT_006|CAT006|Técnico|Error|CAT_006 - El catálogo de alertas de inasistencia…|El catálogo de alertas de inasistencia no está configurado correctamente. Contacta al administrador.
+CAT_007|CAT007|Técnico|Error|CAT_007 - El catálogo de matrícula no está…|El catálogo de matrícula no está configurado correctamente. Contacta al administrador.
+CAT_008|CAT008|Técnico|Error|CAT_008 - El catálogo de solicitudes de revisión…|El catálogo de solicitudes de revisión no está configurado correctamente. Contacta al administrador.
+CAT_009|CAT009|Técnico|Error|CAT_009 - Los estados de los periodos académicos…|Los estados de los periodos académicos no están configurados correctamente. Contacta al administrador.
+SES_032|SES032|Funcional|Error|SES_032 - La sesión cambió mientras se…|La sesión cambió mientras se clasificaba su procedencia. Vuelve a intentarlo.
+SES_033|SES033|Funcional|Error|SES_033 - No se puede modificar el horario de la…|No se puede modificar el horario de la sesión sin indicar su procedencia temporal.
+ARC_008|ARC008|Funcional|Error|ARC_008 - El soporte no se puede marcar como…|El soporte no se puede marcar como borrado: no está huérfano.
 TOM_013|TOM013|Funcional|Error|TOM_013 - Acabas de abrir una toma. Espera unos…|Acabas de abrir una toma. Espera unos segundos antes de abrir otra.
 SES_034|SES034|Funcional|Error|SES_034 - No se puede ajustar una sesión que…|No se puede ajustar una sesión que está en curso o que ya tiene tomas de asistencia.
 SES_035|SES035|Funcional|Error|SES_035 - La sesión debe quedar dentro de las…|La sesión debe quedar dentro de las fechas del período académico del grupo ({}).
@@ -570,9 +583,9 @@ SES_038|SES038|Funcional|Error|SES_038 - La sesión está cancelada; no se puede
 REV_030|REV030|Funcional|Error|REV_030 - Esta sesión tiene tomas de asistencia…|Esta sesión tiene tomas de asistencia: indica la toma a la que corresponde tu reclamo.
 REV_031|REV031|Funcional|Error|REV_031 - La sesión fue cancelada; no admite…|La sesión fue cancelada; no admite reclamos de asistencia.
 REV_032|REV032|Funcional|Error|REV_032 - La sesión aún no ha iniciado; solo…|La sesión aún no ha iniciado; solo puedes reclamar una inasistencia ya registrada.
-PER_013|PER013|Funcional|Error|PER_013 - Las fechas del período deben estar entr…|Las fechas del período deben estar entre los años {} y {}.
-FAC_003|FAC003|Funcional|Error|FAC_003 - La facultad ya tiene un decano titular …|La facultad ya tiene un decano titular activo. Para cambiarlo, edita la facultad.
-FAC_004|FAC004|Funcional|Error|FAC_004 - No se puede inactivar la facultad porqu…|No se puede inactivar la facultad porque tiene programas activos. Inactiva primero sus programas.
-PROG_009|PROG009|Funcional|Error|PROG_009 - El programa ya tiene un coordinador ac…|El programa ya tiene un coordinador activo. Para cambiarlo, edita el programa.
+PER_013|PER013|Funcional|Error|PER_013 - Las fechas del período deben estar…|Las fechas del período deben estar entre los años {} y {}.
+FAC_003|FAC003|Funcional|Error|FAC_003 - La facultad ya tiene un decano titular…|La facultad ya tiene un decano titular activo. Para cambiarlo, edita la facultad.
+FAC_004|FAC004|Funcional|Error|FAC_004 - No se puede inactivar la facultad…|No se puede inactivar la facultad porque tiene programas activos. Inactiva primero sus programas.
+PROG_009|PROG009|Funcional|Error|PROG_009 - El programa ya tiene un coordinador…|El programa ya tiene un coordinador activo. Para cambiarlo, edita el programa.
 RCN_017|RCN017|Funcional|Error|RCN_017 - Esta propuesta de cancelación ya se…|Esta propuesta de cancelación ya se volvió a presentar {} veces después de ser rechazada; no se admite una nueva propuesta.
 ERR_CUPO_GRUPO_INVALIDO|ERR125|Funcional|Error|ERR_CUPO_GRUPO_INVALIDO - El cupo del grupo debe…|El cupo del grupo debe ser mayor que cero.
