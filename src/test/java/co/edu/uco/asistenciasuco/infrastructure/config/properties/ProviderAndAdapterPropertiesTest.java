@@ -39,7 +39,7 @@ class ProviderAndAdapterPropertiesTest {
         final var ofSeconds3 = java.time.Duration.ofSeconds(-1);
         assertThrows(IllegalStateException.class,
                 () -> new MessageUcoLabProviderProperties(null, ofSeconds3, null, null, null));
-        assertEquals(MessageUcoLabProviderProperties.Fallback.AZURE, defaults.fallback());
+        assertEquals(MessageUcoLabProviderProperties.Fallback.SQLSERVER, defaults.fallback());
         assertEquals("MSG_", defaults.codePrefix());
         assertTrue(defaults.codeAliases().isEmpty());
         assertThrows(IllegalStateException.class,

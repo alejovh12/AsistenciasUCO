@@ -24,6 +24,8 @@ class ProduccionPerfilArranqueTest {
             // El baul real no esta disponible en la prueba: se desactiva solo la carga; el proveedor sigue siendo azure_keyvault.
             "--app.secrets.runtime-from-vault.enabled=false",
             "--app.providers.azure-keyvault.endpoint=https://kv-prueba.vault.azure.net/",
+            "--app.adapters.parameter-catalog.provider=sqlserver",
+            "--app.adapters.message-catalog.provider=sqlserver",
             "--spring.datasource.url=jdbc:sqlserver://bd:1433;databaseName=x;encrypt=true",
             "--spring.datasource.username=app",
             "--spring.datasource.password=pwd-de-prueba",
@@ -96,6 +98,7 @@ class ProduccionPerfilArranqueTest {
         final java.util.List<String> argumentos = new java.util.ArrayList<>(java.util.List.of(SECRETOS_EN_BLANCO));
         argumentos.addAll(java.util.List.of(
                 "--app.secrets.runtime-from-vault.enabled=false",
+                "--APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER=", "--APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER=",
                 "--app.providers.security-baseline.issuer-uri=https://idp.uco.edu.co/realms/x",
                 "--app.security.cors.allowed-origins=https://asistencias.uco.edu.co",
                 "--app.providers.azure-keyvault.endpoint=https://kv-prueba.vault.azure.net/"));
@@ -104,6 +107,8 @@ class ProduccionPerfilArranqueTest {
                 .hasMessageContaining("Configuracion de produccion invalida")
                 .hasMessageContaining("SPRING_DATASOURCE_URL")
                 .hasMessageContaining("SPRING_DATASOURCE_PASSWORD")
+                .hasMessageContaining("APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER")
+                .hasMessageContaining("APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER")
                 .hasMessageContaining("MINIO_SECRET_KEY")
                 .hasMessageContaining("VERIFICACION_CORREO_CLAVE_ENLACE");
     }
@@ -116,6 +121,19 @@ class ProduccionPerfilArranqueTest {
         assertThatThrownBy(() -> arrancar("prod", argumentos))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("allowed-origins");
+    }
+
+    /** PB-02: sin configurar nada, backend y procedimientos leen los catalogos de la misma BD. */
+    @Test
+    void sinConfigurarNadaLosCatalogosSalenDeLaBd() {
+        try (ConfigurableApplicationContext contexto = arrancar("integration-sin-prod",
+                "--spring.datasource.url=jdbc:sqlserver://x", "--spring.datasource.username=a", "--spring.datasource.password=b",
+                "--app.adapters.vault.provider=local_env")) {
+            final String yml = contexto.getEnvironment().getProperty("app.adapters.parameter-catalog.provider");
+            assertThat(yml).isEqualTo("sqlserver");
+            assertThat(contexto.getEnvironment().getProperty("app.adapters.message-catalog.provider")).isEqualTo("sqlserver");
+            assertThat(contexto.getEnvironment().getProperty("app.providers.messageucolab.fallback")).isEqualTo("sqlserver");
+        }
     }
 
     @Test

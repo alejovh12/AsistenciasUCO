@@ -21,8 +21,7 @@ import org.springframework.context.annotation.Primary;
 @ConditionalOnProperty(
         prefix = "app.adapters.message-catalog",
         name = "provider",
-        havingValue = "azure",
-        matchIfMissing = true
+        havingValue = "azure"
 )
 @EnableConfigurationProperties(AzureAppConfigProviderProperties.class)
 public class AzureAppConfigMessageCatalogAdapterConfiguration {

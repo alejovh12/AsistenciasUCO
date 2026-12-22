@@ -3,6 +3,8 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.compo
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort;
 import co.edu.uco.asistenciasuco.infrastructure.config.adapters.catalog.composite.ParametroConValorPorDefectoConfiguration;
 import co.edu.uco.asistenciasuco.infrastructure.config.wiring.MatriculaQrWiringConfiguration;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -12,6 +14,7 @@ import org.springframework.context.annotation.Configuration;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -21,6 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -62,6 +69,39 @@ class ParametroConValorPorDefectoCatalogAdapterTest {
         assertTrue(adapter.getParameter("X", "Y").isEmpty());
         assertThrows(ParameterCatalogPort.ParameterNotFoundException.class, () -> adapter.getRequiredParameter("X", "Y"));
         assertThrows(ParameterCatalogPort.ParameterCatalogException.class, () -> adapter.getParameter("X", "Z"));
+    }
+
+    @Test
+    void si_el_proveedor_falla_rige_la_contingencia_y_solo_despues_el_valor_por_defecto() {
+        final ParameterCatalogPort bd = mock(ParameterCatalogPort.class);
+        final ParametroConValorPorDefectoCatalogAdapter conBd = new ParametroConValorPorDefectoCatalogAdapter(delegado, bd);
+        when(delegado.getParameter(anyString(), anyString())).thenThrow(new ParameterCatalogPort.ParameterCatalogException("caido"));
+        when(bd.getParameter("ASISTENCIA_QR", "ROTACION_SEGUNDOS")).thenReturn(Optional.of("45"));
+        when(bd.getParameter("ASISTENCIA_QR", "LIMITE_IP_POR_MINUTO")).thenReturn(Optional.of("no es un numero"));
+        when(bd.getParameter("REGISTRO", "DOMINIO_CORREO_ESTUDIANTE")).thenReturn(Optional.empty());
+        when(bd.getParameter("RED", "CIDRS_CAMPUS")).thenThrow(new ParameterCatalogPort.ParameterCatalogException("BD caida"));
+
+        assertEquals(Optional.of("45"), conBd.getParameter("ASISTENCIA_QR", "ROTACION_SEGUNDOS"));
+        assertEquals(Optional.of("20"), conBd.getParameter("ASISTENCIA_QR", "LIMITE_IP_POR_MINUTO"));
+        assertEquals(Optional.of("@uco.edu.co"), conBd.getParameter("REGISTRO", "DOMINIO_CORREO_ESTUDIANTE"));
+        assertEquals(Optional.of("127.0.0.1/32,::1/128"), conBd.getParameter("RED", "CIDRS_CAMPUS"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void con_catalogo_de_parametros_caido_el_contexto_lee_la_bd() {
+        final EntityManager entityManager = mock(EntityManager.class);
+        final TypedQuery<String> consulta = mock(TypedQuery.class);
+        when(entityManager.createQuery(anyString(), eq(String.class))).thenReturn(consulta);
+        when(consulta.setParameter(anyString(), any())).thenReturn(consulta);
+        when(consulta.setMaxResults(anyInt())).thenReturn(consulta);
+        when(consulta.getResultList()).thenReturn(List.of("33"));
+        new ApplicationContextRunner()
+                .withUserConfiguration(DelegadoDePrueba.class, ParametroConValorPorDefectoConfiguration.class)
+                .withBean(EntityManager.class, () -> entityManager)
+                .withPropertyValues("app.adapters.parameter-catalog.provider=catalogoparametros")
+                .run(context -> assertEquals(Optional.of("33"),
+                        context.getBean(ParameterCatalogPort.class).getParameter("ASISTENCIA_QR", "LIMITE_IP_POR_MINUTO")));
     }
 
     @Test

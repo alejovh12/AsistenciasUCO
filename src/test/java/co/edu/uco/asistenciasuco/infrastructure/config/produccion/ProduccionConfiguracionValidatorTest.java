@@ -17,6 +17,8 @@ class ProduccionConfiguracionValidatorTest {
                 .withProperty("app.adapters.identity.provider", "baseline")
                 .withProperty("app.adapters.vault.provider", "azure_keyvault")
                 .withProperty("app.adapters.notification.provider", "outbox")
+                .withProperty("app.adapters.parameter-catalog.provider", "sqlserver")
+                .withProperty("app.adapters.message-catalog.provider", "sqlserver")
                 .withProperty("app.adapters.realtime.emit-enabled", "false")
                 .withProperty("app.security.headers.hsts-enabled", "true")
                 .withProperty("asistencias.swagger-ui.enabled", "false")
@@ -82,6 +84,29 @@ class ProduccionConfiguracionValidatorTest {
                 .anyMatch(e -> e.contains("asistencias.swagger-ui.enabled"))
                 .anyMatch(e -> e.contains("hsts-enabled"))
                 .anyMatch(e -> e.contains("security-baseline-pep.environment"));
+    }
+
+    @Test
+    void losProveedoresDeCatalogosDebenDeclararseConUnValorConocido() {
+        final MockEnvironment env = completo()
+                .withProperty("app.adapters.parameter-catalog.provider", "")
+                .withProperty("app.adapters.message-catalog.provider", "otro");
+
+        assertThat(validar(env).errores())
+                .anyMatch(e -> e.contains("APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER"))
+                .anyMatch(e -> e.contains("APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER"));
+    }
+
+    @Test
+    void azureComoProveedorOContingenciaExigeSuEndpointYSinContingenciaSeAdvierte() {
+        assertThat(validar(completo().withProperty("app.adapters.parameter-catalog.provider", "azure_appconfig")).errores())
+                .anyMatch(e -> e.contains("AZURE_APPCONFIG_ENDPOINT"));
+        final MockEnvironment externo = completo().withProperty("app.adapters.message-catalog.provider", "messageucolab");
+        assertThat(validar(externo).errores()).isEmpty();
+        assertThat(validar(externo.withProperty("app.providers.messageucolab.fallback", "azure")).errores())
+                .anyMatch(e -> e.contains("AZURE_APPCONFIG_ENDPOINT"));
+        assertThat(validar(externo.withProperty("app.providers.messageucolab.fallback", "none")).advertencias())
+                .anyMatch(a -> a.contains("fallback=none"));
     }
 
     @Test

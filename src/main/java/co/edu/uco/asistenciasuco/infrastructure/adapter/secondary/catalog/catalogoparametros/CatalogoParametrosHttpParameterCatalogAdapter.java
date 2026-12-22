@@ -223,7 +223,7 @@ public final class CatalogoParametrosHttpParameterCatalogAdapter
 
     private void registrarFalloDeCarga(final String detalle) {
         reintentarDesde = ahora() + graciaNanos;
-        LOGGER.warn("Catalogo de Parametros no disponible en la carga inicial; se aplican los valores por defecto y no se "
+        LOGGER.warn("Catalogo de Parametros no disponible en la carga inicial; se aplica la contingencia (BD o valor por defecto) y no se "
                 + "reintenta durante {} s. causa={}", graciaNanos / 1_000_000_000L, detalle);
     }
 

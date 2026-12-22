@@ -22,8 +22,7 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnProperty(
         prefix = "app.adapters.parameter-catalog",
         name = "provider",
-        havingValue = "azure_appconfig",
-        matchIfMissing = true
+        havingValue = "azure_appconfig"
 )
 @EnableConfigurationProperties(AzureAppConfigProviderProperties.class)
 public class AzureAppConfigAdapterConfiguration {

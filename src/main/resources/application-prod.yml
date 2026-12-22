@@ -52,6 +52,12 @@ app:
       provider: baseline
     vault:
       provider: azure_keyvault
+    # Sin valor por defecto a proposito: produccion declara de donde salen parametros y mensajes (recomendado: sqlserver).
+    # Vacios, ProduccionConfiguracionValidator detiene el arranque.
+    parameter-catalog:
+      provider: ${APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER:}
+    message-catalog:
+      provider: ${APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER:}
     notification:
       # El correo sale por el outbox durable hacia el Servicio de Notificaciones (log no envia nada).
       provider: ${APP_ADAPTERS_NOTIFICATION_PROVIDER:outbox}

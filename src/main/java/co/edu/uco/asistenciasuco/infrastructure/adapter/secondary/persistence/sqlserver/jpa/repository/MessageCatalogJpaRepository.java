@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
  * las replicas sin reiniciarlas.</p>
  */
 @Repository
-@ConditionalOnProperty(prefix = "app.adapters.message-catalog", name = "provider", havingValue = "sqlserver")
+@ConditionalOnProperty(prefix = "app.adapters.message-catalog", name = "provider", havingValue = "sqlserver", matchIfMissing = true)
 public class MessageCatalogJpaRepository implements MessageCatalogPort {
 
     static final String HQL_MENSAJE_USUARIO = "select m.contenido from UvMensajeUsuarioEntity m where m.codigo = :codigo";
