@@ -374,7 +374,7 @@ app:
     messageucolab:
       timeout: ${MESSAGEUCOLAB_TIMEOUT:3s}
       cache-ttl: ${MESSAGEUCOLAB_CACHE_TTL:5m}   # 0 desactiva; el gateway limita a 120 peticiones/min por IP
-      fallback: ${MESSAGEUCOLAB_FALLBACK:azure}   # azure | none
+      fallback: ${MESSAGEUCOLAB_FALLBACK:azure}   # azure | sqlserver (texto de la BD) | none (se ve el codigo)
       code-prefix: ${MESSAGEUCOLAB_CODE_PREFIX:MSG_}
       # INT-003: identidad de servicio (rol MESSAGE_CONSUMER) creada en la consola de Seguridad y asociada al ambiente en
       # MessageUcoLab. El secreto sale del baul (asistencias-messageucolab-client-secret) o del .env local; nunca de Git.

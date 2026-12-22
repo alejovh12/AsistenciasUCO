@@ -7,15 +7,25 @@ import co.edu.uco.asistenciasuco.infrastructure.config.adapters.catalog.azure.Az
 import co.edu.uco.asistenciasuco.infrastructure.config.adapters.catalog.messageucolab.MessageUcoLabMessageCatalogAdapterConfiguration;
 import co.edu.uco.messageucolab.client.api.MessageReader;
 import co.edu.uco.messageucolab.client.autoconfigure.MessageUcoLabAutoConfiguration;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.webclient.autoconfigure.WebClientAutoConfiguration;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * El selector {@code app.adapters.message-catalog.provider} elige el adaptador sin tocar Application, y el starter
@@ -99,5 +109,35 @@ class MessageUcoLabMessageCatalogWiringTest {
                     assertNull(context.getStartupFailure());
                     assertInstanceOf(AzureAppConfigMessageCatalogAdapter.class, context.getBean(MessageCatalogPort.class));
                 });
+    }
+
+    /** B-01: con MessageUcoLab apagado la activacion de cuenta mostraba "VCE_006"; el texto vigente esta en la BD. */
+    @Test
+    void b01_messageucolab_caido_con_contingencia_sqlserver_entrega_el_texto_de_la_bd() {
+        final String texto = "Su correo fue verificado. Ya puede iniciar sesión.";
+        runner.withBean(EntityManager.class, () -> entityManagerConMensaje("VCE_006", texto))
+                .withPropertyValues(
+                        "messageucolab.url=http://127.0.0.1:1",
+                        CONEXION[1], CONEXION[2],
+                        "app.adapters.message-catalog.provider=messageucolab",
+                        "app.providers.messageucolab.timeout=500ms",
+                        "app.providers.messageucolab.fallback=sqlserver")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    assertEquals(1, context.getBeansOfType(MessageCatalogPort.class).size());
+                    assertEquals(texto, context.getBean(MessageCatalogPort.class).getUserMessage("VCE_006"));
+                });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static EntityManager entityManagerConMensaje(final String codigo, final String texto) {
+        final EntityManager entityManager = mock(EntityManager.class);
+        final TypedQuery<String> consulta = mock(TypedQuery.class);
+        when(entityManager.createQuery(anyString(), eq(String.class))).thenReturn(consulta);
+        when(consulta.setParameter(anyString(), any())).thenReturn(consulta);
+        when(consulta.setParameter("codigo", codigo)).thenReturn(consulta);
+        when(consulta.setMaxResults(anyInt())).thenReturn(consulta);
+        when(consulta.getResultList()).thenReturn(List.of(texto));
+        return entityManager;
     }
 }
