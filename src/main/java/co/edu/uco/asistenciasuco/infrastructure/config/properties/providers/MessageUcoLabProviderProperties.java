@@ -32,6 +32,8 @@ public record MessageUcoLabProviderProperties(
     public enum Fallback {
         /** Degrada al catalogo Azure App Configuration (contingencia institucional vigente). */
         AZURE,
+        /** B-01: degrada al texto de {@code dbo.CatalogoMensajeUsuario}, que INT-003 mantiene al dia con MessageUcoLab. */
+        SQLSERVER,
         /** Sin contingencia: ausencia o fallo devuelve el comportamiento neutro del puerto. */
         NONE
     }
