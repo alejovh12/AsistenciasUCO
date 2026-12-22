@@ -296,12 +296,13 @@ app:
     vault:
       provider: ${APP_ADAPTERS_VAULT_PROVIDER:azure_keyvault}
     parameter-catalog:
-      # azure_appconfig (predeterminado) | sqlserver | catalogoparametros (componente del equipo de parametros)
-      provider: ${APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER:azure_appconfig}
+      # sqlserver (predeterminado: la misma BD que leen los SP) | azure_appconfig | catalogoparametros (componente del
+      # equipo de parametros). Los externos solo por eleccion explicita; en prod el proveedor se declara siempre.
+      provider: ${APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER:sqlserver}
     message-catalog:
-      # azure (predeterminado) | messageucolab (componente del equipo de mensajeria) | sqlserver.
+      # sqlserver (predeterminado) | azure | messageucolab (componente del equipo de mensajeria).
       # Guia: AsistenciasUCO-Infra/docs/hardening/MESSAGE_CATALOG_SWITCH_GUIDE.md
-      provider: ${APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER:azure}
+      provider: ${APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER:sqlserver}
     sql-catalog-cache:
       # VAL-oleada7: vencimiento de la cache de los proveedores sqlserver de parametros y mensajes (mayor que 0, maximo
       # 24 h). Con varias replicas, un valor editado llega a las demas a mas tardar en este tiempo.
@@ -374,7 +375,7 @@ app:
     messageucolab:
       timeout: ${MESSAGEUCOLAB_TIMEOUT:3s}
       cache-ttl: ${MESSAGEUCOLAB_CACHE_TTL:5m}   # 0 desactiva; el gateway limita a 120 peticiones/min por IP
-      fallback: ${MESSAGEUCOLAB_FALLBACK:azure}   # azure | sqlserver (texto de la BD) | none (se ve el codigo)
+      fallback: ${MESSAGEUCOLAB_FALLBACK:sqlserver}   # sqlserver (texto de la BD) | azure | none (se ve el codigo)
       code-prefix: ${MESSAGEUCOLAB_CODE_PREFIX:MSG_}
       # INT-003: identidad de servicio (rol MESSAGE_CONSUMER) creada en la consola de Seguridad y asociada al ambiente en
       # MessageUcoLab. El secreto sale del baul (asistencias-messageucolab-client-secret) o del .env local; nunca de Git.

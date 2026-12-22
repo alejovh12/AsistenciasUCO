@@ -12,7 +12,7 @@ import java.util.Optional;
  * CULM-001 A.2-6 (DEC-018): decorador del proveedor de parametros configurado (Azure App Configuration o {@code sqlserver}).
  *
  * <p>Delega siempre en el proveedor real. Si el proveedor no tiene la clave o lanza {@link ParameterCatalogException}
- * (p. ej. 401 de Azure en el laboratorio), devuelve el valor por defecto de {@link ParametrosPorDefecto} y escribe un WARN
+ * (p. ej. 401 de Azure en el laboratorio), consulta la contingencia si la hay (solo ante un fallo) y, sin ella, devuelve el valor por defecto de {@link ParametrosPorDefecto} y escribe un WARN
  * con el {@code correlationId}, sin el valor. Sin valor por defecto: un parametro opcional queda vacio (o propaga el
  * fallo del proveedor) y uno obligatorio lanza {@link ParameterNotFoundException}. Asi un catalogo caido no convierte
  * cada lectura en un 500.</p>
@@ -22,8 +22,18 @@ public final class ParametroConValorPorDefectoCatalogAdapter implements Paramete
     private static final Logger LOGGER = LoggerFactory.getLogger(ParametroConValorPorDefectoCatalogAdapter.class);
 
     private final ParameterCatalogPort delegado;
+    private final ParameterCatalogPort contingencia;
 
     public ParametroConValorPorDefectoCatalogAdapter(final ParameterCatalogPort delegado) {
+        this(delegado, null);
+    }
+
+    /**
+     * @param contingencia catalogo que se consulta cuando el delegado falla, antes del valor por defecto en codigo;
+     *                     {@code null} si no hay (el proveedor ya es la BD).
+     */
+    public ParametroConValorPorDefectoCatalogAdapter(final ParameterCatalogPort delegado, final ParameterCatalogPort contingencia) {
+        this.contingencia = contingencia;
         this.delegado = Objects.requireNonNull(delegado, "El proveedor de parametros delegado es obligatorio.");
     }
 
@@ -42,11 +52,29 @@ public final class ParametroConValorPorDefectoCatalogAdapter implements Paramete
             porDefecto.ifPresent(ignorado -> avisar(group, key, "sin valor en el proveedor"));
             return porDefecto;
         } catch (final ParameterCatalogException exception) {
+            final Optional<String> respaldo = leerContingencia(group, key);
+            if (respaldo.isPresent()) {
+                LOGGER.warn("Parametro resuelto con la contingencia (BD). parametro={}:{}, causa={}, correlationId={}",
+                        group, key, exception.getClass().getSimpleName(), CorrelationIdContext.getAsString());
+                return respaldo;
+            }
             if (porDefecto.isEmpty()) {
                 throw exception;
             }
             avisar(group, key, exception.getClass().getSimpleName());
             return porDefecto;
+        }
+    }
+
+    /** Valor de la contingencia, o vacio si no hay contingencia, tambien falla o trae un numero invalido. */
+    private Optional<String> leerContingencia(final String group, final String key) {
+        if (contingencia == null) {
+            return Optional.empty();
+        }
+        try {
+            return contingencia.getParameter(group, key).filter(valor -> !esNumericoInvalido(group, key, valor));
+        } catch (final ParameterCatalogException _) {
+            return Optional.empty();
         }
     }
 

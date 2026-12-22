@@ -64,6 +64,7 @@ public final class ProduccionConfiguracionValidator {
         exigirIgual("app.security.headers.hsts-enabled", "true", "APP_SECURITY_HSTS_ENABLED", "HSTS debe quedar activo");
         exigirIgual("asistencias.swagger-ui.enabled", "false", "ASISTENCIAS_SWAGGER_UI_ENABLED", "Swagger UI no se publica en produccion");
         exigirIgual("app.providers.security-baseline-pep.environment", "prod", "SECURITY_BASELINE_PEP_ENVIRONMENT", "el PEP debe declarar el ambiente prod");
+        catalogos();
         if (esVacio("app.providers.azure-keyvault.endpoint")) {
             errores.add("Falta app.providers.azure-keyvault.endpoint (AZURE_KEYVAULT_ENDPOINT): sin el baul no hay secretos de ejecucion.");
         }
@@ -71,6 +72,31 @@ public final class ProduccionConfiguracionValidator {
         if ("log".equals(notificaciones)) {
             errores.add("app.adapters.notification.provider=log no envia correos; use outbox o composite (APP_ADAPTERS_NOTIFICATION_PROVIDER).");
         }
+    }
+
+    /** PB-02: el origen de parametros y mensajes se declara a proposito; nunca se hereda de un valor por defecto. */
+    private void catalogos() {
+        final String parametros = exigirDeclarado("app.adapters.parameter-catalog.provider", "APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER",
+                List.of("sqlserver", "azure_appconfig", "catalogoparametros"));
+        final String mensajes = exigirDeclarado("app.adapters.message-catalog.provider", "APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER",
+                List.of("sqlserver", "azure", "messageucolab"));
+        final String contingencia = "messageucolab".equals(mensajes)
+                ? valor("app.providers.messageucolab.fallback", "sqlserver").trim().toLowerCase(Locale.ROOT) : "";
+        final boolean usaAzure = "azure_appconfig".equals(parametros) || "azure".equals(mensajes) || "azure".equals(contingencia);
+        if (usaAzure && esVacio("app.providers.azure-appconfig.endpoint")) {
+            errores.add("Falta app.providers.azure-appconfig.endpoint (AZURE_APPCONFIG_ENDPOINT): lo exige el proveedor o la contingencia azure.");
+        }
+        if ("none".equals(contingencia)) {
+            advertencias.add("app.providers.messageucolab.fallback=none: si MessageUcoLab falla, el usuario ve el codigo y no el texto.");
+        }
+    }
+
+    private String exigirDeclarado(final String propiedad, final String variable, final List<String> admitidos) {
+        final String actual = valor(propiedad, "").trim().toLowerCase(Locale.ROOT);
+        if (!admitidos.contains(actual)) {
+            errores.add(propiedad + " (" + variable + ") debe declararse con uno de: " + String.join(", ", admitidos) + ".");
+        }
+        return actual;
     }
 
     private void secretos() {

@@ -30,9 +30,9 @@ public record MessageUcoLabProviderProperties(
 ) {
 
     public enum Fallback {
-        /** Degrada al catalogo Azure App Configuration (contingencia institucional vigente). */
+        /** Degrada al catalogo Azure App Configuration (solo por eleccion explicita). */
         AZURE,
-        /** B-01: degrada al texto de {@code dbo.CatalogoMensajeUsuario}, que INT-003 mantiene al dia con MessageUcoLab. */
+        /** B-01 (predeterminada): degrada al texto de {@code dbo.CatalogoMensajeUsuario}, que INT-003 mantiene al dia con MessageUcoLab. */
         SQLSERVER,
         /** Sin contingencia: ausencia o fallo devuelve el comportamiento neutro del puerto. */
         NONE
@@ -47,7 +47,7 @@ public record MessageUcoLabProviderProperties(
         if (cacheTtl.isNegative()) {
             throw new IllegalStateException("app.providers.messageucolab.cache-ttl no puede ser negativo.");
         }
-        fallback = fallback == null ? Fallback.AZURE : fallback;
+        fallback = fallback == null ? Fallback.SQLSERVER : fallback;
         codePrefix = codePrefix == null ? "MSG_" : codePrefix;
         codeAliases = codeAliases == null ? Map.of() : Map.copyOf(codeAliases);
     }

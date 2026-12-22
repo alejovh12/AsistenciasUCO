@@ -3,6 +3,7 @@ package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.messa
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.azure.AzureAppConfigMessageCatalogAdapter;
 import co.edu.uco.messageucolab.client.api.MessageReader;
+import co.edu.uco.messageucolab.client.api.exception.MessageClientResponseException;
 import co.edu.uco.messageucolab.client.api.model.MessageDetails;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -10,9 +11,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.text.MessageFormat;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 
 /**
@@ -29,9 +33,15 @@ import java.util.regex.Matcher;
  *       usuario no tiene equivalente; se delega al fallback.</li>
  *   <li>Codigo no resoluble, inexistente, timeout o error de transporte: se consulta el fallback; si no hay
  *       fallback, se comporta como un catalogo sin el codigo (Optional vacio / codigo crudo).</li>
+ *   <li>Componente caido (transporte, timeout o 5xx) con fallback: durante {@link #GRACIA_TRAS_FALLO} se usa el fallback sin
+ *       volver a llamar, para que cada mensaje no espere de nuevo. Un 4xx es del mensaje, no del componente, y no la abre.</li>
  * </ul>
  */
 public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
+
+    /** Tras un fallo del componente no se le vuelve a consultar antes de este lapso. */
+    static final Duration GRACIA_TRAS_FALLO = Duration.ofSeconds(10);
+    private static final int HTTP_ERROR_SERVIDOR = 500;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MessageUcoLabMessageCatalogAdapter.class);
 
@@ -40,6 +50,8 @@ public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
     private final Duration timeout;
     private final MessageCatalogPort fallback;
     private final Cache<String, String> cache;
+    private final Clock clock;
+    private final AtomicReference<Instant> reintentarDesde = new AtomicReference<>(Instant.MIN);
 
     /**
      * @param cacheTtl vigencia en memoria de los mensajes resueltos por MessageUcoLab ({@code 0} = sin cache).
@@ -53,6 +65,19 @@ public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
             final Duration cacheTtl,
             final MessageCatalogPort fallback
     ) {
+        this(reader, codeMapper, timeout, cacheTtl, fallback, Clock.systemUTC());
+    }
+
+    /** Constructor con reloj inyectable (pruebas deterministas de la gracia). */
+    MessageUcoLabMessageCatalogAdapter(
+            final MessageReader reader,
+            final MessageUcoLabCodeMapper codeMapper,
+            final Duration timeout,
+            final Duration cacheTtl,
+            final MessageCatalogPort fallback,
+            final Clock clock
+    ) {
+        this.clock = Objects.requireNonNull(clock, "El reloj es obligatorio.");
         this.reader = Objects.requireNonNull(reader, "MessageReader de MessageUcoLab es obligatorio.");
         this.codeMapper = Objects.requireNonNull(codeMapper, "El mapeador de codigos es obligatorio.");
         this.timeout = Objects.requireNonNull(timeout, "El timeout es obligatorio.");
@@ -127,6 +152,9 @@ public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
             LOGGER.debug("Codigo sin equivalente en MessageUcoLab (longitud o alias). codigo={}", code);
             return Optional.empty();
         }
+        if (fallback != null && clock.instant().isBefore(reintentarDesde.get())) {
+            return Optional.empty();
+        }
         try {
             final MessageDetails details = reader.getDetails(remoteCode.get()).block(timeout);
             if (details == null || details.content() == null || details.content().isBlank()) {
@@ -136,8 +164,15 @@ public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
         } catch (final RuntimeException e) {
             LOGGER.warn("MessageUcoLab no pudo resolver el mensaje; se usa contingencia. codigo={}, causa={}",
                     code, e.getClass().getSimpleName());
+            if (esFalloDelComponente(e)) {
+                reintentarDesde.set(clock.instant().plus(GRACIA_TRAS_FALLO));
+            }
             return Optional.empty();
         }
+    }
+
+    private static boolean esFalloDelComponente(final RuntimeException e) {
+        return !(e instanceof MessageClientResponseException respuesta) || respuesta.getStatusCode() >= HTTP_ERROR_SERVIDOR;
     }
 
     /**

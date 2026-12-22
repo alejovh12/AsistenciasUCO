@@ -21,7 +21,7 @@ public class ParametrosAdminWiringConfiguration {
 
     @Bean
     public ParametroEdicionCapacidadPort parametroEdicionCapacidadPort(
-            @Value("${app.adapters.parameter-catalog.provider:azure_appconfig}") final String proveedor) {
+            @Value("${app.adapters.parameter-catalog.provider:sqlserver}") final String proveedor) {
         return new ParametroEdicionCapacidadAdapter(proveedor);
     }
 

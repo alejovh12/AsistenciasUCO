@@ -48,7 +48,8 @@ class MessageUcoLabMessageCatalogWiringTest {
 
     @Test
     void provider_messageucolab_registra_el_adaptador_de_messageucolab_con_fallback_azure() {
-        runner.withPropertyValues(CONEXION).withPropertyValues("app.adapters.message-catalog.provider=messageucolab")
+        runner.withPropertyValues(CONEXION).withPropertyValues("app.adapters.message-catalog.provider=messageucolab",
+                        "app.providers.messageucolab.fallback=azure")
                 .run(context -> {
                     assertEquals(1, context.getBeansOfType(MessageCatalogPort.class).size());
                     assertInstanceOf(MessageUcoLabMessageCatalogAdapter.class, context.getBean(MessageCatalogPort.class));
@@ -127,6 +128,25 @@ class MessageUcoLabMessageCatalogWiringTest {
                     assertEquals(1, context.getBeansOfType(MessageCatalogPort.class).size());
                     assertEquals(texto, context.getBean(MessageCatalogPort.class).getUserMessage("VCE_006"));
                 });
+    }
+
+    @Test
+    void pb02_sin_declarar_contingencia_rige_la_bd_y_no_se_exige_azure() {
+        runner.withBean(EntityManager.class, () -> entityManagerConMensaje("VCE_006", "Texto de la BD"))
+                .withPropertyValues("messageucolab.url=http://127.0.0.1:1", CONEXION[1], CONEXION[2],
+                        "app.adapters.message-catalog.provider=messageucolab", "app.providers.messageucolab.timeout=500ms")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    assertEquals("Texto de la BD", context.getBean(MessageCatalogPort.class).getUserMessage("VCE_006"));
+                });
+    }
+
+    @Test
+    void pb02_sin_declarar_proveedor_no_se_activa_azure() {
+        runner.run(context -> {
+            assertNull(context.getStartupFailure());
+            assertEquals(0, context.getBeansOfType(MessageCatalogPort.class).size());
+        });
     }
 
     @SuppressWarnings("unchecked")

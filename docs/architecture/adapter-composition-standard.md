@@ -62,9 +62,9 @@ app:
     vault:
       provider: ${APP_ADAPTERS_VAULT_PROVIDER:azure_keyvault}
     parameter-catalog:
-      provider: ${APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER:azure_appconfig}   # azure_appconfig | sqlserver | catalogoparametros
+      provider: ${APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER:sqlserver}   # sqlserver | azure_appconfig | catalogoparametros
     message-catalog:
-      provider: ${APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER:azure}                # azure | messageucolab | sqlserver
+      provider: ${APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER:sqlserver}     # sqlserver | azure | messageucolab
 ```
 
 ---
@@ -553,8 +553,8 @@ src/main/java/co/edu/uco/asistenciasuco/application/features/coordinador/common/
 |---|---|---|---|---|---|
 | Persistence | `*RepositoryPort`, `*QueryPort`, `*CommandPort`, `InstitutionalScopePort` | `*JpaRepository` (Spring Data JPA; sin JDBC) | Ninguno (JPA_ONLY, ADR-003/004) | Vigente en todas las verticales; ArchUnit prohíbe `*RepositorySqlServerAdapter` | DataSource provider-specific antes de otra DB |
 | Secret Vault | `SecretVaultPort` | `AzureKeyVaultAdapter`, `LocalEnvSecretVaultAdapter` | `app.adapters.vault.provider=azure_keyvault` | Reemplazable; Azure usa `DefaultAzureCredential`; Caffeine local 50/5 min | Evidencia operacional MV-003; seguridad webhook en LB-001D.2 |
-| Parameter Catalog | `ParameterCatalogPort` | `AzureAppConfigParameterCatalogAdapter`, `SqlServerParameterCatalogAdapter`, adaptador `catalogoparametros` | `app.adapters.parameter-catalog.provider=azure_appconfig` (`azure_appconfig` \| `sqlserver` \| `catalogoparametros`) | Reemplazable; Azure usa Caffeine local 1000/10 min | Evidencia operacional MV-003 |
-| Message Catalog | `MessageCatalogPort` | `AzureAppConfigMessageCatalogAdapter`, `SqlServerMessageCatalogAdapter`, adaptador `messageucolab` | `app.adapters.message-catalog.provider=azure` (`azure` \| `messageucolab` \| `sqlserver`) | Reemplazable; Azure usa dos caches locales 2000/30 min; label `es` para usuario | Evidencia operacional MV-003 |
+| Parameter Catalog | `ParameterCatalogPort` | `AzureAppConfigParameterCatalogAdapter`, `SqlServerParameterCatalogAdapter`, adaptador `catalogoparametros` | `app.adapters.parameter-catalog.provider=sqlserver` (`sqlserver` \| `azure_appconfig` \| `catalogoparametros`; en `prod` se declara siempre) | Reemplazable; Azure usa Caffeine local 1000/10 min | Evidencia operacional MV-003 |
+| Message Catalog | `MessageCatalogPort` | `AzureAppConfigMessageCatalogAdapter`, `SqlServerMessageCatalogAdapter`, adaptador `messageucolab` | `app.adapters.message-catalog.provider=sqlserver` (`sqlserver` \| `azure` \| `messageucolab`; en `prod` se declara siempre) | Reemplazable; Azure usa dos caches locales 2000/30 min; label `es` para usuario | Evidencia operacional MV-003 |
 | Catalog/Vault invalidation | `CatalogInvalidationPort` | `CompositeCatalogInvalidationAdapter` | input Event Grid | Invalida parámetros, mensajes, secretos o todo; Event Grid entra por InputPort | Decisión Azure→realtime DR-AZ-001; aislamiento cloud test LB-001D.2 |
 | Identity Provisioning | `IdentityProviderPort` | Adaptador de Security Baseline; `KeycloakIdentityProviderAdapter` solo en `legacy` | `app.adapters.identity.provider=baseline` (`baseline` \| `legacy`) | Reemplazable por provider | Ver deuda vigente en Infra |
 | Runtime Security | `JwtClaimsExtractor` | PEP/PDP de Security Baseline; Keycloak propio solo en `legacy` | `app.adapters.security.provider=baseline` (`baseline` \| `legacy`) | Reemplazable por SPI | Ver deuda vigente en Infra |

@@ -11,9 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import reactor.core.publisher.Mono;
 
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -266,6 +269,47 @@ class MessageUcoLabMessageCatalogAdapterTest {
         adapter.findUserMessage("VAL_001");
 
         verify(reader, times(2)).getDetails("MSG_VAL001");
+    }
+
+    /** Reloj que la prueba adelanta a mano. */
+    private MessageUcoLabMessageCatalogAdapter conReloj(final AtomicReference<Instant> ahora, final MessageCatalogPort fallbackPort) {
+        final Clock reloj = mock(Clock.class);
+        when(reloj.instant()).thenAnswer(ignorado -> ahora.get());
+        return new MessageUcoLabMessageCatalogAdapter(reader, new MessageUcoLabCodeMapper("MSG_", Map.of()),
+                Duration.ofMillis(300), Duration.ZERO, fallbackPort, reloj);
+    }
+
+    @Test
+    void tras_un_fallo_del_componente_usa_la_contingencia_sin_volver_a_llamar_y_se_recupera_al_vencer_la_gracia() {
+        final AtomicReference<Instant> ahora = new AtomicReference<>(Instant.parse("2026-12-22T00:00:00Z"));
+        final MessageUcoLabMessageCatalogAdapter conGracia = conReloj(ahora, fallback);
+        when(reader.getDetails(any())).thenReturn(Mono.error(new MessageClientResponseException(503, null)));
+        when(fallback.findUserMessage(any())).thenReturn(Optional.of("Texto de la BD"));
+
+        assertEquals(Optional.of("Texto de la BD"), conGracia.findUserMessage("VAL_001"));
+        ahora.updateAndGet(t -> t.plus(MessageUcoLabMessageCatalogAdapter.GRACIA_TRAS_FALLO).minusMillis(1));
+        assertEquals(Optional.of("Texto de la BD"), conGracia.findUserMessage("VAL_002"));
+        verify(reader, times(1)).getDetails(any());
+
+        ahora.updateAndGet(t -> t.plusMillis(1));
+        when(reader.getDetails("MSG_VAL002")).thenReturn(Mono.just(details("MSG_VAL002", "Texto remoto")));
+        assertEquals(Optional.of("Texto remoto"), conGracia.findUserMessage("VAL_002"));
+    }
+
+    @Test
+    void un_404_no_abre_la_gracia_y_sin_contingencia_siempre_se_reintenta() {
+        final AtomicReference<Instant> ahora = new AtomicReference<>(Instant.parse("2026-12-22T00:00:00Z"));
+        when(fallback.findUserMessage(any())).thenReturn(Optional.empty());
+        when(reader.getDetails("MSG_VAL001")).thenReturn(Mono.error(new MessageClientResponseException(404, null)));
+        when(reader.getDetails("MSG_VAL002")).thenReturn(Mono.just(details("MSG_VAL002", "Texto remoto")));
+        final MessageUcoLabMessageCatalogAdapter conContingencia = conReloj(ahora, fallback);
+        conContingencia.findUserMessage("VAL_001");
+        assertEquals(Optional.of("Texto remoto"), conContingencia.findUserMessage("VAL_002"));
+
+        when(reader.getDetails("MSG_VAL003")).thenReturn(Mono.error(new MessageClientResponseException(503, null)));
+        final MessageUcoLabMessageCatalogAdapter sinContingencia = conReloj(ahora, null);
+        sinContingencia.findUserMessage("VAL_003");
+        assertEquals(Optional.of("Texto remoto"), sinContingencia.findUserMessage("VAL_002"));
     }
 
     @Test

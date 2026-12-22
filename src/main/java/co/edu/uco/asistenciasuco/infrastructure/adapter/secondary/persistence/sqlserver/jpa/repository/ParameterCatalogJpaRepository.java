@@ -25,7 +25,7 @@ import java.util.Optional;
  * valor editado (la invalidacion explicita solo llega a la replica que atendio la edicion).</p>
  */
 @Repository
-@ConditionalOnProperty(prefix = "app.adapters.parameter-catalog", name = "provider", havingValue = "sqlserver")
+@ConditionalOnProperty(prefix = "app.adapters.parameter-catalog", name = "provider", havingValue = "sqlserver", matchIfMissing = true)
 // CULM-001 A.2-6: proveedor real; los consumidores reciben el decorador con valores por defecto (DEC-018).
 @Qualifier("parameterCatalogDelegado")
 public class ParameterCatalogJpaRepository implements ParameterCatalogPort,

@@ -92,8 +92,9 @@ ausente cae a su variable de entorno y un fallo técnico detiene el arranque. In
 [SECRETS_ROTATION_RUNBOOK](../security/SECRETS_ROTATION_RUNBOOK.md).
 
 Endpoints (SEC-12): `AZURE_KEYVAULT_ENDPOINT` y `AZURE_APPCONFIG_ENDPOINT` no tienen valor por defecto. Con un proveedor
-Azure activo y el endpoint vacío, el arranque falla con un mensaje que nombra la variable. Los perfiles `local` y `dev`
-usan por defecto `local_env` y catálogos `sqlserver`.
+Azure activo y el endpoint vacío, el arranque falla con un mensaje que nombra la variable. Los catálogos de parámetros y
+mensajes usan `sqlserver` por defecto en todos los perfiles: Azure App Configuration solo se usa si se elige. Con `prod` hay que
+declarar los dos proveedores o el backend no arranca. Los perfiles `local` y `dev` usan `local_env` como baúl.
 
 ## 7. App Configuration — Parameters
 
