@@ -29,7 +29,7 @@
     <properties>
         <java.version>25</java.version>
         <!-- Trivy SEC-002: align ALL embedded Tomcat modules on the patched 11.0.x line. -->
-        <tomcat.version>11.0.26</tomcat.version>
+        <tomcat.version>11.0.29</tomcat.version>
         <!-- SEC-002: two independent Jackson API generations, aligned through Boot's own BOM properties. -->
         <jackson-2-bom.version>2.21.7</jackson-2-bom.version>
         <jackson-bom.version>3.1.7</jackson-bom.version>
