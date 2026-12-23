@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.docente.retirarestudiantegrupo.usecase.impl;
 
+import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.TextoAviso;
 import co.edu.uco.asistenciasuco.application.exception.business.ForbiddenException;
 import co.edu.uco.asistenciasuco.application.exception.catalog.MensajeUsuarioErrorCode;
 import co.edu.uco.asistenciasuco.application.features.docente.retirarestudiantegrupo.usecase.RetirarEstudianteGrupoUseCase;
@@ -114,7 +115,7 @@ public final class RetirarEstudianteGrupoUseCaseImpl implements RetirarEstudiant
                 .map(DestinatarioRetiroProjection::nombreCompleto)
                 .findFirst()
                 .orElse("el estudiante");
-        final String grupo = contexto.nombreGrupo() + " de " + contexto.nombreAsignatura();
+        final String grupo = TextoAviso.grupoConAsignatura(contexto.nombreGrupo(), contexto.nombreAsignatura());
         final String asunto = "Retiro del grupo " + grupo;
         final String mensaje = "Se retiro a " + estudiante + " del grupo " + grupo + ". Motivo: " + domain.motivo();
         return new Notificacion(
