@@ -81,7 +81,7 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
             final String environmentId,
             final Clock clock
     ) {
-        this(fuente, repositorio, invalidacion, separador, applicationId, environmentId, clock, SinRetencion.INSTANCIA,
+        this(fuente, repositorio, invalidacion, separador, applicationId, environmentId, clock, ParameterValueRetentionPort.NINGUNA,
                 SincronizacionExternaAuditPort.NINGUNO);
     }
 
@@ -213,6 +213,7 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
         final String anterior = repositorio.obtenerValor(grupo, clave).orElse(null);
         final ResultadoSincronizacion borrado = repositorio.sincronizarParametroExterno(grupo, clave, null, Operacion.DELETE,
                 idAviso, ocurridoEn);
+        vencerSiCambio(borrado, grupo, clave);
         auditarResultado(borrado, nombre, anterior, null, idAviso, tipo);
         return resumenDe(borrado);
     }
@@ -231,9 +232,17 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
         } else if (resultado == ResultadoSincronizacion.APLICADO || resultado == ResultadoSincronizacion.SIN_CAMBIOS) {
             retencion.liberar(parametro.grupo(), parametro.clave());
         }
+        vencerSiCambio(resultado, parametro.grupo(), parametro.clave());
         auditarResultado(resultado, parametro.grupo() + separador + parametro.clave(), anterior, parametro.valor(), idAviso,
                 tipoEvento);
         return resultado;
+    }
+
+    /** PB-02: si se lee de la BD, una lectura hecha antes de guardar pudo dejar el valor viejo en la cache: se vence al terminar. */
+    private void vencerSiCambio(final ResultadoSincronizacion resultado, final String grupo, final String clave) {
+        if (resultado == ResultadoSincronizacion.APLICADO) {
+            invalidacion.invalidateParameter(grupo, clave);
+        }
     }
 
     /** H-06: un cambio aplicado queda como exito; un rechazo, un obsoleto o una clave desconocida, como fallo. Sin cambio: nada. */
@@ -294,19 +303,6 @@ public class SincronizarParametrosCatalogoUseCaseImpl implements SincronizarPara
         return esperado == null || vacio(recibido) || esperado.equalsIgnoreCase(recibido.trim());
     }
 
-    private enum SinRetencion implements ParameterValueRetentionPort {
-        INSTANCIA;
-
-        @Override
-        public void retenerValorValido(final String grupo, final String clave, final String valorRechazado, final String valorVigente) {
-            // sin proveedor que retenga: el valor rechazado no esta en ninguna cache de este proceso
-        }
-
-        @Override
-        public void liberar(final String grupo, final String clave) {
-            // nada que liberar
-        }
-    }
 
     private static boolean vacio(final String valor) {
         return valor == null || valor.isBlank();

@@ -156,6 +156,12 @@ public class MessageUcoLabEventListener implements SmartLifecycle {
         return running.get();
     }
 
+    /** {@code true} si la suscripcion existe y el broker sigue conectado (lo usa la metrica {@code catalogo_eventos_conectado}). */
+    public boolean estaConectado() {
+        final CompletableFuture<Consumer<String>> actual = consumer.get();
+        return actual != null && actual.isDone() && !actual.isCompletedExceptionally() && actual.join().isConnected();
+    }
+
     void recibir(final Consumer<String> origen, final Message<String> mensaje) {
         if (procesar(mensaje.getValue())) {
             origen.acknowledgeAsync(mensaje);
@@ -193,11 +199,23 @@ public class MessageUcoLabEventListener implements SmartLifecycle {
     }
 
     void reconciliar() {
+        reconciliar(1);
+    }
+
+    /** Si el catalogo externo no responde se reintenta con espera creciente: sin esta copia la BD quedaria con valores viejos. */
+    private void reconciliar(final int intento) {
         CorrelationIdContext.set(UUID.randomUUID());
         try {
             sincronizacion.reconciliarTodo();
         } catch (final RuntimeException e) {
-            LOGGER.warn("La reconciliacion inicial con MessageUcoLab fallo. causa={}", e.getClass().getSimpleName());
+            LOGGER.warn("La reconciliacion inicial con MessageUcoLab fallo. intento={}, causa={}", intento, e.getClass().getSimpleName());
+            if (running.get()) {
+                CompletableFuture.delayedExecutor(esperaAntesDelIntento(intento).toMillis(), TimeUnit.MILLISECONDS).execute(() -> {
+                    if (running.get()) {
+                        reconciliar(intento + 1);
+                    }
+                });
+            }
         } finally {
             CorrelationIdContext.clear();
         }

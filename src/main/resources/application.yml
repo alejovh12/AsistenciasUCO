@@ -299,10 +299,15 @@ app:
       # sqlserver (predeterminado: la misma BD que leen los SP) | azure_appconfig | catalogoparametros (componente del
       # equipo de parametros). Los externos solo por eleccion explicita; en prod el proveedor se declara siempre.
       provider: ${APP_ADAPTERS_PARAMETER_CATALOG_PROVIDER:sqlserver}
+      # PB-02: con provider=sqlserver, los eventos del Catalogo de Parametros mantienen la BD al dia. Exige su identidad M2M y
+      # bloquea la edicion de parametros desde Asistencias (manda el Catalogo). Usa app.providers.catalogo-parametros.
+      sync-enabled: ${APP_ADAPTERS_PARAMETER_CATALOG_SYNC_ENABLED:false}
     message-catalog:
       # sqlserver (predeterminado) | azure | messageucolab (componente del equipo de mensajeria).
       # Guia: AsistenciasUCO-Infra/docs/hardening/MESSAGE_CATALOG_SWITCH_GUIDE.md
       provider: ${APP_ADAPTERS_MESSAGE_CATALOG_PROVIDER:sqlserver}
+      # PB-02: con provider=sqlserver, los avisos de MessageUcoLab mantienen los textos de la BD al dia.
+      sync-enabled: ${APP_ADAPTERS_MESSAGE_CATALOG_SYNC_ENABLED:false}
     sql-catalog-cache:
       # VAL-oleada7: vencimiento de la cache de los proveedores sqlserver de parametros y mensajes (mayor que 0, maximo
       # 24 h). Con varias replicas, un valor editado llega a las demas a mas tardar en este tiempo.
@@ -349,7 +354,7 @@ app:
       enabled: ${APP_ADAPTERS_ASSIGNMENT_EVENTS_ENABLED:false}
 
   providers:
-    # Solo aplica con app.adapters.parameter-catalog.provider=catalogoparametros.
+    # Aplica con app.adapters.parameter-catalog.provider=catalogoparametros o con sync-enabled=true.
     catalogo-parametros:
       base-url: ${CATALOGO_PARAMETROS_BASE_URL:http://localhost:8081/catalogo-parametros/api/v1}
       # INT-004: lectura M2M (client_credentials contra Security Baseline). El Catalogo resuelve aplicacion y ambiente desde el
@@ -371,7 +376,7 @@ app:
         topic-prefix: ${CATALOGO_PARAMETROS_EVENTS_TOPIC_PREFIX:persistent://public/default/catalogo-parametros-events}
         subscription-name: ${CATALOGO_PARAMETROS_EVENTS_SUBSCRIPTION:asistencias-uco-backend-parametros}
         reconcile-on-startup: ${CATALOGO_PARAMETROS_RECONCILE_ON_STARTUP:true}
-    # Solo aplica con app.adapters.message-catalog.provider=messageucolab (la conexion va en `messageucolab.*`).
+    # Aplica con app.adapters.message-catalog.provider=messageucolab o con sync-enabled=true (la conexion va en `messageucolab.*`).
     messageucolab:
       timeout: ${MESSAGEUCOLAB_TIMEOUT:3s}
       cache-ttl: ${MESSAGEUCOLAB_CACHE_TTL:5m}   # 0 desactiva; el gateway limita a 120 peticiones/min por IP

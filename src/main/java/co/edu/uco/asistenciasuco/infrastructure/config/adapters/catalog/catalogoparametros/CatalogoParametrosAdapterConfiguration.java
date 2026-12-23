@@ -13,6 +13,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -20,12 +21,12 @@ import java.net.http.HttpClient;
 import java.time.Clock;
 
 /**
- * Composition Root del proveedor "Catalogo de Parametros" (componente externo por HTTP, M2M desde INT-004). Se activa unicamente con
+ * Composition Root del proveedor "Catalogo de Parametros" (componente externo por HTTP, M2M desde INT-004). Se activa con
  * {@code app.adapters.parameter-catalog.provider=catalogoparametros}; los consumidores reciben el decorador con valores
- * por defecto.
+ * por defecto. PB-02: con la BD como proveedor y {@code sync-enabled=true} solo registra la identidad y la fuente M2M.
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = "app.adapters.parameter-catalog", name = "provider", havingValue = "catalogoparametros")
+@Conditional(CatalogoParametrosEnUso.class)
 @EnableConfigurationProperties(CatalogoParametrosProviderProperties.class)
 public class CatalogoParametrosAdapterConfiguration {
 
@@ -42,6 +43,7 @@ public class CatalogoParametrosAdapterConfiguration {
 
     /** Tambien es el unico {@code ParameterValueRetentionPort}: retiene el ultimo valor valido si la BD rechaza el del Catalogo. */
     @Bean(ParametroConValorPorDefectoConfiguration.DELEGADO)
+    @ConditionalOnProperty(prefix = "app.adapters.parameter-catalog", name = "provider", havingValue = "catalogoparametros")
     public CatalogoParametrosHttpParameterCatalogAdapter parameterCatalogPort(final CatalogoParametrosProviderProperties properties,
                                                      final CatalogoParametrosTokenProvider tokenProvider,
                                                      final ObjectProvider<Clock> clockProvider) {

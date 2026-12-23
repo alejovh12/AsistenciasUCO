@@ -217,18 +217,35 @@ class CatalogoParametrosEventListenerTest {
     }
 
     @Test
-    void la_reconciliacion_de_arranque_corre_una_vez_y_un_fallo_no_tumba_el_listener() {
+    void la_reconciliacion_de_arranque_se_reintenta_hasta_que_el_catalogo_responde() {
         when(builder.subscribeAsync()).thenReturn(new CompletableFuture<>());
         when(sincronizacion.reconciliarTodo()).thenThrow(new IllegalStateException("catalogo caido"))
                 .thenReturn(new ResumenSincronizacion(3, 1, 2, 0, 0, 0, 0));
         final var l = listener(true);
 
         l.start();
-        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> verify(sincronizacion).reconciliarTodo());
-        assertEquals(0, l.ultimaSincronizacionEpochSegundos());
-
-        l.reconciliar();
-        assertTrue(l.ultimaSincronizacionEpochSegundos() > 0);
+        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(5)).until(() -> l.ultimaSincronizacionEpochSegundos() > 0);
+        assertTrue(l.isRunning());
+        verify(sincronizacion, times(2)).reconciliarTodo();
         l.stop();
+    }
+
+    @Test
+    void conectado_exige_suscripcion_y_broker_presente() {
+        final Consumer<String> consumidor = mock(Consumer.class);
+        when(consumidor.closeAsync()).thenReturn(CompletableFuture.completedFuture(null));
+        when(consumidor.isConnected()).thenReturn(true, false);
+        final var pendiente = new CompletableFuture<Consumer<String>>();
+        when(builder.subscribeAsync()).thenReturn(pendiente);
+        final var l = listener(false);
+
+        assertFalse(l.estaConectado());
+        l.start();
+        assertFalse(l.estaConectado());
+        pendiente.complete(consumidor);
+        assertTrue(l.estaConectado());
+        assertFalse(l.estaConectado());
+        l.stop();
+        assertFalse(l.estaConectado());
     }
 }

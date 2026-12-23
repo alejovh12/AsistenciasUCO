@@ -329,4 +329,19 @@ class SincronizarParametrosCatalogoUseCaseImplTest {
 
         verify(retencion).retenerValorValido("RED", "CIDRS_CAMPUS", "no-es-un-cidr", "127.0.0.1/32");
     }
+
+    /** PB-02: leyendo de la BD, la cache se vence despues de guardar; si no, podria quedarse con el valor viejo. */
+    @Test
+    void un_cambio_aplicado_vence_la_cache_despues_de_guardar_y_uno_sin_cambios_no() {
+        when(fuente.obtener("G.K")).thenReturn(Optional.of(new ParametroExterno("G", "K", "v")));
+        repositorioResponde(ResultadoSincronizacion.APLICADO);
+        useCase.procesarAviso(aviso("pb1", "ParameterUpdated", "G.K"));
+        final var orden = org.mockito.Mockito.inOrder(repositorio, invalidacion);
+        orden.verify(repositorio).sincronizarParametroExterno(anyString(), anyString(), any(), any(), any(), any());
+        orden.verify(invalidacion).invalidateParameter("G", "K");
+
+        repositorioResponde(ResultadoSincronizacion.SIN_CAMBIOS);
+        useCase.procesarAviso(aviso("pb2", "ParameterUpdated", "G.K"));
+        verify(invalidacion, org.mockito.Mockito.times(1)).invalidateParameter("G", "K");
+    }
 }

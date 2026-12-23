@@ -161,9 +161,13 @@ public class SincronizarMensajesCatalogoUseCaseImpl implements SincronizarMensaj
     }
 
     private ResultadoSincronizacion guardar(final MensajeExterno mensaje, final String idAviso, final String tipoEvento) {
-        invalidacion.invalidateMessage(mensaje.codigoCanonico());
-        final ResultadoSincronizacion resultado = repositorio.sincronizarMensajeUsuario(mensaje.codigoCanonico(),
-                mensaje.contenido());
+        final ResultadoSincronizacion resultado;
+        try {
+            resultado = repositorio.sincronizarMensajeUsuario(mensaje.codigoCanonico(), mensaje.contenido());
+        } finally {
+            // PB-02: se vence despues de guardar; antes, una lectura simultanea de la BD volveria a dejar el texto viejo en cache.
+            invalidacion.invalidateMessage(mensaje.codigoCanonico());
+        }
         if (resultado == ResultadoSincronizacion.ACTUALIZADO) {
             realtime.publish(RealtimeEvent.of(EVENTO_REALTIME, Map.of(
                     "code", mensaje.codigoCanonico(),

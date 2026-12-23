@@ -16,6 +16,8 @@ import co.edu.uco.asistenciasuco.infrastructure.config.properties.providers.Mess
 import co.edu.uco.asistenciasuco.infrastructure.config.properties.providers.MessageUcoLabServiceIdentityProperties;
 import co.edu.uco.messageucolab.client.api.MessageReader;
 import co.edu.uco.messageucolab.client.http.MessageUcoLabAccessTokenProvider;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.binder.MeterBinder;
 import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.api.PulsarClientException;
 import org.slf4j.Logger;
@@ -24,6 +26,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -32,7 +35,8 @@ import java.time.Clock;
 import java.time.Duration;
 
 /**
- * INT-003: composition root de MessageUcoLab 0.3.0 (solo con {@code app.adapters.message-catalog.provider=messageucolab}).
+ * INT-003: composition root de MessageUcoLab 0.3.0 (con {@code app.adapters.message-catalog.provider=messageucolab}
+ * o, leyendo de la BD, con {@code app.adapters.message-catalog.sync-enabled=true}).
  *
  * <ul>
  *   <li>{@link MessageUcoLabAccessTokenProvider}: token de la identidad de servicio del backend. El starter 0.1.3 usa este
@@ -43,8 +47,8 @@ import java.time.Duration;
  * </ul>
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = "app.adapters.message-catalog", name = "provider", havingValue = "messageucolab")
-@EnableConfigurationProperties({MessageUcoLabServiceIdentityProperties.class, MessageUcoLabEventsProperties.class})
+@Conditional(MessageUcoLabEnUso.class)
+@EnableConfigurationProperties({MessageUcoLabProviderProperties.class, MessageUcoLabServiceIdentityProperties.class, MessageUcoLabEventsProperties.class})
 public class MessageUcoLabSincronizacionConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MessageUcoLabSincronizacionConfiguration.class);
@@ -88,7 +92,7 @@ public class MessageUcoLabSincronizacionConfiguration {
      * {@code MessageUcoLabEventsProperties}). La condicion de los avisos va en cada bean.</p>
      */
     @Configuration(proxyBeanMethods = false)
-    @ConditionalOnProperty(prefix = "app.adapters.message-catalog", name = "provider", havingValue = "messageucolab")
+    @Conditional(MessageUcoLabEnUso.class)
     static class Eventos {
 
         @Bean(destroyMethod = "close")
@@ -117,6 +121,18 @@ public class MessageUcoLabSincronizacionConfiguration {
                     eventos.topicFor(identidad.clientId()),
                     eventos.subscriptionName(),
                     eventos.reconcileOnStartup());
+        }
+
+        /** PB-02: 1 con la suscripcion conectada y 0 sin ella; en 0 la BD conserva los ultimos valores, pero no recibe cambios. */
+        @Bean
+        @ConditionalOnProperty(prefix = "app.providers.messageucolab.events", name = "enabled", havingValue = "true",
+                matchIfMissing = true)
+        MeterBinder mensajesEventosConectadosMetrica(final MessageUcoLabEventListener listener) {
+            return registro -> Gauge.builder("catalogo_eventos_conectado", listener, l -> l.estaConectado() ? 1 : 0)
+                    .description("Suscripcion a los eventos del catalogo externo conectada (1) o no (0)")
+                    .tag("catalogo", "mensajes")
+                    .strongReference(true)
+                    .register(registro);
         }
     }
 }

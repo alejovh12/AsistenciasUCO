@@ -7,6 +7,20 @@ package co.edu.uco.asistenciasuco.application.secondaryports.catalog;
  */
 public interface ParameterValueRetentionPort {
 
+    /** Sin proveedor que retenga: el valor rechazado no esta en ninguna cache de este proceso (por ejemplo, se lee de la BD). */
+    ParameterValueRetentionPort NINGUNA = new ParameterValueRetentionPort() {
+
+        @Override
+        public void retenerValorValido(final String grupo, final String clave, final String valorRechazado, final String valorVigente) {
+            // nada que retener: la BD ya conserva el ultimo valor valido
+        }
+
+        @Override
+        public void liberar(final String grupo, final String clave) {
+            // nada que liberar
+        }
+    };
+
     /**
      * Retiene el valor valido de un parametro cuyo valor externo la BD rechazo.
      *

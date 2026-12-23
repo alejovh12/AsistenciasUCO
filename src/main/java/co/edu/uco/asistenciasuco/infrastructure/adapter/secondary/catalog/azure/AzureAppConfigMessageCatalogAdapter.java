@@ -1,6 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.azure;
 
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.InvalidableMessageCatalog;
 import com.azure.core.exception.ResourceNotFoundException;
 import com.azure.data.appconfiguration.ConfigurationClient;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
@@ -27,7 +28,7 @@ import java.util.Optional;
  * <p>Incorpora una caché acotada en memoria (Caffeine) para evitar el consumo recurrente de cuota
  * en la nube.</p>
  */
-public class AzureAppConfigMessageCatalogAdapter implements MessageCatalogPort {
+public class AzureAppConfigMessageCatalogAdapter implements MessageCatalogPort, InvalidableMessageCatalog {
 
     private static final String LABEL_ES = "es";
     private static final String USER_PREFIX = "messages:user:";
@@ -133,6 +134,7 @@ public class AzureAppConfigMessageCatalogAdapter implements MessageCatalogPort {
     /**
      * Invalida un mensaje específico por su código de negocio.
      */
+    @Override
     public void invalidateMessage(final String code) {
         if (code != null && !code.isBlank()) {
             final String cleanCode = code.trim();
@@ -144,6 +146,7 @@ public class AzureAppConfigMessageCatalogAdapter implements MessageCatalogPort {
     /**
      * Invalida todas las entradas en memoria.
      */
+    @Override
     public void invalidateAll() {
         userMessageCache.invalidateAll();
         technicalMessageCache.invalidateAll();

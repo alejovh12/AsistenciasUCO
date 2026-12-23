@@ -199,6 +199,12 @@ public class CatalogoParametrosEventListener implements SmartLifecycle {
         return ultimaSincronizacion.get();
     }
 
+    /** {@code true} si la suscripcion existe y el broker sigue conectado (lo usa la metrica {@code catalogo_eventos_conectado}). */
+    public boolean estaConectado() {
+        final CompletableFuture<Consumer<String>> actual = consumer.get();
+        return actual != null && actual.isDone() && !actual.isCompletedExceptionally() && actual.join().isConnected();
+    }
+
     void recibir(final Consumer<String> origen, final Message<String> mensaje) {
         if (procesar(mensaje.getValue())) {
             origen.acknowledgeAsync(mensaje);
@@ -246,13 +252,25 @@ public class CatalogoParametrosEventListener implements SmartLifecycle {
     }
 
     void reconciliar() {
+        reconciliar(1);
+    }
+
+    /** Si el catalogo externo no responde se reintenta con espera creciente: sin esta copia la BD quedaria con valores viejos. */
+    private void reconciliar(final int intento) {
         CorrelationIdContext.set(UUID.randomUUID());
         try {
             registrarValores(sincronizacion.reconciliarTodo());
             ultimaSincronizacion.set(Instant.now().getEpochSecond());
         } catch (final RuntimeException e) {
-            LOGGER.warn("La reconciliacion inicial con el Catalogo de Parametros fallo; se sigue con cache y BD. causa={}",
-                    e.getClass().getSimpleName());
+            LOGGER.warn("La reconciliacion inicial con el Catalogo de Parametros fallo; se sigue con cache y BD. intento={}, causa={}",
+                    intento, e.getClass().getSimpleName());
+            if (running.get()) {
+                CompletableFuture.delayedExecutor(esperaAntesDelIntento(intento).toMillis(), TimeUnit.MILLISECONDS).execute(() -> {
+                    if (running.get()) {
+                        reconciliar(intento + 1);
+                    }
+                });
+            }
         } finally {
             CorrelationIdContext.clear();
         }
