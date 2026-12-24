@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.8</version>
+        <version>4.0.10</version>
         <relativePath/>
     </parent>
     <groupId>co.edu.uco.asistenciasuco</groupId>
@@ -31,8 +31,8 @@
         <!-- Trivy SEC-002: align ALL embedded Tomcat modules on the patched 11.0.x line. -->
         <tomcat.version>11.0.29</tomcat.version>
         <!-- SEC-002: two independent Jackson API generations, aligned through Boot's own BOM properties. -->
-        <jackson-2-bom.version>2.21.7</jackson-2-bom.version>
-        <jackson-bom.version>3.1.7</jackson-bom.version>
+        <jackson-2-bom.version>2.21.8</jackson-2-bom.version>
+        <jackson-bom.version>3.1.8</jackson-bom.version>
         <jacoco.version>0.8.15</jacoco.version>
         <swagger-parser.version>2.1.46</swagger-parser.version>
         <resilience4j.version>2.4.0</resilience4j.version>
@@ -275,7 +275,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- SEC-BASELINE-020: Boot 4.0.8 arrastra amqp-client 5.27.1; fijar 5.34.0 corrige los HIGH reportados por Trivy. -->
+            <!-- SEC-BASELINE-020: Boot 4.0.10 arrastra amqp-client 5.27.1; fijar 5.34.0 corrige los HIGH reportados por Trivy. -->
             <dependency>
                 <groupId>com.rabbitmq</groupId>
                 <artifactId>amqp-client</artifactId>
