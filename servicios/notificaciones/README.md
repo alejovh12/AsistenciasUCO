@@ -16,7 +16,7 @@ prueba y estado del canal).
 |---|---|
 | `Guia-integracion-Notificaciones.md` | Contrato de uso para cualquier aplicación cliente (autenticación, idempotencia, errores, plantillas, límites). |
 | `contrato/openapi-notificaciones.yaml` + `.sha256` | Contrato OpenAPI 3.0 congelado (WORM). Una prueba del servicio verifica que las rutas coincidan y que el hash corresponda. |
-| `notificaciones-uco/` | Código del servicio: Spring Boot 4.0.8 / Java 25, hexagonal, JPA + Flyway sobre SQL Server, SMTP con Jakarta Mail, Maven Wrapper, `Dockerfile` y pruebas. |
+| `notificaciones-uco/` | Código del servicio: Spring Boot 4.0.10 / Java 25, hexagonal, JPA + Flyway sobre SQL Server, SMTP con Jakarta Mail, Maven Wrapper, `Dockerfile` y pruebas. |
 | `notificaciones-local/` | Kit de laboratorio: `compose.yaml`, `.env.example`, `scripts/crear-bd.ps1` y su README. |
 
 ## Arquitectura (resumen)
