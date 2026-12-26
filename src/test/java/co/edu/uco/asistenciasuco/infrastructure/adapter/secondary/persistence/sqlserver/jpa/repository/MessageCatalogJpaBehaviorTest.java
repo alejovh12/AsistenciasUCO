@@ -101,4 +101,19 @@ class MessageCatalogJpaBehaviorTest {
                 () -> catalog.getUserMessage("ERR_1"));
         assertInstanceOf(PersistenceException.class, error.getCause());
     }
+
+    @Test
+    void tras_invalidar_se_vuelve_a_leer_de_la_bd() {
+        final TypedQuery<String> query = queryReturning(List.of());
+        when(query.getResultList()).thenReturn(List.of("viejo"), List.of("nuevo"), List.of("otro"));
+        final MessageCatalogJpaRepository catalog = new MessageCatalogJpaRepository(manager);
+        assertEquals("viejo", catalog.getUserMessage("VAL_001"));
+        catalog.invalidateMessage(null);
+        catalog.invalidateMessage(" ");
+        assertEquals("viejo", catalog.getUserMessage("VAL_001"));
+        catalog.invalidateMessage(" VAL_001 ");
+        assertEquals("nuevo", catalog.getUserMessage("VAL_001"));
+        catalog.invalidateAll();
+        assertEquals("otro", catalog.getUserMessage("VAL_001"));
+    }
 }

@@ -20,10 +20,10 @@ class ParametrosAdminWiringConfigurationTest {
     @Test
     void cablea_los_tres_casos_de_uso_y_la_capacidad_segun_el_proveedor() {
         final ParametroAdminRepositoryPort repositorio = mock(ParametroAdminRepositoryPort.class);
-        final var capacidad = config.parametroEdicionCapacidadPort("sqlserver");
+        final var capacidad = config.parametroEdicionCapacidadPort("sqlserver", false);
 
         assertTrue(capacidad.admiteEdicion());
-        assertFalse(config.parametroEdicionCapacidadPort("azure_appconfig").admiteEdicion());
+        assertFalse(config.parametroEdicionCapacidadPort("azure_appconfig", false).admiteEdicion());
         assertInstanceOf(ConsultarParametrosUseCaseImpl.class, config.consultarParametrosInputPort(repositorio, capacidad));
         assertInstanceOf(ActualizarParametroUseCaseImpl.class,
                 config.actualizarParametroInputPort(repositorio, capacidad, mock(CatalogInvalidationPort.class),

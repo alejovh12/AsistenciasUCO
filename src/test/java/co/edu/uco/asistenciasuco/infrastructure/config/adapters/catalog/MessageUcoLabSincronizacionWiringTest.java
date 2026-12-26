@@ -125,4 +125,24 @@ class MessageUcoLabSincronizacionWiringTest {
                     assertTrue(context.getBeansOfType(MessageUcoLabServiceIdentityTokenProvider.class).isEmpty());
                 });
     }
+
+    /** PB-02: se lee de la BD y los avisos la mantienen al dia; el proveedor MessageUcoLab no se registra. */
+    @Test
+    void con_la_bd_como_proveedor_y_sync_activo_registra_los_avisos_pero_no_el_proveedor_externo() {
+        runner.withPropertyValues(BASE).withPropertyValues(
+                        "app.adapters.message-catalog.provider=sqlserver",
+                        "app.adapters.message-catalog.sync-enabled=true",
+                        "app.providers.messageucolab.events.service-url=pulsar://127.0.0.1:1",
+                        "app.providers.messageucolab.events.reconcile-on-startup=false")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    assertInstanceOf(MessageUcoLabServiceIdentityTokenProvider.class, context.getBean(MessageUcoLabAccessTokenProvider.class));
+                    assertNotNull(context.getBean(SincronizarMensajesCatalogoUseCase.class));
+                    assertTrue(context.getBean(MessageUcoLabEventListener.class).isRunning());
+                    assertTrue(context.getBeansOfType(co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort.class).isEmpty());
+                    final var registro = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+                    context.getBean(io.micrometer.core.instrument.binder.MeterBinder.class).bindTo(registro);
+                    assertEquals(0, registro.get("catalogo_eventos_conectado").tag("catalogo", "mensajes").gauge().value());
+                });
+    }
 }

@@ -1,6 +1,7 @@
 package co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.messageucolab;
 
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.InvalidableMessageCatalog;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.azure.AzureAppConfigMessageCatalogAdapter;
 import co.edu.uco.messageucolab.client.api.MessageReader;
 import co.edu.uco.messageucolab.client.api.exception.MessageClientResponseException;
@@ -37,7 +38,7 @@ import java.util.regex.Matcher;
  *       volver a llamar, para que cada mensaje no espere de nuevo. Un 4xx es del mensaje, no del componente, y no la abre.</li>
  * </ul>
  */
-public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
+public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort, InvalidableMessageCatalog {
 
     /** Tras un fallo del componente no se le vuelve a consultar antes de este lapso. */
     static final Duration GRACIA_TRAS_FALLO = Duration.ofSeconds(10);
@@ -116,6 +117,7 @@ public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
     }
 
     /** Invalida la cache local de MessageUcoLab y la del fallback Azure. */
+    @Override
     public void invalidateMessage(final String code) {
         if (cache != null && code != null) {
             cache.invalidate(code.trim());
@@ -125,6 +127,7 @@ public class MessageUcoLabMessageCatalogAdapter implements MessageCatalogPort {
         }
     }
 
+    @Override
     public void invalidateAll() {
         if (cache != null) {
             cache.invalidateAll();

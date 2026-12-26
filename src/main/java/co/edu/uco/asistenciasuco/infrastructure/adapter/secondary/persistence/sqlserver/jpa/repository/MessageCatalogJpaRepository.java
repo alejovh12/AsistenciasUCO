@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.util.List;
 
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.InvalidableMessageCatalog;
 import java.text.MessageFormat;
 import java.util.Objects;
 import java.util.Optional;
@@ -27,7 +28,7 @@ import java.util.regex.Matcher;
  */
 @Repository
 @ConditionalOnProperty(prefix = "app.adapters.message-catalog", name = "provider", havingValue = "sqlserver", matchIfMissing = true)
-public class MessageCatalogJpaRepository implements MessageCatalogPort {
+public class MessageCatalogJpaRepository implements MessageCatalogPort, InvalidableMessageCatalog {
 
     static final String HQL_MENSAJE_USUARIO = "select m.contenido from UvMensajeUsuarioEntity m where m.codigo = :codigo";
     static final String HQL_MENSAJE_TECNICO = "select m.contenido from UvMensajeTecnicoEntity m where m.codigo = :codigo";
@@ -85,6 +86,20 @@ public class MessageCatalogJpaRepository implements MessageCatalogPort {
         } catch (final Exception e) {
             throw new MessageCatalogException("Error al consultar mensaje de usuario para el codigo: " + code, e);
         }
+    }
+
+    @Override
+    public void invalidateMessage(final String code) {
+        if (code != null && !code.isBlank()) {
+            userMessageCache.invalidar(code.trim());
+            technicalMessageCache.invalidar(code.trim());
+        }
+    }
+
+    @Override
+    public void invalidateAll() {
+        userMessageCache.invalidarTodo();
+        technicalMessageCache.invalidarTodo();
     }
 
     private Optional<String> findTechnicalMessage(final String code) {

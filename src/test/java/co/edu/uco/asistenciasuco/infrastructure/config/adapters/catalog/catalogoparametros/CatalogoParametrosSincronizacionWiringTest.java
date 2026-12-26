@@ -107,4 +107,35 @@ class CatalogoParametrosSincronizacionWiringTest {
             assertTrue(context.getBeansOfType(SincronizarParametrosCatalogoUseCase.class).isEmpty());
         });
     }
+
+    /** PB-02: se lee de la BD y los eventos la mantienen al dia; el proveedor HTTP no se registra (habria dos catalogos). */
+    @Test
+    void con_la_bd_como_proveedor_y_sync_activo_registra_los_eventos_pero_no_el_proveedor_externo() {
+        runner.withPropertyValues(BASE).withPropertyValues(
+                        "app.adapters.parameter-catalog.provider=sqlserver",
+                        "app.adapters.parameter-catalog.sync-enabled=true",
+                        "app.providers.catalogo-parametros.events.service-url=pulsar://127.0.0.1:1",
+                        "app.providers.catalogo-parametros.events.reconcile-on-startup=false")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    assertNotNull(context.getBean(SincronizarParametrosCatalogoUseCase.class));
+                    assertTrue(context.getBean(CatalogoParametrosEventListener.class).isRunning());
+                    assertTrue(context.getBeansOfType(co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort.class).isEmpty());
+                    final MeterRegistry registro = context.getBean(MeterRegistry.class);
+                    context.getBeansOfType(io.micrometer.core.instrument.binder.MeterBinder.class).values().forEach(b -> b.bindTo(registro));
+                    assertEquals(0, registro.get("catalogo_eventos_conectado").tag("catalogo", "parametros").gauge().value());
+                });
+    }
+
+    @Test
+    void sync_activo_con_azure_no_registra_nada() {
+        runner.withPropertyValues(BASE).withPropertyValues(
+                        "app.adapters.parameter-catalog.provider=azure_appconfig",
+                        "app.adapters.parameter-catalog.sync-enabled=true")
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    assertTrue(context.getBeansOfType(SincronizarParametrosCatalogoUseCase.class).isEmpty());
+                    assertTrue(context.getBeansOfType(PulsarClient.class).isEmpty());
+                });
+    }
 }

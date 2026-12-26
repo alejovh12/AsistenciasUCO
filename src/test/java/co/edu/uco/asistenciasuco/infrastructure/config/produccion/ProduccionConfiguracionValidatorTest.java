@@ -233,4 +233,15 @@ class ProduccionConfiguracionValidatorTest {
 
         org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> resultado.errores().add("x"));
     }
+
+    @Test
+    void laBdAlDiaPorEventosExigeLosEventosYSoloAplicaConSqlserver() {
+        final MockEnvironment env = completo().withProperty("app.adapters.parameter-catalog.sync-enabled", "true")
+                .withProperty("app.adapters.message-catalog.sync-enabled", "true");
+        assertThat(validar(env).errores()).isEmpty();
+        assertThat(validar(env.withProperty("app.providers.messageucolab.events.enabled", "false")).errores())
+                .anyMatch(e -> e.contains("message-catalog.sync-enabled"));
+        assertThat(validar(env.withProperty("app.adapters.parameter-catalog.provider", "catalogoparametros")).advertencias())
+                .anyMatch(a -> a.contains("parameter-catalog.sync-enabled"));
+    }
 }
