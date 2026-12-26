@@ -10,13 +10,16 @@ import co.edu.uco.asistenciasuco.application.secondaryports.repository.Parametro
 import co.edu.uco.asistenciasuco.infrastructure.adapter.primary.messaging.catalogoparametros.CatalogoParametrosEventListener;
 import co.edu.uco.asistenciasuco.infrastructure.config.properties.providers.CatalogoParametrosEventsProperties;
 import co.edu.uco.asistenciasuco.infrastructure.config.properties.providers.CatalogoParametrosProviderProperties;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.binder.MeterBinder;
 import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.api.PulsarClientException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -25,8 +28,8 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 /**
- * INT-004: composition root de la sincronizacion de parametros del Catalogo de Parametros (solo con
- * {@code app.adapters.parameter-catalog.provider=catalogoparametros}).
+ * INT-004: composition root de la sincronizacion de parametros del Catalogo de Parametros (con
+ * {@code app.adapters.parameter-catalog.provider=catalogoparametros} o, leyendo de la BD, con {@code sync-enabled=true}).
  *
  * <ul>
  *   <li>Caso de uso que relee por M2M, invalida la cache y copia el valor en la BD (unico camino de escritura:
@@ -36,7 +39,7 @@ import java.util.concurrent.TimeUnit;
  * </ul>
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = "app.adapters.parameter-catalog", name = "provider", havingValue = "catalogoparametros")
+@Conditional(CatalogoParametrosEnUso.class)
 @EnableConfigurationProperties({CatalogoParametrosProviderProperties.class, CatalogoParametrosEventsProperties.class})
 public class CatalogoParametrosSincronizacionConfiguration {
 
@@ -45,13 +48,14 @@ public class CatalogoParametrosSincronizacionConfiguration {
             final ParameterCatalogSourcePort fuente,
             final ParametroCatalogoRepositoryPort repositorio,
             final CatalogInvalidationPort invalidacion,
-            final ParameterValueRetentionPort retencion,
+            final ObjectProvider<ParameterValueRetentionPort> retencion,
             final CatalogoParametrosProviderProperties properties,
             final ObjectProvider<Clock> clockProvider,
             final ObjectProvider<SincronizacionExternaAuditPort> auditoria
     ) {
         return new SincronizarParametrosCatalogoUseCaseImpl(fuente, repositorio, invalidacion, properties.separador(),
-                properties.applicationId(), properties.environmentId(), clockProvider.getIfAvailable(Clock::systemUTC), retencion,
+                properties.applicationId(), properties.environmentId(), clockProvider.getIfAvailable(Clock::systemUTC),
+                retencion.getIfAvailable(() -> ParameterValueRetentionPort.NINGUNA),
                 auditoria.getIfAvailable(() -> SincronizacionExternaAuditPort.NINGUNO));
     }
 
@@ -60,7 +64,7 @@ public class CatalogoParametrosSincronizacionConfiguration {
      * la condicion del provider. La condicion de los eventos va en cada bean.
      */
     @Configuration(proxyBeanMethods = false)
-    @ConditionalOnProperty(prefix = "app.adapters.parameter-catalog", name = "provider", havingValue = "catalogoparametros")
+    @Conditional(CatalogoParametrosEnUso.class)
     static class Eventos {
 
         @Bean(destroyMethod = "close")
@@ -99,6 +103,18 @@ public class CatalogoParametrosSincronizacionConfiguration {
         CatalogoParametrosEventsHealthIndicator catalogoParametrosEventosHealthIndicator(
                 final CatalogoParametrosEventListener listener) {
             return new CatalogoParametrosEventsHealthIndicator(listener);
+        }
+
+        /** PB-02: 1 con la suscripcion conectada y 0 sin ella; en 0 la BD conserva los ultimos valores, pero no recibe cambios. */
+        @Bean
+        @ConditionalOnProperty(prefix = "app.providers.catalogo-parametros.events", name = "enabled", havingValue = "true",
+                matchIfMissing = true)
+        MeterBinder parametrosEventosConectadosMetrica(final CatalogoParametrosEventListener listener) {
+            return registro -> Gauge.builder("catalogo_eventos_conectado", listener, l -> l.estaConectado() ? 1 : 0)
+                    .description("Suscripcion a los eventos del catalogo externo conectada (1) o no (0)")
+                    .tag("catalogo", "parametros")
+                    .strongReference(true)
+                    .register(registro);
         }
     }
 }

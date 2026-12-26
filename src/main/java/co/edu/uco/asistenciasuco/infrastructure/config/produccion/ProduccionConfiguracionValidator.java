@@ -86,8 +86,22 @@ public final class ProduccionConfiguracionValidator {
         if (usaAzure && esVacio("app.providers.azure-appconfig.endpoint")) {
             errores.add("Falta app.providers.azure-appconfig.endpoint (AZURE_APPCONFIG_ENDPOINT): lo exige el proveedor o la contingencia azure.");
         }
+        sincronizacion("app.adapters.parameter-catalog.sync-enabled", parametros, "app.providers.catalogo-parametros.events.enabled");
+        sincronizacion("app.adapters.message-catalog.sync-enabled", mensajes, "app.providers.messageucolab.events.enabled");
         if ("none".equals(contingencia)) {
             advertencias.add("app.providers.messageucolab.fallback=none: si MessageUcoLab falla, el usuario ve el codigo y no el texto.");
+        }
+    }
+
+    /** PB-02: con {@code sync-enabled} la BD solo se mantiene al dia si es el proveedor y los eventos del catalogo estan activos. */
+    private void sincronizacion(final String propiedad, final String proveedor, final String eventos) {
+        if (!"true".equalsIgnoreCase(valor(propiedad, "false").trim())) {
+            return;
+        }
+        if (!"sqlserver".equals(proveedor)) {
+            advertencias.add(propiedad + "=true solo aplica con el proveedor sqlserver; con " + proveedor + " no tiene efecto.");
+        } else if ("false".equalsIgnoreCase(valor(eventos, "true").trim())) {
+            errores.add(propiedad + "=true exige " + eventos + "=true: sin eventos la BD no recibe los cambios del catalogo.");
         }
     }
 

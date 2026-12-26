@@ -190,4 +190,21 @@ class SincronizarMensajesCatalogoUseCaseImplTest {
         useCase.procesarAviso(new AvisoCambioMensaje("id-0", "MessageUpdated", "MSG_X"));
         verify(fuente, times(SincronizarMensajesCatalogoUseCaseImpl.MAX_AVISOS_RECORDADOS + 2)).obtener("MSG_X");
     }
+
+    /** PB-02: leyendo de la BD, la cache se vence despues de guardar y antes de avisar a las pantallas; tambien si guardar falla. */
+    @Test
+    void la_cache_se_vence_despues_de_guardar_y_antes_de_avisar() {
+        when(fuente.obtener("MSG_VAL001")).thenReturn(Optional.of(new MensajeExterno("VAL_001", "Texto nuevo")));
+        when(repositorio.sincronizarMensajeUsuario("VAL_001", "Texto nuevo")).thenReturn(ResultadoSincronizacion.ACTUALIZADO)
+                .thenThrow(new IllegalStateException("BD caida"));
+        useCase.procesarAviso(new AvisoCambioMensaje("pb1", "MessageUpdated", "MSG_VAL001"));
+        final var orden = org.mockito.Mockito.inOrder(repositorio, invalidacion, realtime);
+        orden.verify(repositorio).sincronizarMensajeUsuario("VAL_001", "Texto nuevo");
+        orden.verify(invalidacion).invalidateMessage("VAL_001");
+        orden.verify(realtime).publish(org.mockito.ArgumentMatchers.any());
+
+        final var otro = new AvisoCambioMensaje("pb2", "MessageUpdated", "MSG_VAL001");
+        assertThrows(IllegalStateException.class, () -> useCase.procesarAviso(otro));
+        verify(invalidacion, times(2)).invalidateMessage("VAL_001");
+    }
 }

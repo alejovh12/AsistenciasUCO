@@ -52,4 +52,26 @@ class ParametroEdicionCapacidadAdapterTest {
 
         org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> invalidacion.invalidateParameter("A", "B"));
     }
+
+    @Test
+    void con_la_bd_al_dia_por_eventos_manda_el_catalogo_y_no_se_edita_aqui() {
+        assertFalse(new ParametroEdicionCapacidadAdapter("sqlserver", true).admiteEdicion());
+        assertTrue(new ParametroEdicionCapacidadAdapter("sqlserver", false).admiteEdicion());
+    }
+
+    interface MensajesInvalidable extends MessageCatalogPort, co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.InvalidableMessageCatalog {
+    }
+
+    @Test
+    void la_invalidacion_llega_a_cualquier_proveedor_de_mensajes_invalidable() {
+        final MensajesInvalidable mensajes = mock(MensajesInvalidable.class);
+        final CatalogInvalidationPort invalidacion = new CompositeCatalogInvalidationAdapter(mock(ParameterCatalogPort.class), mensajes,
+                mock(SecretVaultPort.class));
+
+        invalidacion.invalidateMessage("VAL_001");
+        invalidacion.invalidateAll();
+
+        verify(mensajes).invalidateMessage("VAL_001");
+        verify(mensajes).invalidateAll();
+    }
 }

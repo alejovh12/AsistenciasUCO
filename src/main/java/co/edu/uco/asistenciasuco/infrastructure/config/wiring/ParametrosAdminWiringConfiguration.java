@@ -21,8 +21,9 @@ public class ParametrosAdminWiringConfiguration {
 
     @Bean
     public ParametroEdicionCapacidadPort parametroEdicionCapacidadPort(
-            @Value("${app.adapters.parameter-catalog.provider:sqlserver}") final String proveedor) {
-        return new ParametroEdicionCapacidadAdapter(proveedor);
+            @Value("${app.adapters.parameter-catalog.provider:sqlserver}") final String proveedor,
+            @Value("${app.adapters.parameter-catalog.sync-enabled:false}") final boolean sincronizadoPorEventos) {
+        return new ParametroEdicionCapacidadAdapter(proveedor, sincronizadoPorEventos);
     }
 
     @Bean

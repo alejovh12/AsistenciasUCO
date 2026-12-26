@@ -234,4 +234,27 @@ class MessageUcoLabEventListenerTest {
         assertThrows(NullPointerException.class, () -> new MessageUcoLabEventListener(client, puerto, mapper, null, "s", false));
         assertThrows(NullPointerException.class, () -> new MessageUcoLabEventListener(client, puerto, mapper, TOPIC, null, false));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void la_reconciliacion_se_reintenta_y_conectado_refleja_el_broker() {
+        final org.apache.pulsar.client.api.ConsumerBuilder<String> constructor =
+                mock(org.apache.pulsar.client.api.ConsumerBuilder.class, org.mockito.Mockito.RETURNS_SELF);
+        final Consumer<String> suscrito = mock(Consumer.class);
+        when(suscrito.isConnected()).thenReturn(true, false);
+        when(suscrito.closeAsync()).thenReturn(java.util.concurrent.CompletableFuture.completedFuture(null));
+        org.mockito.Mockito.doReturn(constructor).when(client).newConsumer(any());
+        org.mockito.Mockito.doReturn(java.util.concurrent.CompletableFuture.completedFuture(suscrito)).when(constructor).subscribeAsync();
+        when(puerto.reconciliarTodo()).thenThrow(new IllegalStateException("catalogo caido")).thenReturn(ResumenSincronizacion.vacio());
+        final var listener = new MessageUcoLabEventListener(client, puerto, JsonMapper.builder().build(), TOPIC, "asistencias", true,
+                java.time.Duration.ofMillis(5));
+
+        assertFalse(listener.estaConectado());
+        listener.start();
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(5))
+                .untilAsserted(() -> verify(puerto, org.mockito.Mockito.times(2)).reconciliarTodo());
+        assertTrue(listener.estaConectado());
+        assertFalse(listener.estaConectado());
+        listener.stop();
+    }
 }

@@ -4,9 +4,8 @@ import co.edu.uco.asistenciasuco.application.secondaryports.catalog.CatalogInval
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.ParameterCatalogPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.vault.SecretVaultPort;
-import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.azure.AzureAppConfigMessageCatalogAdapter;
+import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.InvalidableMessageCatalog;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.InvalidableParameterCatalog;
-import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.catalog.messageucolab.MessageUcoLabMessageCatalogAdapter;
 import co.edu.uco.asistenciasuco.infrastructure.adapter.secondary.vault.azure.AzureKeyVaultAdapter;
 
 /**
@@ -38,9 +37,7 @@ public class CompositeCatalogInvalidationAdapter implements CatalogInvalidationP
 
     @Override
     public void invalidateMessage(final String code) {
-        if (messageCatalogPort instanceof AzureAppConfigMessageCatalogAdapter adapter) {
-            adapter.invalidateMessage(code);
-        } else if (messageCatalogPort instanceof MessageUcoLabMessageCatalogAdapter adapter) {
+        if (messageCatalogPort instanceof InvalidableMessageCatalog adapter) {
             adapter.invalidateMessage(code);
         }
     }
@@ -57,9 +54,7 @@ public class CompositeCatalogInvalidationAdapter implements CatalogInvalidationP
         if (parameterCatalogPort instanceof InvalidableParameterCatalog adapter) {
             adapter.invalidateAll();
         }
-        if (messageCatalogPort instanceof AzureAppConfigMessageCatalogAdapter adapter) {
-            adapter.invalidateAll();
-        } else if (messageCatalogPort instanceof MessageUcoLabMessageCatalogAdapter adapter) {
+        if (messageCatalogPort instanceof InvalidableMessageCatalog adapter) {
             adapter.invalidateAll();
         }
         if (secretVaultPort instanceof AzureKeyVaultAdapter adapter) {
