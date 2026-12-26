@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.revisioncancelacion.common;
 
+import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.TextoAviso;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.Notificacion;
 import co.edu.uco.asistenciasuco.application.secondaryports.notification.NotificacionPort;
 import co.edu.uco.asistenciasuco.application.secondaryports.realtime.RealtimeEvent;
@@ -143,8 +144,8 @@ public final class AvisoRevisionCancelacionService {
             if (n.perfilResolutor() != null) {
                 for (final Resolutor resolutor : n.resolutores()) {
                     final Map<String, String> datos = datosPropuesta(resolutor.nombreCompleto(), n.nombreEstudiante(), n.nombreGrupo(), n.nombreAsignatura(),
-                            n.nombreDocente(), n.porcentaje() == null ? "" : n.porcentaje().toPlainString(),
-                            n.umbral() == null ? "" : n.umbral().toPlainString(), n.motivo());
+                            n.nombreDocente(), TextoAviso.porcentaje(n.porcentaje()),
+                            TextoAviso.porcentaje(n.umbral()), n.motivo());
                     enviar(new Notificacion(Notificacion.TIPO_PROPUESTA_CANCELACION, "Propuesta de cancelación por inasistencia: " + datos.get(CLAVE_ESTUDIANTE)
                             + " en " + datos.get(CLAVE_GRUPO), SALUDO_HOLA + datos.get(CLAVE_RESOLUTOR) + ". Tienes una propuesta de cancelación por inasistencia pendiente de "
                             + "resolver para " + datos.get(CLAVE_ESTUDIANTE) + " en " + datos.get(CLAVE_GRUPO) + ".",
@@ -173,10 +174,10 @@ public final class AvisoRevisionCancelacionService {
     }
 
     private static Notificacion avisoPropuesta(final DestinatarioRevision d, final String tipo) {
-        final String grupo = texto(d.nombreGrupo()) + " de " + texto(d.nombreAsignatura());
+        final String grupo = TextoAviso.grupoConAsignatura(d.nombreGrupo(), d.nombreAsignatura());
         final Map<String, String> datos = datosPropuesta(d.nombreCompleto(), d.nombreEstudiante(), d.nombreGrupo(), d.nombreAsignatura(), d.nombreDocente(),
-                d.porcentajeActual() == null ? "" : d.porcentajeActual().toPlainString(),
-                d.umbralPerdida() == null ? "" : d.umbralPerdida().toPlainString(), d.motivoDocente());
+                TextoAviso.porcentaje(d.porcentajeActual()),
+                TextoAviso.porcentaje(d.umbralPerdida()), d.motivoDocente());
         return new Notificacion(tipo, "Propuesta de cancelación por inasistencia: " + texto(d.nombreEstudiante()) + " en " + grupo,
                 SALUDO_HOLA + texto(d.nombreCompleto()) + ". El docente " + texto(d.nombreDocente()) + " propone cancelar por inasistencia a "
                         + texto(d.nombreEstudiante()) + " en " + grupo + ". Motivo: " + texto(d.motivoDocente()) + ".",
@@ -188,7 +189,7 @@ public final class AvisoRevisionCancelacionService {
         final Map<String, String> datos = new HashMap<>();
         datos.put(CLAVE_RESOLUTOR, texto(resolutor));
         datos.put(CLAVE_ESTUDIANTE, texto(estudiante));
-        datos.put(CLAVE_GRUPO, texto(grupo) + " de " + texto(asignatura));
+        datos.put(CLAVE_GRUPO, TextoAviso.grupoConAsignatura(grupo, asignatura));
         datos.put("docente", texto(docente));
         datos.put("porcentaje", porcentaje);
         datos.put("limite", limite);
@@ -197,13 +198,13 @@ public final class AvisoRevisionCancelacionService {
     }
 
     private static Notificacion avisoResolucion(final DestinatarioRevision d, final String tipo) {
-        final String grupo = texto(d.nombreGrupo()) + " de " + texto(d.nombreAsignatura());
+        final String grupo = TextoAviso.grupoConAsignatura(d.nombreGrupo(), d.nombreAsignatura());
         final Map<String, String> datos = new HashMap<>();
         datos.put("destinatario", texto(d.nombreCompleto()));
         datos.put("docente", texto(d.nombreCompleto()));
         datos.put(CLAVE_ESTUDIANTE, texto(d.nombreEstudiante()));
         datos.put(CLAVE_GRUPO, grupo);
-        datos.put("porcentaje", d.porcentajeActual() == null ? "" : d.porcentajeActual().toPlainString());
+        datos.put("porcentaje", TextoAviso.porcentaje(d.porcentajeActual()));
         datos.put("motivo", texto(d.motivoResolucion()));
         datos.put(CLAVE_RESOLUTOR, texto(d.nombreResolutor()));
         final boolean aprobada = Notificacion.TIPO_CANCELACION_APROBADA.equals(tipo);
@@ -219,7 +220,7 @@ public final class AvisoRevisionCancelacionService {
 
     /** A1 (informativo, DEC-065): el decano de la facultad del grupo se entera de la resolucion; no resuelve ni recibe el evento. */
     private static Notificacion avisoDecano(final DestinatarioRevision d, final boolean aprobada) {
-        final String grupo = texto(d.nombreGrupo()) + " de " + texto(d.nombreAsignatura());
+        final String grupo = TextoAviso.grupoConAsignatura(d.nombreGrupo(), d.nombreAsignatura());
         final String resolucion = aprobada ? "aprobó" : "rechazó";
         final Map<String, String> datos = new HashMap<>();
         datos.put("decano", texto(d.nombreCompleto()));
@@ -227,7 +228,7 @@ public final class AvisoRevisionCancelacionService {
         datos.put(CLAVE_GRUPO, grupo);
         datos.put("docente", texto(d.nombreDocente()));
         datos.put("resolucion", resolucion);
-        datos.put("porcentaje", d.porcentajeActual() == null ? "" : d.porcentajeActual().toPlainString());
+        datos.put("porcentaje", TextoAviso.porcentaje(d.porcentajeActual()));
         datos.put("motivo", texto(d.motivoResolucion()));
         datos.put(CLAVE_RESOLUTOR, texto(d.nombreResolutor()));
         return new Notificacion(Notificacion.TIPO_CANCELACION_RESUELTA_DECANO, "Cancelación por inasistencia resuelta en " + grupo,
