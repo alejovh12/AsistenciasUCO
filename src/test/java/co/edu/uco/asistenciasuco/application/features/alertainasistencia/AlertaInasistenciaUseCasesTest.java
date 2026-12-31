@@ -95,7 +95,8 @@ class AlertaInasistenciaUseCasesTest {
         verify(notificaciones).notificar(aviso.capture());
         assertEquals(Notificacion.TIPO_ALERTA_RIESGO_INASISTENCIA, aviso.getValue().tipo());
         assertEquals(USUARIO_EST, aviso.getValue().destinatarios().getFirst().idUsuario());
-        assertEquals("20.00", aviso.getValue().datos().get("limite"));
+        assertEquals("20", aviso.getValue().datos().get("limite"));
+        assertEquals("21,5", aviso.getValue().datos().get("porcentaje"));
         final ArgumentCaptor<RealtimeEvent> evento = ArgumentCaptor.forClass(RealtimeEvent.class);
         verify(realtime).publish(evento.capture());
         assertEquals("ALERTA_INASISTENCIA", evento.getValue().type());
@@ -179,15 +180,15 @@ class AlertaInasistenciaUseCasesTest {
         final var riesgo = fila("ADVERTENCIA", "ALR_010");
         final var perdida = fila("PERDIDA", "ALR_011");
         when(repositorio.consultarAlertasEstudiante(USUARIO_EST, 1, 20, false, false, null)).thenReturn(new PaginaAlertas(List.of(riesgo, perdida), 2));
-        when(mensajes.getUserMessage("ALR_010", "16.00", "Bases", "20.00")).thenReturn("Llevas 16.00% (catalogo).");
-        when(mensajes.getUserMessage("ALR_011", "16.00", "Bases", "15.00")).thenThrow(new IllegalStateException("catalogo"));
+        when(mensajes.getUserMessage("ALR_010", "16", "Bases", "20")).thenReturn("Llevas 16% (catalogo).");
+        when(mensajes.getUserMessage("ALR_011", "16", "Bases", "15")).thenThrow(new IllegalStateException("catalogo"));
 
         final PaginaAlertas pagina = useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null));
-        assertEquals("Llevas 16.00% (catalogo).", pagina.filas().get(0).mensaje());
-        assertEquals("Alcanzaste 16.00% de inasistencia en Bases (límite 15.00%). Tu docente revisará tu caso.", pagina.filas().get(1).mensaje());
+        assertEquals("Llevas 16% (catalogo).", pagina.filas().get(0).mensaje());
+        assertEquals("Alcanzaste 16% de inasistencia en Bases (límite 15%). Tu docente revisará tu caso.", pagina.filas().get(1).mensaje());
 
-        when(mensajes.getUserMessage("ALR_010", "16.00", "Bases", "20.00")).thenThrow(new IllegalStateException("catalogo"));
-        assertEquals("Llevas 16.00% de inasistencia en Bases. Si llegas al 20.00% podrías perder la asignatura.",
+        when(mensajes.getUserMessage("ALR_010", "16", "Bases", "20")).thenThrow(new IllegalStateException("catalogo"));
+        assertEquals("Llevas 16% de inasistencia en Bases. Si llegas al 20% podrías perder la asignatura.",
                 useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null)).filas().getFirst().mensaje());
     }
 
@@ -197,9 +198,9 @@ class AlertaInasistenciaUseCasesTest {
         // ADVERTENCIA cruzada con 15,50 % y hoy en 16,00 %: la columna muestra 16,00, el texto tambien.
         final var riesgo = fila("ADVERTENCIA", "ALR_010", "15.50", "16.00");
         when(repositorio.consultarAlertasEstudiante(USUARIO_EST, 1, 20, false, false, null)).thenReturn(new PaginaAlertas(List.of(riesgo), 1));
-        when(mensajes.getUserMessage("ALR_010", "16.00", "Bases", "20.00")).thenReturn("Llevas 16.00 % (vigente).");
+        when(mensajes.getUserMessage("ALR_010", "16", "Bases", "20")).thenReturn("Llevas 16 % (vigente).");
 
-        assertEquals("Llevas 16.00 % (vigente).",
+        assertEquals("Llevas 16 % (vigente).",
                 useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null)).filas().getFirst().mensaje());
     }
 
@@ -211,15 +212,15 @@ class AlertaInasistenciaUseCasesTest {
         final var perdida = fila("PERDIDA", "ALR_011", "21.05", "22.22");
         when(repositorio.consultarAlertasEstudiante(USUARIO_EST, 1, 20, false, false, null))
                 .thenReturn(new PaginaAlertas(List.of(advertenciaEnPerdida, perdida), 2));
-        when(mensajes.getUserMessage("ALR_011", "22.22", "Bases", "20.00")).thenReturn("Alcanzaste 22.22 % (limite 20.00 %).");
+        when(mensajes.getUserMessage("ALR_011", "22,22", "Bases", "20")).thenReturn("Alcanzaste 22,22 % (limite 20 %).");
 
         final PaginaAlertas pagina = useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null));
-        assertEquals("Alcanzaste 22.22 % (limite 20.00 %).", pagina.filas().get(0).mensaje());
-        assertEquals("Alcanzaste 22.22 % (limite 20.00 %).", pagina.filas().get(1).mensaje());
+        assertEquals("Alcanzaste 22,22 % (limite 20 %).", pagina.filas().get(0).mensaje());
+        assertEquals("Alcanzaste 22,22 % (limite 20 %).", pagina.filas().get(1).mensaje());
 
         // Ante la caida del catalogo, el respaldo tampoco dice "si llegas": la ADVERTENCIA en perdida usa el texto de perdida.
-        when(mensajes.getUserMessage("ALR_011", "22.22", "Bases", "20.00")).thenThrow(new IllegalStateException("catalogo"));
-        assertEquals("Alcanzaste 22.22% de inasistencia en Bases (límite 20.00%). Tu docente revisará tu caso.",
+        when(mensajes.getUserMessage("ALR_011", "22,22", "Bases", "20")).thenThrow(new IllegalStateException("catalogo"));
+        assertEquals("Alcanzaste 22,22% de inasistencia en Bases (límite 20%). Tu docente revisará tu caso.",
                 useCase.execute(new ConsultarAlertasEstudianteInputPort.Comando(USUARIO_EST, null, null, false, false, null)).filas().getFirst().mensaje());
     }
 

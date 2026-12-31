@@ -109,14 +109,14 @@ public final class AvisoAlertasInasistenciaService implements EvaluadorAlertasIn
     }
 
     private static Notificacion avisoEstudiante(final NovedadAlerta n) {
-        final String grupo = texto(n.nombreGrupo()) + " de " + texto(n.nombreAsignatura());
+        final String grupo = TextoAviso.grupoConAsignatura(n.nombreGrupo(), n.nombreAsignatura());
         final Map<String, String> datos = new HashMap<>();
         datos.put(CLAVE_ESTUDIANTE, texto(n.estudiante().nombreCompleto()));
         datos.put(CLAVE_GRUPO, grupo);
-        datos.put(CLAVE_PORCENTAJE, n.porcentaje() == null ? "" : n.porcentaje().toPlainString());
-        datos.put(CLAVE_UMBRAL, n.umbral() == null ? "" : n.umbral().toPlainString());
+        datos.put(CLAVE_PORCENTAJE, TextoAviso.porcentaje(n.porcentaje()));
+        datos.put(CLAVE_UMBRAL, TextoAviso.porcentaje(n.umbral()));
         final var limite = n.umbralPerdida() != null ? n.umbralPerdida() : n.umbral();
-        datos.put(CLAVE_LIMITE, limite == null ? "" : limite.toPlainString());
+        datos.put(CLAVE_LIMITE, TextoAviso.porcentaje(limite));
         datos.put("idAlerta", n.idAlerta().toString());
         final String asunto = "Alerta de inasistencia en " + grupo;
         final String mensaje = "Estimado(a) " + texto(n.estudiante().nombreCompleto()) + ", acumulas " + datos.get(CLAVE_PORCENTAJE)
@@ -127,13 +127,13 @@ public final class AvisoAlertasInasistenciaService implements EvaluadorAlertasIn
     }
 
     private static Notificacion avisoDocente(final NovedadAlerta n) {
-        final String grupo = texto(n.nombreGrupo()) + " de " + texto(n.nombreAsignatura());
+        final String grupo = TextoAviso.grupoConAsignatura(n.nombreGrupo(), n.nombreAsignatura());
         final Map<String, String> datos = new HashMap<>();
         datos.put("docente", texto(n.docente().nombreCompleto()));
         datos.put(CLAVE_ESTUDIANTE, texto(n.estudiante() == null ? null : n.estudiante().nombreCompleto()));
         datos.put(CLAVE_GRUPO, grupo);
-        datos.put(CLAVE_PORCENTAJE, n.porcentaje() == null ? "" : n.porcentaje().toPlainString());
-        datos.put(CLAVE_LIMITE, n.umbral() == null ? "" : n.umbral().toPlainString());
+        datos.put(CLAVE_PORCENTAJE, TextoAviso.porcentaje(n.porcentaje()));
+        datos.put(CLAVE_LIMITE, TextoAviso.porcentaje(n.umbral()));
         datos.put("idRevision", n.idRevisionCreada().toString());
         final String asunto = "Revisión de cancelación pendiente: " + datos.get(CLAVE_ESTUDIANTE) + " en " + grupo;
         final String mensaje = "Hola " + texto(n.docente().nombreCompleto()) + ". El estudiante " + datos.get(CLAVE_ESTUDIANTE) + " alcanzó el "

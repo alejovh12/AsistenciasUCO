@@ -1,5 +1,6 @@
 package co.edu.uco.asistenciasuco.application.features.alertainasistencia.consultaralertasestudiante.usecase.impl;
 
+import co.edu.uco.asistenciasuco.application.features.alertainasistencia.common.TextoAviso;
 import co.edu.uco.asistenciasuco.application.features.alertainasistencia.consultaralertasestudiante.usecase.ConsultarAlertasEstudianteUseCase;
 
 import co.edu.uco.asistenciasuco.application.secondaryports.catalog.MessageCatalogPort;
@@ -43,8 +44,8 @@ public final class ConsultarAlertasEstudianteUseCaseImpl implements ConsultarAle
         final boolean perdida = enPerdida || "PERDIDA".equals(f.codigoTipo());
         final var umbralLimite = enPerdida ? f.umbralPerdida() : perdida ? f.umbral() : f.umbralPerdida();
         final var cifra = enPerdida || (!perdida && f.porcentajeActual() != null) ? f.porcentajeActual() : f.porcentajeCruce();
-        final String porcentaje = cifra == null ? "" : cifra.toPlainString();
-        final String limite = umbralLimite == null ? "" : umbralLimite.toPlainString();
+        final String porcentaje = TextoAviso.porcentaje(cifra);
+        final String limite = TextoAviso.porcentaje(umbralLimite);
         try {
             return mensajes.getUserMessage(f.codigoMensajeUsuario(), porcentaje, f.nombreAsignatura(), limite);
         } catch (final RuntimeException _) {
